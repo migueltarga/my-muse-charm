@@ -364,21 +364,29 @@
         .option, .pic { transition: none; }
       }
 
-      /* ---------- Muse Charm: 480x480, cantos redondos, câmera no topo ---------- */
+      /* ---------- Muse Charm: tela cheia 480x480, tudo bem grande ----------
+         O fundo e o cartão vão de ponta a ponta (sem margens nem barras);
+         só os cantos arredondados e a câmera no topo centro ficam livres
+         de texto e de botões. Se uma conta comprida não couber, o JS
+         adiciona .fit-1/.fit-2/.fit-3 e encolhe um degrau de cada vez. */
       html[data-hatch-target="charm"] { color-scheme: dark only; }
       html[data-hatch-target="charm"] body {
-        overflow: hidden; background: #1e1033; padding-bottom: 0;
+        overflow: hidden; padding-bottom: 0;
+        background: linear-gradient(165deg, #3d1768 0%, #241040 52%, #47124a 100%);
         touch-action: manipulation; user-select: none; -webkit-user-select: none;
       }
       html[data-hatch-target="charm"] main {
         position: fixed; left: 50%; top: 50%;
         width: 480px; height: 480px; max-width: none; margin: 0;
-        padding: 54px 48px 10px; gap: 7px;
-        --card: #2e1a52; --ink: #fdf4ff; --muted: #c4b5fd; --track: #3b2566;
-        --tile: #3b2566; --tile-border: #553a8a; --bubble: #3b2566;
+        padding: 0; gap: 0;
+        background:
+          radial-gradient(420px 300px at 8% -4%, rgba(139,92,246,.5), transparent 70%),
+          radial-gradient(420px 320px at 98% 104%, rgba(236,72,153,.42), transparent 70%),
+          linear-gradient(165deg, #3d1768 0%, #241040 52%, #47124a 100%);
+        --card: transparent; --ink: #fdf4ff; --muted: #d9c8ff; --track: #4a2a7d;
+        --tile: #4c2b82; --tile-border: #8466c4; --bubble: #4c2b82;
         --shadow: none;
       }
-      html[data-hatch-target="charm"] main > * { flex: none; }
       html[data-hatch-target="charm"] .levels,
       html[data-hatch-target="charm"] .options-label,
       html[data-hatch-target="charm"] .sound-chip,
@@ -386,51 +394,245 @@
       html[data-hatch-target="charm"] .streak,
       html[data-hatch-target="charm"] .dots,
       html[data-hatch-target="charm"] .count-tip { display: none; }
-      html[data-hatch-target="charm"] .score-row { min-height: 40px; }
-      html[data-hatch-target="charm"] #roundLabel { white-space: nowrap; font-size: .88rem; }
-      html[data-hatch-target="charm"] .dot { width: 10px; height: 10px; }
-      html[data-hatch-target="charm"] .dots { gap: 4px; }
+
+      /* topo: nível à esquerda, rodada e estrelas à direita, câmera livre no meio */
+      html[data-hatch-target="charm"] .score-row {
+        flex: none; height: 70px; min-height: 0;
+        padding: 24px 72px 0; gap: 12px; font-size: 1.2rem;
+      }
       html[data-hatch-target="charm"] .level-cycle {
         display: inline-flex; align-items: center; justify-content: center;
-        min-width: 116px; min-height: 44px; padding: 2px 12px;
-        font-family: "Baloo 2", sans-serif; font-weight: 800; font-size: .95rem;
+        min-width: 140px; min-height: 46px; padding: 4px 16px;
+        font-family: "Baloo 2", sans-serif; font-weight: 800; font-size: 1.28rem;
         border: none; border-radius: 999px; cursor: pointer; color: #fff;
         white-space: nowrap;
       }
-      html[data-hatch-target="charm"] .card { padding: 8px 12px 10px; border-radius: 28px; }
-      html[data-hatch-target="charm"] .uni { width: 50px; height: 50px; }
-      html[data-hatch-target="charm"] .bubble { font-size: 1rem; padding: 7px 12px; }
-      html[data-hatch-target="charm"] .bubble .why { font-size: .82rem; }
-      html[data-hatch-target="charm"] .stage { margin-top: 8px; min-height: 76px; gap: 6px; flex-wrap: nowrap; }
-      html[data-hatch-target="charm"] .group { padding: 6px 8px; border-radius: 18px; max-width: 250px; min-width: 0; }
-      html[data-hatch-target="charm"] .pic { font-size: 1.55rem; min-width: 32px; min-height: 32px; }
-      html[data-hatch-target="charm"] .stage.sz-m .pic { font-size: 1.35rem; min-width: 28px; min-height: 28px; }
-      html[data-hatch-target="charm"] .stage.sz-s .pic { font-size: 1.15rem; min-width: 24px; min-height: 24px; }
-      html[data-hatch-target="charm"] .op { font-size: 1.8rem; }
-      html[data-hatch-target="charm"] .numtile { font-size: 2.2rem; min-width: 60px; padding: 9px 5px; border-radius: 18px; flex: none; }
-      html[data-hatch-target="charm"] .numtile.small { font-size: 1.65rem; min-width: 46px; padding: 7px 3px; }
-      html[data-hatch-target="charm"] .seq-arrow { font-size: 1.05rem; flex: none; }
-      html[data-hatch-target="charm"] .stick { height: 40px; }
-      html[data-hatch-target="charm"] .stick.diag { height: 50px; }
-      html[data-hatch-target="charm"] .stage.sz-s .stick { height: 30px; }
-      html[data-hatch-target="charm"] .stage.sz-s .stick.diag { height: 38px; }
-      html[data-hatch-target="charm"] .tenframe { grid-template-columns: repeat(5, 30px); grid-template-rows: repeat(2, 30px); }
-      html[data-hatch-target="charm"] .tenframe .cell i { width: 19px; height: 19px; }
-      html[data-hatch-target="charm"] .options { margin-top: 10px; gap: 8px; }
-      html[data-hatch-target="charm"] .options.four { grid-template-columns: repeat(3, 1fr); }
-      html[data-hatch-target="charm"] .option { min-height: 78px; border-radius: 22px; font-size: 1.9rem; }
-      html[data-hatch-target="charm"] .option.text { font-size: 1.2rem; }
-      html[data-hatch-target="charm"] .actions { min-height: 46px; }
-      html[data-hatch-target="charm"] .chip { min-height: 46px; font-size: .95rem; padding: 6px 18px; }
-      html[data-hatch-target="charm"] .celebrate-box {
-        max-width: 384px; --card: #2e1a52; --ink: #fdf4ff; --muted: #c4b5fd;
-        --tile: #3b2566; --tile-border: #553a8a; --track: #3b2566;
-        padding: 18px 22px 16px;
+      html[data-hatch-target="charm"] #roundLabel {
+        margin-left: auto; white-space: nowrap;
+        font-size: 1.25rem; font-weight: 800; color: var(--muted);
       }
-      html[data-hatch-target="charm"] .celebrate-box .uni { width: 84px; height: 84px; }
-      html[data-hatch-target="charm"] .celebrate-box h2 { font-size: 1.6rem; }
-      html[data-hatch-target="charm"] .big-stars { font-size: 2rem; margin-bottom: 8px; }
-      html[data-hatch-target="charm"] .celebrate-box .btn { min-height: 56px; }
+      html[data-hatch-target="charm"] .stars { font-size: 1.55rem; }
+      html[data-hatch-target="charm"] .stars .star { font-size: 1.7rem; }
+
+      /* cartão de ponta a ponta, sem moldura */
+      html[data-hatch-target="charm"] .card {
+        flex: 1; min-height: 0;
+        display: flex; flex-direction: column; gap: 6px;
+        padding: 6px 20px 6px; border-radius: 0;
+        background: transparent; box-shadow: none;
+      }
+      html[data-hatch-target="charm"] .uni-row { flex: none; gap: 12px; }
+      html[data-hatch-target="charm"] .uni { width: 66px; height: 66px; }
+      html[data-hatch-target="charm"] .bubble {
+        font-size: 1.58rem; line-height: 1.18;
+        padding: 11px 17px; border-radius: 24px;
+      }
+      html[data-hatch-target="charm"] .bubble .why { font-size: 1.18rem; margin-top: 4px; }
+
+      /* palco da conta: ocupa todo o espaço que sobra */
+      html[data-hatch-target="charm"] .stage {
+        flex: 1; min-height: 0; margin-top: 0;
+        gap: 8px; align-content: center;
+      }
+      html[data-hatch-target="charm"] .group {
+        flex: 1 1 auto; min-width: 0; max-width: 100%;
+        padding: 10px; border-radius: 26px; gap: 6px;
+      }
+      html[data-hatch-target="charm"] .pic {
+        font-size: 3.55rem; line-height: 1.05;
+        min-width: 62px; min-height: 62px; padding: 1px;
+      }
+      html[data-hatch-target="charm"] .stage.sz-m .pic { font-size: 2.95rem; min-width: 52px; min-height: 52px; }
+      html[data-hatch-target="charm"] .stage.sz-s .pic { font-size: 2.4rem; min-width: 44px; min-height: 44px; }
+      html[data-hatch-target="charm"] .pic .badge {
+        top: -9px; right: -9px; min-width: 31px; height: 31px;
+        font-size: 1.08rem;
+      }
+      html[data-hatch-target="charm"] .pic.gone::after { font-size: 2.1rem; }
+      html[data-hatch-target="charm"] .op { font-size: 3rem; }
+      html[data-hatch-target="charm"] .numtile {
+        font-size: 3.9rem; min-width: 100px; padding: 14px 6px;
+        border-radius: 26px; border-width: 4px; flex: none;
+      }
+      html[data-hatch-target="charm"] .numtile.small {
+        font-size: 2.6rem; min-width: 66px; padding: 12px 4px; border-radius: 22px;
+      }
+      html[data-hatch-target="charm"] .seq-arrow { font-size: 1.45rem; flex: none; }
+
+      /* tipos com poucos números: números ainda maiores */
+      html[data-hatch-target="charm"] .stage.type-compare .numtile.small,
+      html[data-hatch-target="charm"] .stage.type-evenOdd .numtile.small {
+        font-size: 3.6rem; min-width: 102px; padding: 18px 6px;
+      }
+      html[data-hatch-target="charm"] .stage.type-neighbor .numtile.small {
+        font-size: 3.4rem; min-width: 94px; padding: 16px 6px;
+      }
+      html[data-hatch-target="charm"] .stage.type-sequence .numtile.small {
+        font-size: 2.6rem; min-width: 62px; padding: 16px 2px;
+      }
+      html[data-hatch-target="charm"] .stage.type-sequence .seq-arrow { font-size: 1.15rem; }
+      html[data-hatch-target="charm"] .stage.type-tripleAdd .numtile.small {
+        font-size: 3rem; min-width: 72px; padding: 14px 4px;
+      }
+      html[data-hatch-target="charm"] .stage.type-tripleAdd .op,
+      html[data-hatch-target="charm"] .stage.type-exprCompare .op { font-size: 2.4rem; }
+      html[data-hatch-target="charm"] .stage.type-exprCompare .numtile.small {
+        font-size: 2.8rem; min-width: 68px; padding: 14px 4px;
+      }
+      html[data-hatch-target="charm"] .stage.type-picAdd .op,
+      html[data-hatch-target="charm"] .stage.type-picSub .op,
+      html[data-hatch-target="charm"] .stage.type-hybridAdd .op,
+      html[data-hatch-target="charm"] .stage.type-sticksAdd .op { font-size: 2.6rem; }
+
+      /* palitinhos bem compridos */
+      html[data-hatch-target="charm"] .sticks { gap: 10px 16px; }
+      html[data-hatch-target="charm"] .bundle,
+      html[data-hatch-target="charm"] .sticks .single { gap: 8px; }
+      html[data-hatch-target="charm"] .stick { width: 10px; height: 68px; border-radius: 5px; }
+      html[data-hatch-target="charm"] .stick::before { width: 16px; height: 18px; top: -4px; }
+      html[data-hatch-target="charm"] .stick.diag { height: 84px; }
+      html[data-hatch-target="charm"] .stage.sz-m .stick { height: 58px; }
+      html[data-hatch-target="charm"] .stage.sz-m .stick.diag { height: 72px; }
+      html[data-hatch-target="charm"] .stage.sz-s .stick { width: 8px; height: 48px; }
+      html[data-hatch-target="charm"] .stage.sz-s .stick.diag { height: 60px; }
+      html[data-hatch-target="charm"] .stage.sz-s .bundle,
+      html[data-hatch-target="charm"] .stage.sz-s .sticks .single { gap: 6px; }
+
+      /* moldura de dez grande */
+      html[data-hatch-target="charm"] .frames { gap: 14px; }
+      html[data-hatch-target="charm"] .tenframe {
+        grid-template-columns: repeat(5, 40px); grid-template-rows: repeat(2, 40px);
+        border-width: 4px; border-radius: 16px;
+      }
+      html[data-hatch-target="charm"] .tenframe .cell i { width: 28px; height: 28px; }
+      html[data-hatch-target="charm"] .stage.sz-s .tenframe {
+        grid-template-columns: repeat(5, 34px); grid-template-rows: repeat(2, 34px);
+      }
+      html[data-hatch-target="charm"] .stage.sz-s .tenframe .cell i { width: 24px; height: 24px; }
+
+      /* respostas enormes, de ponta a ponta */
+      html[data-hatch-target="charm"] .options {
+        flex: none; margin-top: 0; gap: 12px;
+        grid-template-columns: repeat(3, 1fr);
+      }
+      html[data-hatch-target="charm"] .options.four { grid-template-columns: repeat(3, 1fr); }
+      html[data-hatch-target="charm"] .option {
+        min-height: 100px; border-radius: 28px; border-width: 4px;
+        font-size: 3.35rem; padding: 8px 4px;
+      }
+      html[data-hatch-target="charm"] .option.text { font-size: 1.9rem; line-height: 1.12; }
+
+      /* ajuda / próximo: faixa cheia embaixo, fácil de tocar */
+      html[data-hatch-target="charm"] .actions {
+        flex: none; min-height: 0; gap: 12px;
+        padding: 2px 72px 22px;
+      }
+      html[data-hatch-target="charm"] .chip {
+        flex: 1; min-height: 60px; padding: 6px 12px;
+        font-size: 1.48rem; line-height: 1.12; border-radius: 24px; border-width: 3px;
+      }
+      html[data-hatch-target="charm"] .chip.next { margin-left: 0; }
+      html[data-hatch-target="charm"] .sparkle { font-size: 2.1rem; }
+
+      /* degraus de ajuste pra contas compridas nunca cortarem */
+      html[data-hatch-target="charm"] main.fit-1 .uni { width: 54px; height: 54px; }
+      html[data-hatch-target="charm"] main.fit-1 .bubble { font-size: 1.32rem; padding: 9px 15px; }
+      html[data-hatch-target="charm"] main.fit-1 .bubble .why { font-size: 1.05rem; }
+      html[data-hatch-target="charm"] main.fit-1 .pic { font-size: 2.85rem; min-width: 51px; min-height: 51px; }
+      html[data-hatch-target="charm"] main.fit-1 .stage.sz-m .pic { font-size: 2.4rem; min-width: 44px; min-height: 44px; }
+      html[data-hatch-target="charm"] main.fit-1 .stage.sz-s .pic { font-size: 2rem; min-width: 37px; min-height: 37px; }
+      html[data-hatch-target="charm"] main.fit-1 .group { padding: 8px; }
+      html[data-hatch-target="charm"] main.fit-1 .op { font-size: 2.25rem; }
+      html[data-hatch-target="charm"] main.fit-1 .numtile { font-size: 3.3rem; min-width: 88px; padding: 11px 5px; }
+      html[data-hatch-target="charm"] main.fit-1 .numtile.small,
+      html[data-hatch-target="charm"] main.fit-1 .stage[class*="type-"] .numtile.small {
+        font-size: 2.25rem; min-width: 58px; padding: 10px 3px;
+      }
+      html[data-hatch-target="charm"] main.fit-1 .stick { height: 56px; }
+      html[data-hatch-target="charm"] main.fit-1 .stick.diag { height: 70px; }
+      html[data-hatch-target="charm"] main.fit-1 .stage.sz-s .stick { height: 40px; }
+      html[data-hatch-target="charm"] main.fit-1 .stage.sz-s .stick.diag { height: 50px; }
+      html[data-hatch-target="charm"] main.fit-1 .tenframe {
+        grid-template-columns: repeat(5, 34px); grid-template-rows: repeat(2, 34px);
+      }
+      html[data-hatch-target="charm"] main.fit-1 .tenframe .cell i { width: 24px; height: 24px; }
+      html[data-hatch-target="charm"] main.fit-1 .stage.sz-s .tenframe {
+        grid-template-columns: repeat(5, 29px); grid-template-rows: repeat(2, 29px);
+      }
+      html[data-hatch-target="charm"] main.fit-1 .stage.sz-s .tenframe .cell i { width: 20px; height: 20px; }
+      html[data-hatch-target="charm"] main.fit-1 .option { min-height: 90px; font-size: 2.95rem; }
+      html[data-hatch-target="charm"] main.fit-1 .option.text { font-size: 1.65rem; }
+
+      html[data-hatch-target="charm"] main.fit-2 .uni { width: 46px; height: 46px; }
+      html[data-hatch-target="charm"] main.fit-2 .bubble { font-size: 1.2rem; padding: 8px 14px; }
+      html[data-hatch-target="charm"] main.fit-2 .bubble .why { font-size: .98rem; }
+      html[data-hatch-target="charm"] main.fit-2 .pic { font-size: 2.55rem; min-width: 47px; min-height: 47px; }
+      html[data-hatch-target="charm"] main.fit-2 .stage.sz-m .pic { font-size: 2.15rem; min-width: 40px; min-height: 40px; }
+      html[data-hatch-target="charm"] main.fit-2 .stage.sz-s .pic { font-size: 1.8rem; min-width: 34px; min-height: 34px; }
+      html[data-hatch-target="charm"] main.fit-2 .group { padding: 8px 7px; }
+      html[data-hatch-target="charm"] main.fit-2 .op { font-size: 2rem; }
+      html[data-hatch-target="charm"] main.fit-2 .numtile { font-size: 2.85rem; min-width: 77px; padding: 9px 4px; }
+      html[data-hatch-target="charm"] main.fit-2 .numtile.small,
+      html[data-hatch-target="charm"] main.fit-2 .stage[class*="type-"] .numtile.small {
+        font-size: 1.95rem; min-width: 50px; padding: 8px 3px;
+      }
+      html[data-hatch-target="charm"] main.fit-2 .stick { height: 47px; }
+      html[data-hatch-target="charm"] main.fit-2 .stick.diag { height: 58px; }
+      html[data-hatch-target="charm"] main.fit-2 .stage.sz-s .stick { height: 34px; }
+      html[data-hatch-target="charm"] main.fit-2 .stage.sz-s .stick.diag { height: 43px; }
+      html[data-hatch-target="charm"] main.fit-2 .tenframe {
+        grid-template-columns: repeat(5, 29px); grid-template-rows: repeat(2, 29px);
+      }
+      html[data-hatch-target="charm"] main.fit-2 .tenframe .cell i { width: 20px; height: 20px; }
+      html[data-hatch-target="charm"] main.fit-2 .stage.sz-s .tenframe {
+        grid-template-columns: repeat(5, 25px); grid-template-rows: repeat(2, 25px);
+      }
+      html[data-hatch-target="charm"] main.fit-2 .stage.sz-s .tenframe .cell i { width: 17px; height: 17px; }
+      html[data-hatch-target="charm"] main.fit-2 .option { min-height: 82px; font-size: 2.55rem; }
+      html[data-hatch-target="charm"] main.fit-2 .option.text { font-size: 1.45rem; }
+      html[data-hatch-target="charm"] main.fit-2 .chip { min-height: 56px; font-size: 1.3rem; }
+
+      html[data-hatch-target="charm"] main.fit-3 .uni { width: 40px; height: 40px; }
+      html[data-hatch-target="charm"] main.fit-3 .bubble { font-size: 1.08rem; padding: 7px 12px; }
+      html[data-hatch-target="charm"] main.fit-3 .bubble .why { font-size: .9rem; }
+      html[data-hatch-target="charm"] main.fit-3 .pic { font-size: 2.15rem; min-width: 40px; min-height: 40px; }
+      html[data-hatch-target="charm"] main.fit-3 .stage.sz-m .pic,
+      html[data-hatch-target="charm"] main.fit-3 .stage.sz-s .pic {
+        font-size: 1.85rem; min-width: 35px; min-height: 35px;
+      }
+      html[data-hatch-target="charm"] main.fit-3 .op { font-size: 1.85rem; }
+      html[data-hatch-target="charm"] main.fit-3 .numtile { font-size: 2.45rem; min-width: 67px; padding: 8px 4px; }
+      html[data-hatch-target="charm"] main.fit-3 .numtile.small,
+      html[data-hatch-target="charm"] main.fit-3 .stage[class*="type-"] .numtile.small {
+        font-size: 1.7rem; min-width: 44px; padding: 7px 2px;
+      }
+      html[data-hatch-target="charm"] main.fit-3 .stick { height: 40px; }
+      html[data-hatch-target="charm"] main.fit-3 .stick.diag { height: 50px; }
+      html[data-hatch-target="charm"] main.fit-3 .option { min-height: 76px; font-size: 2.2rem; }
+      html[data-hatch-target="charm"] main.fit-3 .option.text { font-size: 1.3rem; }
+      html[data-hatch-target="charm"] main.fit-3 .chip { min-height: 52px; font-size: 1.2rem; }
+
+      /* comemoração também em tela cheia */
+      html[data-hatch-target="charm"] .celebrate { padding: 0; background: #241040; }
+      html[data-hatch-target="charm"] .celebrate-box {
+        --card: #2e1a52; --ink: #fdf4ff; --muted: #d9c8ff;
+        --tile: #4c2b82; --tile-border: #8466c4; --track: #4a2a7d;
+        width: min(480px, 100vw); height: min(480px, 100dvh);
+        max-width: none; border-radius: 0;
+        background:
+          radial-gradient(420px 300px at 8% -4%, rgba(139,92,246,.5), transparent 70%),
+          radial-gradient(420px 320px at 98% 104%, rgba(236,72,153,.42), transparent 70%),
+          linear-gradient(165deg, #3d1768 0%, #241040 52%, #47124a 100%);
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        padding: 64px 64px 28px;
+      }
+      html[data-hatch-target="charm"] .celebrate-box .uni { width: 80px; height: 80px; }
+      html[data-hatch-target="charm"] .celebrate-box h2 { font-size: 2.2rem; margin: 6px 0 4px; }
+      html[data-hatch-target="charm"] .celebrate-box p { font-size: 1.22rem; line-height: 1.3; }
+      html[data-hatch-target="charm"] .big-stars { font-size: 3rem; margin: 6px 0 12px; }
+      html[data-hatch-target="charm"] .celebrate-box .btn {
+        min-height: 66px; font-size: 1.55rem; border-radius: 24px; margin-top: 12px;
+      }
     </style>
   </head>
   <body>
@@ -1146,6 +1348,41 @@
           nextLevelBtn: document.getElementById("nextLevelBtn")
         };
 
+        /* Charm em tela cheia: tudo nasce bem grande; se uma conta comprida
+           passar da tela, encolhe um degrau (.fit-1, .fit-2, .fit-3). */
+        function charmOverflows() {
+          var sr = el.stage.getBoundingClientRect();
+          var i, r;
+          for (i = 0; i < el.stage.children.length; i++) {
+            r = el.stage.children[i].getBoundingClientRect();
+            if (r.height && (r.top < sr.top - 2 || r.bottom > sr.bottom + 2 ||
+                r.left < sr.left - 2 || r.right > sr.right + 2)) return true;
+          }
+          var cr = el.card.getBoundingClientRect();
+          for (i = 0; i < el.card.children.length; i++) {
+            var kid = el.card.children[i];
+            if (kid.classList.contains("sparkle")) continue;
+            r = kid.getBoundingClientRect();
+            if (r.height && (r.top < cr.top - 2 || r.bottom > cr.bottom + 2)) return true;
+          }
+          return false;
+        }
+        function fitCharmLayout() {
+          if (!isCharm) return;
+          var main = document.getElementById("main");
+          main.classList.remove("fit-1", "fit-2", "fit-3");
+          for (var lvl = 1; lvl <= 3; lvl++) {
+            if (!charmOverflows()) break;
+            main.classList.add("fit-" + lvl);
+          }
+        }
+        if (isCharm) {
+          window.addEventListener("resize", fitCharmLayout);
+          if (document.fonts && document.fonts.ready) {
+            document.fonts.ready.then(fitCharmLayout);
+          }
+        }
+
         function weightedType(level) {
           var types = LEVELS[level].types, total = 0, i;
           for (i = 0; i < types.length; i++) total += types[i][1];
@@ -1170,8 +1407,9 @@
             state.seen[sig] = true;
             break;
           }
-          if (!q) { q = LEVELS[state.level].make(weightedType(state.level)); }
+          if (!q) { type = weightedType(state.level); q = LEVELS[state.level].make(type); }
           state.lastTypes.push(type);
+          q.type = type;
           return q;
         }
 
@@ -1181,7 +1419,9 @@
             out += '<span class="dot' + (i < state.round ? " done" : i === state.round ? " now" : "") + '"></span>';
           }
           el.dots.innerHTML = out;
-          el.roundLabel.textContent = "Rodada " + (state.round + 1) + " de " + ROUNDS;
+          el.roundLabel.textContent = isCharm
+            ? (state.round + 1) + "/" + ROUNDS
+            : "Rodada " + (state.round + 1) + " de " + ROUNDS;
           el.starCount.textContent = state.stars;
           el.streak.textContent = state.streak >= 3 ? "🔥 " + state.streak + " seguidas!" : "";
         }
@@ -1195,7 +1435,8 @@
           state.countSoFar = 0;
           var q = state.question;
           el.bubble.innerHTML = esc(q.q);
-          el.stage.className = "stage" + (q.size ? " " + q.size : "");
+          el.stage.className = "stage" + (q.size ? " " + q.size : "") +
+            (q.type ? " type-" + q.type : "");
           el.stage.innerHTML = q.stage;
           el.options.className = "options" + (q.options.length === 4 ? " four" : "");
           el.options.innerHTML = q.options.map(function (o, i) {
@@ -1207,6 +1448,7 @@
           el.nextBtn.classList.add("hidden");
           renderDots();
           wirePics();
+          fitCharmLayout();
         }
 
         function wirePics() {
@@ -1272,7 +1514,9 @@
             sparkleBurst();
             el.hintBtn.disabled = true;
             el.nextBtn.classList.remove("hidden");
-            el.nextBtn.textContent = state.round === ROUNDS - 1 ? "Ver minhas estrelas ⭐" : "Próximo ▶";
+            el.nextBtn.textContent = state.round === ROUNDS - 1
+              ? (isCharm ? "Estrelas ⭐" : "Ver minhas estrelas ⭐")
+              : "Próximo ▶";
             renderDots();
             state.autoTimer = setTimeout(advance, 2600);
           } else {
@@ -1283,6 +1527,7 @@
               '<span class="why">' + esc(q.q) + "</span>";
             sndWrong();
           }
+          fitCharmLayout();
         }
 
         function advance() {
@@ -1351,6 +1596,7 @@
             victim.disabled = true;
           }
           tone(880, 0, 0.16, "triangle");
+          fitCharmLayout();
         });
         document.querySelectorAll(".level-btn").forEach(function (b) {
           b.addEventListener("click", function () { startLevel(Number(b.dataset.level)); });
@@ -1388,6 +1634,7 @@
           } catch (err) { /* sem voz no aparelho: segue o jogo */ }
         });
 
+        if (isCharm) el.hintBtn.textContent = "💡 Ajuda";
         startLevel(0);
       })();
     </script>

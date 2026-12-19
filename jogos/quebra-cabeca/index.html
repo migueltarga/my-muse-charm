@@ -305,7 +305,7 @@
       html[data-hatch-target="charm"] #app {
         position: fixed; left: 50%; top: 50%; width: 480px; height: 480px;
         max-width: none; margin: 0; padding: 0; overflow: hidden;
-        background: linear-gradient(150deg, #3d1a5e 0%, #5e1a4e 55%, #173a5e 100%);
+        background: var(--frame);
         touch-action: manipulation; user-select: none; -webkit-user-select: none;
       }
       html[data-hatch-target="charm"] .top,
@@ -314,26 +314,32 @@
       html[data-hatch-target="charm"] .panel,
       html[data-hatch-target="charm"] .message { display: none; }
       html[data-hatch-target="charm"] .play { display: block; }
+      /* moldura de ponta a ponta: tabuleiro de 336px abaixo da câmera
+         (64px), com os controles recuados da borda arredondada embaixo */
       html[data-hatch-target="charm"] .frame {
-        width: 292px; margin: 62px auto 0; padding: 10px; border-radius: 26px;
+        width: 480px; height: 400px; margin: 0; padding: 64px 72px 0;
+        border-radius: 0; box-shadow: none;
       }
+      html[data-hatch-target="charm"] .board { border-radius: 14px; }
       html[data-hatch-target="charm"] .charm-bar {
-        display: flex; gap: 10px; justify-content: center; margin-top: 8px; padding: 0 56px;
+        display: flex; gap: 10px; justify-content: center;
+        height: 80px; margin: 0; padding: 6px 72px 22px;
       }
       html[data-hatch-target="charm"] .charm-bar button {
-        flex: 1; height: 68px; border: 0; border-radius: 20px; color: #fff;
-        font-family: "Baloo 2", sans-serif; font-weight: 800; font-size: 19px;
+        flex: 1; height: 52px; border: 3px solid rgba(255,255,255,0.85);
+        border-radius: 18px; color: #fff;
+        font-family: "Baloo 2", sans-serif; font-weight: 800; font-size: 18px;
         display: flex; align-items: center; justify-content: center; gap: 7px;
-        box-shadow: 0 6px 16px rgba(0,0,0,0.4); padding: 0 4px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.35); padding: 0 4px;
       }
       html[data-hatch-target="charm"] .charm-bar .cb-img { background: linear-gradient(140deg, #38b6e3, #2b7fd4); }
       html[data-hatch-target="charm"] .charm-bar .cb-size { background: linear-gradient(140deg, var(--lilac), #7a4ac9); }
       html[data-hatch-target="charm"] .charm-bar .cb-shuffle { background: linear-gradient(140deg, var(--pink), var(--pink-deep)); }
       html[data-hatch-target="charm"] .charm-bar img {
-        width: 42px; height: 42px; border-radius: 10px; object-fit: cover;
+        width: 34px; height: 34px; border-radius: 9px; object-fit: cover;
         border: 2px solid rgba(255,255,255,0.8); pointer-events: none;
       }
-      html[data-hatch-target="charm"] .win { bottom: 18px; width: 88%; }
+      html[data-hatch-target="charm"] .win { bottom: 24px; width: 336px; }
       html[data-hatch-target="charm"] .win h2 { font-size: 26px; }
       html[data-hatch-target="charm"] .win p { font-size: 17px; }
       html[data-hatch-target="charm"] .win .ctl { min-height: 56px; font-size: 18px; }
