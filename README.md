@@ -1,11 +1,70 @@
-# Jogos do Miguel e da Zoe
+# 🎮 Jogos do Miguel e da Zoe
 
-Uma coleção de jogos e brincadeiras que o Miguel e a Zoe vão fazendo juntos, com a Uni.
+> **Uma coleção de jogos e brincadeiras que o Miguel e a Zoe vão fazendo juntos, com a Uni — e ela só vai crescer!**
+>
+> **A growing collection of games and fun things Miguel and Zoe make together, with Uni — and it will only keep growing!**
 
-## Jogos
+🎯 **Jogue agora / Play now:** https://migueltarga.github.io/my-muse-charm/
 
-- [Jogo da Velha](jogos/jogo-da-velha/) — Miguel é o X, Zoe é o O.
-- [Sight Words da Zoe](jogos/sight-words-da-zoe/) — palavras em inglês, uma de cada vez.
-- Jogo da Memória da Uni e da Zoe — em breve nesta coleção.
+---
 
-Novos jogos serão adicionados aqui com o tempo.
+## 🇧🇷 Em português
+
+O **my-muse-charm** é a coleção de jogos do Miguel e da Zoe. Tudo aqui é feito para jogar junto, no celular, no computador ou na telinha do Charm — com botões grandes e visual fofo.
+
+Cada jogo novo que a gente criar entra aqui. Estes são os três primeiros:
+
+### ✏️ Jogo da Velha — Miguel é o X, Zoe é o O
+
+O clássico jogo da velha com visual de folha de caderno riscada à caneta. Quem fizer três em linha ganha! O placar guarda as vitórias do Miguel, da Zoe e os empates, e quem começa alterna a cada rodada.
+
+![Jogo da Velha](images/jogo-da-velha.png)
+
+▶️ [Jogar Jogo da Velha](https://migueltarga.github.io/my-muse-charm/jogos/jogo-da-velha/)
+
+### 🔤 Sight Words da Zoe
+
+Um app para a Zoe treinar palavras em inglês: aparece uma palavra bem grande de cada vez, e ela lê em voz alta. São 60 palavras em 3 níveis (começando, praticando e desafio), mais um nível especial de Natal 🎄 com 9 palavrinhas (star, tree, gift, snow, bell, elf, Santa, reindeer, Christmas). Tem barra de progresso, estrelinhas, embaralhar, maiúsculas e confete ao terminar o nível.
+
+![Sight Words da Zoe](images/sight-words-da-zoe.png)
+
+▶️ [Jogar Sight Words da Zoe](https://migueltarga.github.io/my-muse-charm/jogos/sight-words-da-zoe/)
+
+### 🧠 Jogo da Memória da Uni e da Zoe
+
+Jogo da memória com a Uni: Miguel e Zoe jogam revezando a vez — quem acerta um par joga de novo! Cartas fofas de estrela, coração, arco-íris, cupcake e mais, com sons de acerto e confete no final. Três dificuldades: Fácil (6 pares), Médio (8 pares) e Difícil (10 pares). Dá para jogar sozinho(a) também, e o placar de vitórias entre os dois fica guardado.
+
+![Jogo da Memória da Uni e da Zoe](images/jogo-da-memoria.png)
+
+▶️ [Jogar Jogo da Memória](https://migueltarga.github.io/my-muse-charm/jogos/jogo-da-memoria/)
+
+---
+
+## 🇺🇸 In English
+
+**my-muse-charm** is Miguel and Zoe's game collection. Everything here is made to play together — on phone, computer, or the little Charm screen — with big buttons and a cute look.
+
+Every new game we make goes in here. These are the first three:
+
+### ✏️ Tic-Tac-Toe — Miguel is X, Zoe is O
+
+Classic tic-tac-toe with a hand-drawn notebook-paper look. Three in a row wins! The scoreboard keeps track of Miguel's wins, Zoe's wins and draws, and the starting player alternates each round.
+
+▶️ [Play Tic-Tac-Toe](https://migueltarga.github.io/my-muse-charm/jogos/jogo-da-velha/)
+
+### 🔤 Zoe's Sight Words
+
+An app for Zoe to practice English words: one big word at a time, read out loud. 60 words across 3 levels (starting, practicing, challenge), plus a special Christmas 🎄 level with 9 words (star, tree, gift, snow, bell, elf, Santa, reindeer, Christmas). Progress bar, stars, shuffle, uppercase toggle and confetti when a level is done.
+
+▶️ [Play Zoe's Sight Words](https://migueltarga.github.io/my-muse-charm/jogos/sight-words-da-zoe/)
+
+### 🧠 Uni and Zoe's Memory Game
+
+A memory matching game with Uni: Miguel and Zoe take turns — match a pair and play again! Cute cards with stars, hearts, rainbows, cupcakes and more, with success sounds and confetti at the end. Three difficulties: Easy (6 pairs), Medium (8 pairs) and Hard (10 pairs). Solo mode too, and the win tally between the two is saved.
+
+▶️ [Play the Memory Game](https://migueltarga.github.io/my-muse-charm/jogos/jogo-da-memoria/)
+
+---
+
+Feito com 💜 pelo Miguel, pela Zoe e pela Uni.
+Made with 💜 by Miguel, Zoe and Uni.
