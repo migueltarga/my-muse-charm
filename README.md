@@ -12,7 +12,7 @@
 
 O **my-muse-charm** é a coleção de jogos do Miguel e da Zoe. Tudo aqui é feito para jogar junto, no celular, no computador ou na telinha do Charm — com botões grandes e visual fofo.
 
-Cada jogo novo que a gente criar entra aqui. Estes são os três primeiros:
+Cada jogo novo que a gente criar entra aqui. Estes são os primeiros:
 
 ### ✏️ Jogo da Velha — Miguel é o X, Zoe é o O
 
@@ -38,13 +38,21 @@ Jogo da memória com a Uni: Miguel e Zoe jogam revezando a vez — quem acerta u
 
 ▶️ [Jogar Jogo da Memória](https://migueltarga.github.io/my-muse-charm/jogos/jogo-da-memoria/)
 
+### 🔡 Hangman da Uni e da Zoe
+
+O jogo da forca em versão fofa: palavrinhas em inglês, como no Sight Words, com emoji e dica em português ("gato — como se diz em inglês?"). Em vez de forca, cada erro colore um pedacinho do desenho da Uni de vestidinho rosa — são 8 chances, com coraçõezinhos. Tem Nível 1 (3 letrinhas), Nível 2 (palavras maiores) e nível especial de Natal 🎄, botão "Ajuda da Uni" que revela uma letra, placar de vitórias e sequência, e o modo "Com o papai": o Miguel escreve uma palavra secreta em inglês e a Zoe adivinha letra por letra.
+
+![Hangman da Uni e da Zoe](images/hangman.png)
+
+▶️ [Jogar Hangman](https://migueltarga.github.io/my-muse-charm/jogos/hangman/)
+
 ---
 
 ## 🇺🇸 In English
 
 **my-muse-charm** is Miguel and Zoe's game collection. Everything here is made to play together — on phone, computer, or the little Charm screen — with big buttons and a cute look.
 
-Every new game we make goes in here. These are the first three:
+Every new game we make goes in here. These are the first ones:
 
 ### ✏️ Tic-Tac-Toe — Miguel is X, Zoe is O
 
@@ -63,6 +71,12 @@ An app for Zoe to practice English words: one big word at a time, read out loud.
 A memory matching game with Uni: Miguel and Zoe take turns — match a pair and play again! Cute cards with stars, hearts, rainbows, cupcakes and more, with success sounds and confetti at the end. Three difficulties: Easy (6 pairs), Medium (8 pairs) and Hard (10 pairs). Solo mode too, and the win tally between the two is saved.
 
 ▶️ [Play the Memory Game](https://migueltarga.github.io/my-muse-charm/jogos/jogo-da-memoria/)
+
+### 🔡 Uni and Zoe's Hangman
+
+A cute take on hangman: English words, just like Sight Words, with an emoji and a Portuguese hint ("gato — how do you say it in English?"). Instead of a gallows, each miss colors in a piece of Uni's drawing in her pink dress — 8 chances, shown as little hearts. Level 1 (3 letters), Level 2 (bigger words) and a special Christmas 🎄 level, a "Uni's help" button that reveals a letter, a wins-and-streak score, and a "With dad" mode: Miguel types a secret English word and Zoe guesses it letter by letter.
+
+▶️ [Play Hangman](https://migueltarga.github.io/my-muse-charm/jogos/hangman/)
 
 ---
 
