@@ -1,0 +1,536 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Sight Words da Zoe</title>
+    <script id="hatch-space-target">
+    (() => {
+      const params = new URLSearchParams(location.hash.slice(1));
+      const root = document.documentElement;
+      const target = params.get("hatch_target");
+      if (target === "tv" || target === "charm") root.dataset.hatchTarget = target;
+      const widget = params.get("hatch_view") === "widget";
+      root.dataset.hatchView = widget ? "widget" : "app";
+      if (widget) {
+        root.dataset.hatchWidget = params.get("hatch_widget") || "default";
+        root.dataset.hatchInstance = params.get("hatch_instance") || "";
+        const sizes = ["small", "medium", "large", "watch", "watch_round"];
+        root.dataset.hatchSize = sizes.includes(params.get("hatch_size")) ? params.get("hatch_size") : "small";
+        const style = document.createElement("style");
+        style.textContent = 'html[data-hatch-view="widget"], html[data-hatch-view="widget"] body { background: transparent; }';
+        document.head.prepend(style);
+      }
+    })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #fdf2f8;
+        --bg2: #ede9fe;
+        --card: #ffffff;
+        --ink: #3b1d5e;
+        --muted: #7c6a99;
+        --pink: #ec4899;
+        --pink-dark: #db2777;
+        --purple: #8b5cf6;
+        --gold: #f59e0b;
+        --teal: #14b8a6;
+        --red: #dc2626;
+        --track: #f3e8ff;
+        --shadow: 0 18px 40px rgba(139, 92, 246, .18);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #1e1033;
+          --bg2: #2a1650;
+          --card: #2e1a52;
+          --ink: #fdf4ff;
+          --muted: #c4b5fd;
+          --track: #3b2566;
+          --shadow: 0 18px 40px rgba(0, 0, 0, .45);
+        }
+      }
+      * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+      html, body { margin: 0; }
+      body {
+        font-family: "Nunito", system-ui, sans-serif;
+        color: var(--ink);
+        background:
+          radial-gradient(560px 380px at 12% -6%, var(--bg2), transparent 70%),
+          radial-gradient(520px 360px at 96% 8%, rgba(236,72,153,.16), transparent 70%),
+          var(--bg);
+        min-height: 100dvh;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      main {
+        max-width: 720px;
+        margin: 0 auto;
+        padding: 20px 18px 28px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        min-height: 100dvh;
+      }
+      header { text-align: center; }
+      h1 {
+        font-family: "Baloo 2", "Nunito", sans-serif;
+        font-size: clamp(1.55rem, 6vw, 2.2rem);
+        margin: 2px 0 0;
+        line-height: 1.1;
+      }
+      h1 .accent { color: var(--pink); }
+      .subtitle { margin: 4px 0 0; color: var(--muted); font-weight: 700; font-size: .98rem; }
+
+      .levels {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 6px;
+      }
+      .level-btn {
+        font-family: "Baloo 2", sans-serif;
+        font-size: .95rem;
+        font-weight: 700;
+        min-height: 52px;
+        padding: 6px 2px;
+        white-space: nowrap;
+        border: 3px solid transparent;
+        border-radius: 18px;
+        background: var(--card);
+        color: var(--muted);
+        cursor: pointer;
+        box-shadow: 0 4px 14px rgba(139,92,246,.10);
+        line-height: 1.15;
+      }
+      .level-btn small { display: block; font-family: "Nunito", sans-serif; font-size: .68rem; font-weight: 800; opacity: .85; }
+      .level-btn[aria-pressed="true"] { color: #fff; }
+      .level-btn[data-level="0"][aria-pressed="true"] { background: var(--teal); }
+      .level-btn[data-level="1"][aria-pressed="true"] { background: var(--purple); }
+      .level-btn[data-level="2"][aria-pressed="true"] { background: var(--pink); }
+      .level-btn[data-level="3"][aria-pressed="true"] { background: var(--red); }
+
+      .progress-row {
+        display: flex; align-items: center; gap: 12px;
+        font-weight: 800; color: var(--muted); font-size: .95rem;
+      }
+      .progress-track {
+        flex: 1; height: 14px; border-radius: 999px;
+        background: var(--track); overflow: hidden;
+      }
+      .progress-fill {
+        height: 100%; width: 5%; border-radius: 999px;
+        background: linear-gradient(90deg, var(--gold), var(--pink), var(--purple));
+        transition: width .45s ease;
+      }
+      .stars { display: inline-flex; gap: 2px; color: var(--gold); }
+      .stars svg { width: 20px; height: 20px; }
+
+      .card-wrap { flex: 1; display: flex; }
+      .card {
+        flex: 1;
+        position: relative;
+        border: none;
+        border-radius: 36px;
+        background: var(--card);
+        box-shadow: var(--shadow);
+        display: flex; flex-direction: column;
+        align-items: center; justify-content: center;
+        gap: 10px;
+        padding: 34px 16px 26px;
+        min-height: 300px;
+        overflow: hidden;
+        font-family: inherit;
+        color: inherit;
+      }
+      .card::before, .card::after {
+        content: ""; position: absolute; border-radius: 50%; opacity: .5;
+      }
+      .card::before { width: 190px; height: 190px; background: var(--bg2); top: -90px; left: -70px; }
+      .card::after { width: 150px; height: 150px; background: rgba(236,72,153,.14); bottom: -75px; right: -55px; }
+      .word {
+        font-family: "Baloo 2", "Nunito", sans-serif;
+        font-weight: 800;
+        font-size: clamp(4.2rem, 19vw, 8.5rem);
+        line-height: 1.05;
+        letter-spacing: .01em;
+        position: relative; z-index: 1;
+        word-break: break-word;
+        text-align: center;
+      }
+      .word.long { font-size: clamp(2.9rem, 12.5vw, 6.2rem); }
+      .emoji {
+        font-size: clamp(3.6rem, 15vw, 5.6rem);
+        line-height: 1.1;
+        position: relative; z-index: 1;
+      }
+      .emoji[hidden] { display: none; }
+      .word.pop, .emoji.pop { animation: pop .38s ease; }
+      @keyframes pop {
+        0% { transform: scale(.82); opacity: 0; }
+        60% { transform: scale(1.05); opacity: 1; }
+        100% { transform: scale(1); }
+      }
+      .hint {
+        position: relative; z-index: 1;
+        color: var(--muted); font-weight: 800; font-size: .92rem;
+        display: inline-flex; align-items: center; gap: 6px;
+      }
+      .hint svg { width: 18px; height: 18px; }
+      @media (prefers-reduced-motion: reduce) {
+        .word.pop, .emoji.pop { animation: none; }
+        .progress-fill { transition: none; }
+      }
+
+      .controls {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+      .btn {
+        font-family: "Baloo 2", sans-serif;
+        font-weight: 800;
+        border: none;
+        border-radius: 24px;
+        cursor: pointer;
+        display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+        min-height: 72px;
+        font-size: 1.3rem;
+        transition: transform .12s ease, filter .12s ease;
+      }
+      .btn:active { transform: scale(.96); }
+      .btn svg { width: 30px; height: 30px; flex: none; }
+      .btn-next {
+        background: linear-gradient(135deg, var(--pink), var(--pink-dark));
+        color: #fff;
+        box-shadow: 0 12px 26px rgba(236,72,153,.38);
+        font-size: 1.45rem;
+      }
+      .btn-next:hover { filter: brightness(1.05); }
+
+      .secondary {
+        display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;
+      }
+      .chip {
+        font-family: "Nunito", sans-serif;
+        font-weight: 800; font-size: .98rem;
+        min-height: 48px; padding: 8px 18px;
+        border-radius: 999px; border: none;
+        background: var(--card); color: var(--muted);
+        box-shadow: 0 4px 14px rgba(139,92,246,.12);
+        cursor: pointer;
+        display: inline-flex; align-items: center; gap: 8px;
+      }
+      .chip svg { width: 20px; height: 20px; }
+      .chip:active { transform: scale(.96); }
+      .chip[disabled] { opacity: .4; pointer-events: none; }
+      .chip[aria-pressed="true"] { color: #fff; background: var(--gold); }
+
+      .celebrate {
+        position: fixed; inset: 0; z-index: 10;
+        display: none; align-items: center; justify-content: center;
+        background: rgba(59, 29, 94, .45);
+        padding: 20px;
+      }
+      .celebrate.show { display: flex; }
+      .celebrate-box {
+        background: var(--card); color: var(--ink);
+        border-radius: 32px; padding: 34px 28px 28px;
+        text-align: center; max-width: 420px; width: 100%;
+        box-shadow: var(--shadow);
+        position: relative; overflow: hidden;
+      }
+      .celebrate-box h2 {
+        font-family: "Baloo 2", sans-serif;
+        font-size: 2.1rem; margin: 6px 0 4px;
+      }
+      .celebrate-box p { margin: 0 0 20px; color: var(--muted); font-weight: 700; }
+      .big-stars { color: var(--gold); display: flex; justify-content: center; gap: 6px; }
+      .big-stars svg { width: 44px; height: 44px; animation: star-pop .6s ease both; }
+      .big-stars svg:nth-child(2) { animation-delay: .15s; width: 56px; height: 56px; }
+      .big-stars svg:nth-child(3) { animation-delay: .3s; }
+      @keyframes star-pop {
+        0% { transform: scale(0) rotate(-40deg); opacity: 0; }
+        70% { transform: scale(1.25) rotate(8deg); opacity: 1; }
+        100% { transform: scale(1) rotate(0); }
+      }
+      @media (prefers-reduced-motion: reduce) { .big-stars svg { animation: none; } }
+      .celebrate .btn { width: 100%; min-height: 64px; font-size: 1.25rem; }
+      .confetti { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+      .confetti i {
+        position: absolute; top: -14px; width: 10px; height: 14px; border-radius: 3px;
+        animation: fall 2.6s ease-in forwards;
+      }
+      @keyframes fall {
+        to { transform: translateY(460px) rotate(560deg); opacity: .15; }
+      }
+      @media (prefers-reduced-motion: reduce) { .confetti { display: none; } }
+
+      /* Muse Charm: 480x480 rounded screen, never scrolls */
+      html[data-hatch-target="charm"] { color-scheme: dark only; }
+      html[data-hatch-target="charm"] body {
+        overflow: hidden;
+        background: #1e1033;
+        padding-bottom: 0;
+        touch-action: manipulation;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+      html[data-hatch-target="charm"] main {
+        width: 480px; height: 480px;
+        min-height: 0; max-width: none;
+        margin: 0 auto;
+        padding: 66px 48px 40px;
+        gap: 10px;
+        --card: #2e1a52; --ink: #fdf4ff; --muted: #c4b5fd; --track: #3b2566; --bg2: #3b2566;
+        color: var(--ink);
+      }
+      html[data-hatch-target="charm"] header,
+      html[data-hatch-target="charm"] .secondary { display: none; }
+      html[data-hatch-target="charm"] .level-btn { min-height: 46px; font-size: .88rem; padding: 4px 2px; border-radius: 14px; }
+      html[data-hatch-target="charm"] .level-btn small { display: none; }
+      html[data-hatch-target="charm"] .progress-row { font-size: .85rem; }
+      html[data-hatch-target="charm"] .card { min-height: 0; padding: 10px; border-radius: 30px; gap: 4px; }
+      html[data-hatch-target="charm"] .word { font-size: 88px; }
+      html[data-hatch-target="charm"] .card.has-emoji .word { font-size: 72px; }
+      html[data-hatch-target="charm"] .word.long { font-size: 54px; }
+      html[data-hatch-target="charm"] .emoji { font-size: 52px; }
+      html[data-hatch-target="charm"] .hint { font-size: .82rem; }
+      html[data-hatch-target="charm"] .btn { min-height: 96px; font-size: 1.25rem; border-radius: 22px; }
+      html[data-hatch-target="charm"] .btn-next { font-size: 1.4rem; }
+      html[data-hatch-target="charm"] .celebrate-box { max-width: 384px; --card: #2e1a52; --ink: #fdf4ff; --muted: #c4b5fd; }
+
+      @media (max-width: 420px) {
+        .levels { gap: 5px; }
+        .level-btn { font-size: .86rem; border-radius: 15px; }
+        .level-btn small { font-size: .62rem; }
+        .controls { gap: 10px; }
+        .btn { font-size: 1.12rem; min-height: 66px; border-radius: 20px; }
+        .btn-next { font-size: 1.25rem; }
+        .btn svg { width: 26px; height: 26px; }
+        .card { min-height: 260px; }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Sight Words <span class="accent">da Zoe</span></h1>
+        <p class="subtitle">Leia a palavrinha em inglês em voz alta</p>
+      </header>
+
+      <nav class="levels" aria-label="Escolher nível">
+        <button class="level-btn" data-level="0" aria-pressed="true">Nível 1<small>começando</small></button>
+        <button class="level-btn" data-level="1" aria-pressed="false">Nível 2<small>praticando</small></button>
+        <button class="level-btn" data-level="2" aria-pressed="false">Nível 3<small>desafio</small></button>
+        <button class="level-btn" data-level="3" aria-pressed="false">Natal 🎄<small>especial</small></button>
+      </nav>
+
+      <div class="progress-row">
+        <span id="counter">1 de 20</span>
+        <div class="progress-track" role="progressbar" aria-label="Progresso" aria-valuemin="1" aria-valuemax="20" aria-valuenow="1" id="progressBar">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <span class="stars" id="stars" aria-hidden="true"></span>
+      </div>
+
+      <div class="card-wrap">
+        <div class="card" id="card">
+          <span class="emoji" id="emoji" hidden aria-hidden="true"></span>
+          <span class="word" id="word">the</span>
+          <span class="hint">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2.5 2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>
+            Leia em voz alta!
+          </span>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button class="btn btn-next" id="nextBtn">
+          Próxima
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+        </button>
+      </div>
+
+      <div class="secondary">
+        <button class="chip" id="prevBtn" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg>
+          Anterior
+        </button>
+        <button class="chip" id="shuffleBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="m15 15 6 6"/><path d="M4 4l5 5"/></svg>
+          Embaralhar
+        </button>
+        <button class="chip" id="caseBtn" aria-pressed="false" aria-label="Mostrar em letras maiúsculas">Aa&nbsp;Maiúsculas</button>
+      </div>
+    </main>
+
+    <div class="celebrate" id="celebrate" role="dialog" aria-modal="true" aria-labelledby="celebrateTitle">
+      <div class="celebrate-box">
+        <div class="confetti" id="confetti" aria-hidden="true"></div>
+        <div class="big-stars" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 2.5 2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 2.5 2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 2.5 2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>
+        </div>
+        <h2 id="celebrateTitle">Muito bem, Zoe!</h2>
+        <p id="celebrateText">Você leu todas as 20 palavrinhas deste nível.</p>
+        <button class="btn btn-next" id="againBtn">Jogar de novo</button>
+      </div>
+    </div>
+
+    <script>
+      if (document.documentElement.dataset.hatchTarget === "charm") {
+        document.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+        var fitCharm = function () {
+          var s = Math.min(window.innerWidth, window.innerHeight) / 480;
+          var main = document.querySelector("main");
+          main.style.transform = "scale(" + s + ")";
+          main.style.transformOrigin = "top center";
+        };
+        window.addEventListener("resize", fitCharm);
+        fitCharm();
+      }
+      var LEVELS = [
+        ["the","I","a","and","is","it","in","my","me","we","can","see","look","go","up","down","big","little","red","blue"],
+        ["you","play","run","jump","come","here","where","one","two","three","yellow","funny","help","make","find","for","to","said","not","away"],
+        ["all","am","are","at","she","was","black","brown","but","came","did","do","eat","four","get","good","have","he","into","like"],
+        ["star","tree","gift","snow","bell","elf","Santa","reindeer","Christmas"]
+      ];
+      var EMOJIS = {
+        "star": "⭐", "tree": "🌲", "gift": "🎁", "snow": "❄️", "bell": "🔔",
+        "elf": "🧝", "Santa": "🎅", "reindeer": "🦌", "Christmas": "🎄"
+      };
+      var STAR = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 2.5 2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>';
+
+      var level = 0;
+      var order = LEVELS[0].slice();
+      var index = 0;
+      var uppercase = false;
+
+      var wordEl = document.getElementById("word");
+      var emojiEl = document.getElementById("emoji");
+      var cardEl = document.getElementById("card");
+      var counterEl = document.getElementById("counter");
+      var fillEl = document.getElementById("progressFill");
+      var barEl = document.getElementById("progressBar");
+      var starsEl = document.getElementById("stars");
+      var prevBtn = document.getElementById("prevBtn");
+      var nextBtn = document.getElementById("nextBtn");
+      var celebrateEl = document.getElementById("celebrate");
+
+      function currentWord() { return order[index]; }
+
+      function render(pop) {
+        var w = currentWord();
+        wordEl.textContent = uppercase ? w.toUpperCase() : w;
+        wordEl.classList.toggle("long", w.length >= 8);
+        var emoji = level === 3 ? EMOJIS[w] : null;
+        emojiEl.hidden = !emoji;
+        if (emoji) emojiEl.textContent = emoji;
+        cardEl.classList.toggle("has-emoji", !!emoji);
+        if (pop) {
+          [wordEl, emojiEl].forEach(function (el) {
+            el.classList.remove("pop");
+            void el.offsetWidth;
+            el.classList.add("pop");
+          });
+        }
+        counterEl.textContent = (index + 1) + " de " + order.length;
+        fillEl.style.width = ((index + 1) / order.length * 100) + "%";
+        barEl.setAttribute("aria-valuemax", order.length);
+        barEl.setAttribute("aria-valuenow", index + 1);
+        prevBtn.disabled = index === 0;
+        nextBtn.firstChild.textContent = index === order.length - 1 ? "Terminar " : "Próxima ";
+        var earned = Math.floor((index + 1) / order.length * 3);
+        starsEl.innerHTML = STAR.repeat(earned);
+      }
+
+      function goNext() {
+        if (index < order.length - 1) {
+          index++;
+          render(true);
+        } else {
+          showCelebrate();
+        }
+      }
+      function goPrev() {
+        if (index > 0) { index--; render(true); }
+      }
+
+      function showCelebrate() {
+        document.getElementById("celebrateText").textContent = level === 3
+          ? "Você leu todas as " + order.length + " palavrinhas de Natal. 🎄"
+          : "Você leu todas as " + order.length + " palavrinhas do nível " + (level + 1) + ".";
+        var confetti = document.getElementById("confetti");
+        confetti.innerHTML = "";
+        var colors = level === 3
+          ? ["#dc2626", "#16a34a", "#f59e0b", "#ec4899", "#38bdf8"]
+          : ["#ec4899", "#8b5cf6", "#f59e0b", "#14b8a6", "#38bdf8"];
+        for (var i = 0; i < 36; i++) {
+          var piece = document.createElement("i");
+          piece.style.left = Math.random() * 100 + "%";
+          piece.style.background = colors[i % colors.length];
+          piece.style.animationDelay = (Math.random() * 0.9) + "s";
+          confetti.appendChild(piece);
+        }
+        celebrateEl.classList.add("show");
+        document.getElementById("againBtn").focus();
+      }
+
+      function restart(shuffle) {
+        order = LEVELS[level].slice();
+        if (shuffle) {
+          for (var i = order.length - 1; i > 0; i--) {
+            var j = Math.floor(Math.random() * (i + 1));
+            var t = order[i]; order[i] = order[j]; order[j] = t;
+          }
+        }
+        index = 0;
+        celebrateEl.classList.remove("show");
+        render(true);
+      }
+
+      nextBtn.addEventListener("click", goNext);
+      prevBtn.addEventListener("click", goPrev);
+      document.getElementById("shuffleBtn").addEventListener("click", function () { restart(true); });
+      document.getElementById("againBtn").addEventListener("click", function () { restart(true); });
+      celebrateEl.addEventListener("click", function (e) {
+        if (e.target === celebrateEl) celebrateEl.classList.remove("show");
+      });
+
+      var caseBtn = document.getElementById("caseBtn");
+      caseBtn.addEventListener("click", function () {
+        uppercase = !uppercase;
+        caseBtn.setAttribute("aria-pressed", uppercase ? "true" : "false");
+        render(false);
+      });
+
+      var levelBtns = document.querySelectorAll(".level-btn");
+      levelBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          level = parseInt(btn.getAttribute("data-level"), 10);
+          levelBtns.forEach(function (b) {
+            b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+          });
+          restart(false);
+        });
+      });
+
+      document.addEventListener("keydown", function (e) {
+        if (celebrateEl.classList.contains("show")) {
+          if (e.key === "Escape") celebrateEl.classList.remove("show");
+          return;
+        }
+        if (e.key === "ArrowRight") goNext();
+        else if (e.key === "ArrowLeft") goPrev();
+      });
+
+      render(false);
+    </script>
+  </body>
+</html>

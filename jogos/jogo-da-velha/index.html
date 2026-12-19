@@ -1,0 +1,852 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light only" />
+    <link rel="icon" href="data:," />
+    <title>Jogo da Velha — Miguel × Zoe</title>
+    <script id="hatch-space-target">
+      (() => {
+        const params = new URLSearchParams(location.hash.slice(1));
+        const root = document.documentElement;
+        const target = params.get("hatch_target");
+        if (target === "tv" || target === "charm" || target === "display_glasses") root.dataset.hatchTarget = target;
+        const widget = params.get("hatch_view") === "widget";
+        root.dataset.hatchView = widget ? "widget" : "app";
+        if (widget) {
+          root.dataset.hatchWidget = params.get("hatch_widget") || "default";
+          root.dataset.hatchInstance = params.get("hatch_instance") || "";
+          const sizes = ["small", "medium", "large", "watch", "watch_round"];
+          root.dataset.hatchSize = sizes.includes(params.get("hatch_size")) ? params.get("hatch_size") : "small";
+          const style = document.createElement("style");
+          style.textContent = 'html[data-hatch-view="widget"], html[data-hatch-view="widget"] body { background: transparent; }';
+          document.head.prepend(style);
+        }
+      })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Patrick+Hand&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        color-scheme: light only;
+        --paper: #fffef9;
+        --ink: #26365f;
+        --ink-soft: #5b6a8d;
+        --grid-ink: #24365e;
+        --x-ink: #1756c9;
+        --o-ink: #d7263d;
+        --red-soft: rgba(215, 38, 61, 0.07);
+        --blue-soft: rgba(23, 86, 201, 0.07);
+        --highlighter: rgba(255, 213, 74, 0.38);
+        --sketch-radius: 255px 14px 225px 14px / 14px 225px 14px 255px;
+        --sketch-radius-alt: 14px 225px 14px 255px / 225px 14px 255px 14px;
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        font-family: "Patrick Hand", "Comic Sans MS", system-ui, sans-serif;
+        color: var(--ink);
+        min-height: 100dvh;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+        -webkit-tap-highlight-color: transparent;
+        background-color: var(--paper);
+        background-image:
+          radial-gradient(ellipse 90% 70% at 50% 42%, rgba(255,255,255,0) 55%, rgba(120,105,70,0.10) 100%),
+          linear-gradient(90deg, transparent 0 52px, rgba(224, 92, 104, 0.34) 52px 54px, transparent 54px),
+          repeating-linear-gradient(180deg, transparent 0 31px, rgba(91, 141, 217, 0.16) 31px 32px),
+          linear-gradient(168deg, rgba(255,255,255,0.9), rgba(246,242,231,0.55) 58%, rgba(255,255,255,0.85));
+      }
+      /* Grão e fibras do papel */
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 40;
+        opacity: 0.5;
+        mix-blend-mode: multiply;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.45 0 0 0 0 0.42 0 0 0 0 0.36 0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E");
+      }
+      main {
+        position: relative;
+        z-index: 1;
+        max-width: 540px;
+        margin: 0 auto;
+        padding: 22px 20px 36px 68px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 14px;
+      }
+      header { order: 1; text-align: center; }
+      .scoreboard { order: 2; }
+      .status { order: 3; }
+      .board-wrap { order: 4; }
+      .controls { order: 5; }
+      .round-info { order: 6; }
+      .end-panel { display: contents; }
+
+      h1 {
+        font-family: "Caveat", cursive;
+        font-size: clamp(2.7rem, 11vw, 3.6rem);
+        font-weight: 700;
+        margin: 0;
+        line-height: 1;
+        transform: rotate(-1deg);
+      }
+      h1 .vs { color: var(--ink-soft); padding: 0 0.08em; }
+      h1 .name-x { color: var(--x-ink); }
+      h1 .name-o { color: var(--o-ink); }
+      .title-scribble {
+        display: block;
+        width: min(280px, 72vw);
+        height: 12px;
+        margin: 2px auto 0;
+        overflow: visible;
+      }
+      .title-scribble path {
+        fill: none;
+        stroke: var(--ink);
+        stroke-width: 3;
+        stroke-linecap: round;
+        opacity: 0.75;
+      }
+      .subtitle {
+        margin: 4px 0 0;
+        color: var(--ink-soft);
+        font-size: 1.02rem;
+        text-align: center;
+        transform: rotate(-0.4deg);
+      }
+
+      /* ---------- Placar riscado à mão ---------- */
+      .scoreboard {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+        gap: 12px;
+        width: 100%;
+        align-items: stretch;
+      }
+      .score-card {
+        min-width: 0;
+        background: rgba(255, 255, 255, 0.35);
+        border: 2.5px solid var(--ink);
+        border-radius: var(--sketch-radius);
+        padding: 6px 8px 2px;
+        text-align: center;
+        transform: rotate(-0.7deg);
+        transition: transform 0.2s ease, background 0.2s ease;
+      }
+      .score-card:nth-child(3) { transform: rotate(0.8deg); border-radius: var(--sketch-radius-alt); }
+      .score-card.draws { transform: rotate(0.3deg); border-color: var(--ink-soft); padding-left: 14px; padding-right: 14px; }
+      .score-card.active-x { background: var(--blue-soft); transform: rotate(-0.7deg) translateY(-3px); box-shadow: 2px 3px 0 rgba(23, 86, 201, 0.25); }
+      .score-card.active-o { background: var(--red-soft); transform: rotate(0.8deg) translateY(-3px); box-shadow: 2px 3px 0 rgba(215, 38, 61, 0.25); }
+      .score-card .who {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        font-family: "Caveat", cursive;
+        font-weight: 700;
+        font-size: clamp(1.25rem, 5.6vw, 1.5rem);
+        line-height: 1.05;
+        white-space: nowrap;
+      }
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 27px;
+        height: 27px;
+        border: 2.5px solid currentColor;
+        border-radius: 58% 42% 55% 45% / 45% 56% 44% 55%;
+        font-size: 1.05rem;
+        font-weight: 700;
+        flex: none;
+        transform: rotate(-4deg);
+      }
+      .badge-x { color: var(--x-ink); }
+      .badge-o { color: var(--o-ink); transform: rotate(3deg); }
+      .score-card .points {
+        font-family: "Caveat", cursive;
+        font-size: 2.5rem;
+        font-weight: 700;
+        line-height: 1;
+      }
+      .score-card.draws .who { color: var(--ink-soft); font-size: 1.25rem; padding-top: 4px; }
+      .score-card.draws .points { font-size: 1.9rem; color: var(--ink-soft); }
+
+      /* ---------- Aviso de vez / resultado ---------- */
+      .status {
+        min-height: 50px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        font-family: "Caveat", cursive;
+        font-size: clamp(1.8rem, 7.5vw, 2.2rem);
+        font-weight: 700;
+        line-height: 1.05;
+        padding: 0 6px;
+        transform: rotate(-0.6deg);
+      }
+      .status .turn-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        border: 3px solid currentColor;
+        border-radius: 58% 42% 55% 45% / 45% 56% 44% 55%;
+        margin-right: 11px;
+        font-size: 1.55rem;
+        font-weight: 700;
+        flex: none;
+        animation: bob 1.15s ease-in-out infinite;
+      }
+      .status .turn-badge.badge-x { color: var(--x-ink); }
+      .status .turn-badge.badge-o { color: var(--o-ink); }
+      @keyframes bob {
+        0%, 100% { transform: rotate(-4deg) translateY(0); }
+        50% { transform: rotate(3deg) translateY(-4px); }
+      }
+      .status.win { color: var(--o-ink); }
+      .status.win .turn-badge { animation: none; color: #c47f00; transform: rotate(-6deg); }
+
+      /* ---------- Tabuleiro: grade riscada de caneta ---------- */
+      .board-wrap {
+        position: relative;
+        width: min(100%, 440px);
+        aspect-ratio: 1 / 1;
+      }
+      .grid-lines {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 1;
+        overflow: visible;
+      }
+      .grid-lines path {
+        fill: none;
+        stroke: var(--grid-ink);
+        stroke-linecap: round;
+      }
+      .grid-lines .main-stroke { stroke-width: 4.6; opacity: 0.92; }
+      .grid-lines .echo-stroke { stroke-width: 2; opacity: 0.32; }
+      .board {
+        position: relative;
+        z-index: 2;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        grid-template-rows: repeat(3, 1fr);
+        width: 100%;
+        height: 100%;
+      }
+      .cell {
+        appearance: none;
+        border: 0;
+        background: transparent;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 13%;
+        min-height: 44px;
+        border-radius: 46% 54% 52% 48% / 54% 46% 54% 46%;
+        transition: background 0.18s ease;
+        touch-action: manipulation;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+      @media (hover: hover) {
+        .cell:not(:disabled):hover {
+          background: radial-gradient(circle, rgba(38, 54, 95, 0.08) 0 58%, transparent 72%);
+        }
+      }
+      .cell:not(:disabled):active {
+        background: radial-gradient(circle, rgba(38, 54, 95, 0.13) 0 58%, transparent 72%);
+      }
+      .cell:focus-visible { outline: 3px dashed var(--ink); outline-offset: -10px; }
+      .cell:disabled { cursor: default; opacity: 1; color: inherit; }
+      .cell svg { width: 100%; height: 100%; display: block; overflow: visible; }
+      .cell .mark-x path, .cell .mark-o path {
+        fill: none;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .cell .mark-x path {
+        stroke: var(--x-ink);
+        stroke-width: 7.5;
+        stroke-dasharray: 130;
+        stroke-dashoffset: 130;
+        animation: draw 0.3s ease forwards;
+      }
+      .cell .mark-x path.echo { stroke-width: 3; opacity: 0.28; }
+      .cell .mark-x path:nth-child(3), .cell .mark-x path:nth-child(4) { animation-delay: 0.17s; }
+      .cell .mark-o path {
+        stroke: var(--o-ink);
+        stroke-width: 7.5;
+        stroke-dasharray: 260;
+        stroke-dashoffset: 260;
+        animation: draw 0.45s ease forwards;
+      }
+      .cell .mark-o path.echo { stroke-width: 3; opacity: 0.28; }
+      @keyframes draw { to { stroke-dashoffset: 0; } }
+      .cell.winning {
+        background: radial-gradient(ellipse 64% 55% at 50% 52%, var(--highlighter) 0 58%, transparent 76%);
+      }
+      .cell.winning svg { animation: celebrate 0.55s ease-in-out infinite alternate; }
+      @keyframes celebrate {
+        from { transform: scale(1) rotate(-2.5deg); }
+        to { transform: scale(1.1) rotate(2.5deg); }
+      }
+      .win-line[hidden] { display: none; }
+      .win-line {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        overflow: visible;
+        z-index: 3;
+      }
+      .win-line path {
+        fill: none;
+        stroke: var(--o-ink);
+        stroke-width: 6.5;
+        stroke-linecap: round;
+        opacity: 0.88;
+        stroke-dasharray: 460;
+        stroke-dashoffset: 460;
+        animation: draw 0.5s ease 0.08s forwards;
+      }
+
+      /* ---------- Botões circulados de caneta ---------- */
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        justify-content: center;
+        width: 100%;
+      }
+      .btn {
+        appearance: none;
+        font-family: "Caveat", cursive;
+        font-weight: 700;
+        font-size: 1.55rem;
+        line-height: 1;
+        border-radius: var(--sketch-radius);
+        padding: 10px 26px 12px;
+        min-height: 54px;
+        cursor: pointer;
+        border: 3px solid var(--ink);
+        background: rgba(255, 255, 255, 0.4);
+        color: var(--ink);
+        transform: rotate(-0.6deg);
+        transition: transform 0.12s ease, background 0.18s ease;
+        touch-action: manipulation;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+      .btn:nth-child(2) { transform: rotate(0.7deg); border-radius: var(--sketch-radius-alt); }
+      .btn:nth-child(3) { transform: rotate(-0.4deg); }
+      .btn:active { transform: scale(0.95) rotate(0deg); }
+      .btn:focus-visible { outline: 3px dashed var(--ink); outline-offset: 3px; }
+      .btn-primary {
+        border-color: var(--o-ink);
+        color: var(--o-ink);
+        background: var(--red-soft);
+        box-shadow: 2px 3px 0 rgba(215, 38, 61, 0.28);
+        font-size: 1.75rem;
+        padding-left: 32px;
+        padding-right: 32px;
+      }
+      .btn-primary.pulse { animation: pulse 1s ease-in-out infinite; }
+      @keyframes pulse {
+        0%, 100% { box-shadow: 2px 3px 0 rgba(215,38,61,0.28), 0 0 0 0 rgba(215,38,61,0.35); }
+        50% { box-shadow: 2px 3px 0 rgba(215,38,61,0.28), 0 0 0 11px rgba(215,38,61,0); }
+      }
+      .btn-ghost { color: var(--ink-soft); border-color: var(--ink-soft); border-width: 2.5px; font-size: 1.35rem; }
+      .round-info {
+        color: var(--ink-soft);
+        font-size: 0.98rem;
+        text-align: center;
+        margin: 0;
+        transform: rotate(-0.4deg);
+      }
+
+      @media (max-width: 520px) {
+        body {
+          background-image:
+            radial-gradient(ellipse 90% 70% at 50% 42%, rgba(255,255,255,0) 55%, rgba(120,105,70,0.10) 100%),
+            linear-gradient(90deg, transparent 0 30px, rgba(224, 92, 104, 0.34) 30px 32px, transparent 32px),
+            repeating-linear-gradient(180deg, transparent 0 31px, rgba(91, 141, 217, 0.16) 31px 32px),
+            linear-gradient(168deg, rgba(255,255,255,0.9), rgba(246,242,231,0.55) 58%, rgba(255,255,255,0.85));
+        }
+        main { padding: 18px 14px 32px 44px; gap: 12px; }
+        .scoreboard { gap: 8px; }
+        .score-card { padding: 5px 4px 1px; }
+        .score-card.draws { padding-left: 9px; padding-right: 9px; }
+        .score-card .who { font-size: 1.18rem; gap: 5px; }
+        .score-card.draws .who { font-size: 1.1rem; }
+        .badge { width: 23px; height: 23px; font-size: 0.92rem; }
+        .score-card .points { font-size: 2.1rem; }
+        .btn { padding: 9px 20px 11px; }
+        .btn-primary { padding-left: 26px; padding-right: 26px; }
+      }
+
+      /* ---------- Muse Charm: só o tabuleiro, tela inteira ---------- */
+      html[data-hatch-target="charm"] { color-scheme: light only; }
+      html[data-hatch-target="charm"],
+      html[data-hatch-target="charm"] body {
+        height: 100%;
+        overflow: hidden;
+      }
+      html[data-hatch-target="charm"] body {
+        padding-bottom: 0;
+        touch-action: manipulation;
+        user-select: none;
+        -webkit-user-select: none;
+        background-image:
+          radial-gradient(ellipse 95% 80% at 50% 45%, rgba(255,255,255,0) 58%, rgba(120,105,70,0.12) 100%),
+          repeating-linear-gradient(180deg, transparent 0 35px, rgba(91, 141, 217, 0.15) 35px 36px),
+          linear-gradient(168deg, rgba(255,255,255,0.92), rgba(246,242,231,0.55) 58%, rgba(255,255,255,0.88));
+      }
+      html[data-hatch-target="charm"] main {
+        position: fixed;
+        left: 50%;
+        top: 50%;
+        width: 480px;
+        height: 480px;
+        max-width: none;
+        margin: 0;
+        padding: 0;
+        gap: 0;
+      }
+      html[data-hatch-target="charm"] header,
+      html[data-hatch-target="charm"] .round-info { display: none; }
+      /* Durante o jogo: nada além da folha com a grade */
+      html[data-hatch-target="charm"] .end-panel { display: none; }
+      /* Maior quadrado cujos cantos ainda cabem dentro da borda
+         arredondada da tela: casas de ~131px, fáceis de tocar. */
+      html[data-hatch-target="charm"] .board-wrap {
+        position: absolute;
+        left: 44px;
+        top: 44px;
+        width: 392px;
+        height: 392px;
+      }
+      html[data-hatch-target="charm"] .cell { padding: 12%; }
+      /* Fim de jogo: bilhete de papel com resultado, placar e jogar de novo */
+      html[data-hatch-target="charm"] body.show-end .end-panel {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 11px;
+        position: absolute;
+        left: 56px;
+        top: 74px;
+        width: 368px;
+        padding: 18px 24px 20px;
+        z-index: 10;
+        background-color: rgba(255, 254, 249, 0.96);
+        background-image: repeating-linear-gradient(180deg, transparent 0 31px, rgba(91, 141, 217, 0.14) 31px 32px);
+        border: 3px solid var(--ink);
+        border-radius: var(--sketch-radius);
+        box-shadow: 5px 7px 0 rgba(38, 54, 95, 0.18), 0 18px 38px rgba(60, 50, 30, 0.22);
+        transform: rotate(-0.8deg);
+        animation: note-in 0.35s ease both;
+      }
+      @keyframes note-in {
+        from { opacity: 0; transform: rotate(-2.5deg) translateY(14px) scale(0.96); }
+        to { opacity: 1; transform: rotate(-0.8deg) translateY(0) scale(1); }
+      }
+      html[data-hatch-target="charm"] .end-panel .status {
+        order: 1;
+        min-height: 44px;
+        font-size: 2.2rem;
+        flex-wrap: nowrap;
+        white-space: nowrap;
+      }
+      html[data-hatch-target="charm"] .end-panel .status .congrats { display: none; }
+      html[data-hatch-target="charm"] .end-panel .scoreboard { order: 2; gap: 9px; }
+      html[data-hatch-target="charm"] .end-panel .score-card .who { font-size: 1.28rem; gap: 5px; }
+      html[data-hatch-target="charm"] .end-panel .badge { width: 24px; height: 24px; font-size: 0.95rem; }
+      html[data-hatch-target="charm"] .end-panel .score-card .points { font-size: 2.3rem; }
+      html[data-hatch-target="charm"] .end-panel .controls { order: 3; width: 100%; }
+      html[data-hatch-target="charm"] .end-panel .btn-ghost { display: none; }
+      html[data-hatch-target="charm"] .end-panel .btn-primary {
+        width: 100%;
+        min-height: 96px;
+        font-size: 2.3rem;
+        padding: 12px 20px 14px;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .status .turn-badge, .cell.winning svg, .btn-primary.pulse { animation: none; }
+        .cell .mark-x path, .cell .mark-o path, .win-line path {
+          animation: none;
+          stroke-dashoffset: 0;
+        }
+        html[data-hatch-target="charm"] body.show-end .end-panel { animation: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1><span class="name-x">Miguel</span><span class="vs">×</span><span class="name-o">Zoe</span></h1>
+        <svg class="title-scribble" viewBox="0 0 280 12" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M4 8 C 60 3, 120 10, 175 6 S 255 4, 276 7" />
+          <path d="M14 11 C 90 7, 190 11, 262 9" opacity="0.45" />
+        </svg>
+        <p class="subtitle">Miguel joga de X, Zoe joga de O. Quem fizer três em linha ganha!</p>
+      </header>
+
+      <div class="board-wrap">
+        <svg class="grid-lines" viewBox="0 0 300 300" preserveAspectRatio="none" aria-hidden="true">
+          <path class="echo-stroke" d="M105 8 C 99 76, 107 148, 101 292" />
+          <path class="main-stroke" d="M102 4 C 97 70, 104 146, 98 296" />
+          <path class="echo-stroke" d="M202 4 C 197 82, 206 150, 200 294" />
+          <path class="main-stroke" d="M199 1 C 195 72, 203 152, 197 297" />
+          <path class="echo-stroke" d="M8 105 C 78 98, 152 107, 292 101" />
+          <path class="main-stroke" d="M4 102 C 72 96, 150 104, 296 98" />
+          <path class="echo-stroke" d="M6 202 C 80 196, 154 206, 294 200" />
+          <path class="main-stroke" d="M2 199 C 74 194, 152 203, 297 197" />
+        </svg>
+        <div class="board" id="board" role="grid" aria-label="Tabuleiro do jogo da velha"></div>
+        <svg class="win-line" id="win-line" viewBox="0 0 300 300" preserveAspectRatio="none" aria-hidden="true" hidden>
+          <path id="win-line-el" d="M0 0 L0 0" />
+        </svg>
+      </div>
+
+      <section class="end-panel" aria-label="Placar e controles">
+        <div class="scoreboard" aria-label="Placar">
+          <div class="score-card" id="card-x">
+            <div class="who"><span class="badge badge-x" aria-hidden="true">X</span>Miguel</div>
+            <div class="points" id="score-x">0</div>
+          </div>
+          <div class="score-card draws">
+            <div class="who">Empates</div>
+            <div class="points" id="score-draw">0</div>
+          </div>
+          <div class="score-card" id="card-o">
+            <div class="who"><span class="badge badge-o" aria-hidden="true">O</span>Zoe</div>
+            <div class="points" id="score-o">0</div>
+          </div>
+        </div>
+
+        <div class="status" id="status" role="status" aria-live="polite"></div>
+
+        <div class="controls">
+          <button type="button" class="btn btn-primary" id="btn-new">Nova rodada</button>
+          <button type="button" class="btn btn-ghost" id="btn-sound" aria-pressed="true">Som: ligado</button>
+          <button type="button" class="btn btn-ghost" id="btn-reset">Zerar placar</button>
+        </div>
+      </section>
+
+      <p class="round-info" id="round-info"></p>
+    </main>
+
+    <script>
+      (function () {
+        "use strict";
+
+        /* Muse Charm: escala o quadro fixo de 480×480 para a tela */
+        if (document.documentElement.dataset.hatchTarget === "charm") {
+          var frame = document.querySelector("main");
+          var fitCharm = function () {
+            var s = Math.min(window.innerWidth, window.innerHeight) / 480;
+            frame.style.transform = "translate(-50%, -50%) scale(" + s + ")";
+          };
+          fitCharm();
+          window.addEventListener("resize", fitCharm);
+          document.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+        }
+
+        var PLAYERS = {
+          X: { name: "Miguel", article: "do Miguel" },
+          O: { name: "Zoe", article: "da Zoe" }
+        };
+        var LINES = [
+          [0, 1, 2], [3, 4, 5], [6, 7, 8],
+          [0, 3, 6], [1, 4, 7], [2, 5, 8],
+          [0, 4, 8], [2, 4, 6]
+        ];
+        var POSITIONS = [
+          "canto superior esquerdo", "meio superior", "canto superior direito",
+          "meio esquerdo", "centro", "meio direito",
+          "canto inferior esquerdo", "meio inferior", "canto inferior direito"
+        ];
+        /* Cada casa ganha um traço levemente diferente, como desenho à mão */
+        var MARK_POSES = [
+          "rotate(-4 50 50)", "rotate(3 50 50) translate(1 -1)", "rotate(-2 50 50) translate(-1 1)",
+          "rotate(5 50 50) translate(-1 0)", "rotate(-3 50 50)", "rotate(2 50 50) translate(1 1)",
+          "rotate(-5 50 50) translate(0 -1)", "rotate(4 50 50)", "rotate(-2 50 50) translate(1 0)"
+        ];
+
+        var boardEl = document.getElementById("board");
+        var statusEl = document.getElementById("status");
+        var roundInfoEl = document.getElementById("round-info");
+        var btnNew = document.getElementById("btn-new");
+        var btnReset = document.getElementById("btn-reset");
+        var btnSound = document.getElementById("btn-sound");
+        var cardX = document.getElementById("card-x");
+        var cardO = document.getElementById("card-o");
+        var winLineSvg = document.getElementById("win-line");
+        var winLineEl = document.getElementById("win-line-el");
+
+        var board = Array(9).fill(null);
+        var current = "X";
+        var starter = "X";
+        var round = 1;
+        var scores = { X: 0, O: 0, draw: 0 };
+        var gameOver = false;
+        var soundOn = true;
+        var cells = [];
+        var endTimer = null;
+
+        /* ----- sons (Web Audio, criados no toque) ----- */
+        var audioCtx = null;
+        function ensureAudio() {
+          if (!soundOn) return null;
+          try {
+            if (!audioCtx) {
+              var AC = window.AudioContext || window.webkitAudioContext;
+              if (!AC) return null;
+              audioCtx = new AC();
+            }
+            if (audioCtx.state === "suspended") audioCtx.resume();
+            return audioCtx;
+          } catch (e) { return null; }
+        }
+        function tone(freq, start, dur, type, vol) {
+          var ctx = ensureAudio();
+          if (!ctx) return;
+          var osc = ctx.createOscillator();
+          var gain = ctx.createGain();
+          osc.type = type || "sine";
+          osc.frequency.value = freq;
+          var t = ctx.currentTime + start;
+          gain.gain.setValueAtTime(0.0001, t);
+          gain.gain.exponentialRampToValueAtTime(vol || 0.16, t + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+          osc.connect(gain).connect(ctx.destination);
+          osc.start(t);
+          osc.stop(t + dur + 0.05);
+        }
+        function playMark(player) {
+          if (player === "X") { tone(520, 0, 0.14, "triangle"); }
+          else { tone(760, 0, 0.14, "triangle"); }
+        }
+        function playWin() {
+          [523, 659, 784, 1047].forEach(function (f, i) {
+            tone(f, i * 0.11, 0.28, "triangle", 0.18);
+          });
+        }
+        function playDraw() {
+          tone(440, 0, 0.2, "sine");
+          tone(415, 0.18, 0.3, "sine");
+        }
+
+        /* ----- X e O desenhados de caneta, com traço tremido ----- */
+        function markSvg(player, idx) {
+          var pose = MARK_POSES[idx % MARK_POSES.length];
+          if (player === "X") {
+            return '<svg class="mark-x" viewBox="0 0 100 100" aria-hidden="true"><g transform="' + pose + '">' +
+              '<path class="echo" d="M25 23 C 40 40, 59 61, 79 83"></path>' +
+              '<path d="M23 20 C 39 38, 58 60, 78 81"></path>' +
+              '<path class="echo" d="M81 24 C 63 42, 43 62, 21 81"></path>' +
+              '<path d="M79 21 C 62 39, 42 61, 20 79"></path>' +
+              "</g></svg>";
+          }
+          return '<svg class="mark-o" viewBox="0 0 100 100" aria-hidden="true"><g transform="' + pose + '">' +
+            '<path class="echo" d="M54 20 C 73 19, 85 35, 83 53 C 81 72, 67 85, 49 84 C 31 83, 19 69, 20 50 C 21 32, 36 20, 55 20"></path>' +
+            '<path d="M52 17 C 72 15, 84 33, 82 52 C 80 71, 66 84, 48 83 C 30 82, 18 68, 19 49 C 20 30, 35 18, 56 19"></path>' +
+            "</g></svg>";
+        }
+
+        /* ----- tabuleiro ----- */
+        for (var i = 0; i < 9; i++) {
+          (function (idx) {
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "cell";
+            btn.setAttribute("role", "gridcell");
+            btn.addEventListener("click", function () { play(idx); });
+            boardEl.appendChild(btn);
+            cells.push(btn);
+          })(i);
+        }
+
+        function cellLabel(idx) {
+          var v = board[idx];
+          if (!v) return "Casa " + POSITIONS[idx] + ", vazia";
+          return "Casa " + POSITIONS[idx] + ", " + v + " " + PLAYERS[v].article;
+        }
+
+        function render() {
+          for (var i = 0; i < 9; i++) {
+            cells[i].setAttribute("aria-label", cellLabel(i));
+            cells[i].disabled = gameOver || !!board[i];
+          }
+          document.getElementById("score-x").textContent = scores.X;
+          document.getElementById("score-o").textContent = scores.O;
+          document.getElementById("score-draw").textContent = scores.draw;
+          cardX.className = "score-card" + (!gameOver && current === "X" ? " active-x" : "");
+          cardO.className = "score-card" + (!gameOver && current === "O" ? " active-o" : "");
+          roundInfoEl.textContent = "Rodada " + round + " · quem começa alterna a cada rodada";
+          btnNew.classList.toggle("pulse", gameOver);
+          btnNew.textContent = gameOver ? "Jogar de novo" : "Nova rodada";
+          document.body.classList.toggle("is-over", gameOver);
+          if (!gameOver) document.body.classList.remove("show-end");
+        }
+
+        function setStatusTurn() {
+          statusEl.className = "status";
+          statusEl.innerHTML =
+            '<span class="turn-badge badge-' + current.toLowerCase() + '" aria-hidden="true">' + current + "</span>" +
+            "<span>Vez " + PLAYERS[current].article + "!</span>";
+        }
+
+        function setStatusWin(player) {
+          statusEl.className = "status win";
+          statusEl.innerHTML =
+            '<span class="turn-badge" aria-hidden="true">★</span>' +
+            "<span>" + PLAYERS[player].name + " venceu!<span class=\"congrats\"> Parabéns!</span></span>";
+        }
+
+        function setStatusDraw() {
+          statusEl.className = "status";
+          statusEl.innerHTML =
+            '<span class="turn-badge badge-x" aria-hidden="true">=</span>' +
+            "<span>Deu velha!<span class=\"congrats\"> Empate!</span></span>";
+        }
+
+        function findWin() {
+          for (var k = 0; k < LINES.length; k++) {
+            var L = LINES[k];
+            if (board[L[0]] && board[L[0]] === board[L[1]] && board[L[1]] === board[L[2]]) {
+              return { player: board[L[0]], line: L };
+            }
+          }
+          return null;
+        }
+
+        function showWinLine(line) {
+          function center(idx) {
+            return { x: (idx % 3) * 100 + 50, y: Math.floor(idx / 3) * 100 + 50 };
+          }
+          var a = center(line[0]);
+          var b = center(line[2]);
+          var dx = b.x - a.x, dy = b.y - a.y;
+          var len = Math.sqrt(dx * dx + dy * dy) || 1;
+          var ext = 40;
+          var x1 = a.x - (dx / len) * ext;
+          var y1 = a.y - (dy / len) * ext;
+          var x2 = b.x + (dx / len) * ext;
+          var y2 = b.y + (dy / len) * ext;
+          /* Leve curva no meio, como risco feito à mão */
+          var mx = (x1 + x2) / 2 - (dy / len) * 5;
+          var my = (y1 + y2) / 2 + (dx / len) * 5;
+          winLineEl.setAttribute("d",
+            "M" + x1.toFixed(1) + " " + y1.toFixed(1) +
+            " Q" + mx.toFixed(1) + " " + my.toFixed(1) +
+            " " + x2.toFixed(1) + " " + y2.toFixed(1));
+          winLineSvg.removeAttribute("hidden");
+          winLineEl.style.animation = "none";
+          void winLineEl.getBoundingClientRect();
+          winLineEl.style.animation = "";
+        }
+
+        /* No Charm, o bilhete com o placar surge um instante depois do fim,
+           para dar tempo de ver a linha da vitória no papel. */
+        function scheduleEndPanel() {
+          if (endTimer) clearTimeout(endTimer);
+          endTimer = setTimeout(function () {
+            if (gameOver) document.body.classList.add("show-end");
+          }, 800);
+        }
+
+        function play(idx) {
+          if (gameOver || board[idx]) return;
+          board[idx] = current;
+          cells[idx].innerHTML = markSvg(current, idx);
+          playMark(current);
+
+          var win = findWin();
+          if (win) {
+            gameOver = true;
+            scores[win.player]++;
+            win.line.forEach(function (c) { cells[c].classList.add("winning"); });
+            showWinLine(win.line);
+            setStatusWin(win.player);
+            playWin();
+            if (navigator.vibrate) { try { navigator.vibrate([40, 60, 40]); } catch (e) {} }
+            scheduleEndPanel();
+          } else if (board.every(function (v) { return v; })) {
+            gameOver = true;
+            scores.draw++;
+            setStatusDraw();
+            playDraw();
+            scheduleEndPanel();
+          } else {
+            current = current === "X" ? "O" : "X";
+            setStatusTurn();
+          }
+          render();
+        }
+
+        function clearBoard() {
+          if (endTimer) { clearTimeout(endTimer); endTimer = null; }
+          document.body.classList.remove("show-end");
+          board = Array(9).fill(null);
+          gameOver = false;
+          cells.forEach(function (c) {
+            c.innerHTML = "";
+            c.classList.remove("winning");
+          });
+          winLineSvg.setAttribute("hidden", "");
+        }
+
+        function newRound() {
+          clearBoard();
+          starter = starter === "X" ? "O" : "X";
+          current = starter;
+          round++;
+          setStatusTurn();
+          render();
+        }
+
+        btnNew.addEventListener("click", function () {
+          ensureAudio();
+          newRound();
+        });
+
+        btnReset.addEventListener("click", function () {
+          scores = { X: 0, O: 0, draw: 0 };
+          clearBoard();
+          starter = "X";
+          current = "X";
+          round = 1;
+          setStatusTurn();
+          render();
+        });
+
+        btnSound.addEventListener("click", function () {
+          soundOn = !soundOn;
+          btnSound.textContent = soundOn ? "Som: ligado" : "Som: desligado";
+          btnSound.setAttribute("aria-pressed", String(soundOn));
+          if (soundOn) tone(660, 0, 0.12, "triangle");
+        });
+
+        setStatusTurn();
+        render();
+      })();
+    </script>
+  </body>
+</html>
