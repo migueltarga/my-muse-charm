@@ -5,50 +5,68 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jogos do Miguel e da Zoe 🎮</title>
 <style>
-  body { font-family: system-ui, sans-serif; margin: 0; background: #fff7fb; color: #333; text-align: center; padding: 40px 16px 64px; }
-  h1 { font-size: 1.9rem; margin-bottom: 6px; }
-  .sub { color: #888; max-width: 560px; margin: 0 auto 8px; }
-  .sub-en { color: #aaa; font-size: .9rem; max-width: 560px; margin: 0 auto; }
-  .grid { display: grid; gap: 20px; max-width: 640px; margin: 32px auto; }
-  a.card { display: block; padding: 20px; background: white; border-radius: 20px; text-decoration: none; color: #333; box-shadow: 0 4px 16px rgba(0,0,0,.08); }
-  a.card h2 { margin: 0 0 4px; font-size: 1.3rem; }
-  a.card p { margin: 0 0 12px; color: #888; font-size: .95rem; }
-  a.card img { width: 100%; max-width: 320px; border-radius: 16px; border: 1px solid #eee; }
-  .play { display: inline-block; margin-top: 12px; background: #ff4d8d; color: white; padding: 10px 24px; border-radius: 999px; font-weight: 700; }
-  .soon { opacity: .7; }
-  footer { color: #aaa; font-size: .85rem; margin-top: 32px; }
+  * { box-sizing: border-box; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0; color: #4a2b5a; background: linear-gradient(180deg, #ffe6f2 0%, #fff7fb 34%, #f3ecff 100%); min-height: 100vh; }
+  .hero { text-align: center; padding: 56px 20px 8px; }
+  .hero .badge { display: inline-block; background: #fff; color: #e91e63; font-weight: 800; font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; padding: 8px 16px; border-radius: 999px; box-shadow: 0 4px 14px rgba(233,30,99,.18); }
+  h1 { font-size: clamp(2rem, 5vw, 3rem); line-height: 1.1; margin: 20px auto 10px; max-width: 720px; color: #3b1d52; }
+  h1 .pink { color: #e91e63; }
+  .sub { color: #7a5a8c; font-size: 1.05rem; max-width: 620px; margin: 0 auto 4px; line-height: 1.55; }
+  .sub-en { color: #a98fc0; font-size: .92rem; max-width: 620px; margin: 0 auto 28px; line-height: 1.5; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; max-width: 1080px; margin: 0 auto; padding: 0 20px 16px; }
+  a.card { display: flex; flex-direction: column; background: #fff; border-radius: 24px; text-decoration: none; color: #3b1d52; overflow: hidden; box-shadow: 0 10px 30px rgba(120, 60, 140, .12); transition: transform .18s ease, box-shadow .18s ease; }
+  a.card:hover { transform: translateY(-4px); box-shadow: 0 16px 38px rgba(120, 60, 140, .20); }
+  .thumb { aspect-ratio: 4 / 3; overflow: hidden; background: #f7eefb; }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
+  .body { padding: 20px 22px 24px; display: flex; flex-direction: column; flex: 1; }
+  .body h2 { margin: 0 0 6px; font-size: 1.25rem; }
+  .body p { margin: 0 0 16px; color: #7a5a8c; font-size: .95rem; line-height: 1.5; flex: 1; }
+  .body p .en { color: #a98fc0; font-size: .88rem; }
+  .play { align-self: flex-start; background: linear-gradient(90deg, #ff4d8d, #a855f7); color: #fff; padding: 10px 22px; border-radius: 999px; font-weight: 800; font-size: .92rem; }
+  footer { text-align: center; color: #a98fc0; font-size: .85rem; margin: 20px 0 48px; }
 </style>
 </head>
 <body>
-  <h1>🎮 Jogos do Miguel e da Zoe</h1>
-  <p class="sub">Uma coleção de jogos e brincadeiras que o Miguel e a Zoe vão fazendo juntos, com a Uni — e ela só vai crescer!</p>
-  <p class="sub-en">A growing collection of games Miguel and Zoe make together, with Uni — and it will only keep growing!</p>
-  <div class="grid">
+  <header class="hero">
+    <span class="badge">🦄 Com a Uni</span>
+    <h1>Jogos do <span class="pink">Miguel</span> e da <span class="pink">Zoe</span> 🎮</h1>
+    <p class="sub">Uma coleção de jogos e brincadeiras que o Miguel e a Zoe vão fazendo juntos, com a Uni — e ela só vai crescer!</p>
+    <p class="sub-en">A growing collection of games Miguel and Zoe make together, with Uni — and it will only keep growing!</p>
+  </header>
+  <main class="grid">
     <a class="card" href="jogos/jogo-da-velha/">
-      <h2>✏️ Jogo da Velha</h2>
-      <p>Miguel é o X, Zoe é o O. Three in a row wins!</p>
-      <img src="images/jogo-da-velha.png" alt="Jogo da Velha">
-      <span class="play">Jogar / Play ▶</span>
+      <div class="thumb"><img src="images/jogo-da-velha.png" alt="Jogo da Velha"></div>
+      <div class="body">
+        <h2>✏️ Jogo da Velha</h2>
+        <p>Miguel é o X, Zoe é o O. Quem fizer três em linha ganha!<br><span class="en">Miguel is X, Zoe is O. Three in a row wins!</span></p>
+        <span class="play">Jogar / Play ▶</span>
+      </div>
     </a>
     <a class="card" href="jogos/sight-words-da-zoe/">
-      <h2>🔤 Sight Words da Zoe</h2>
-      <p>Palavras em inglês, uma de cada vez. English words, one at a time.</p>
-      <img src="images/sight-words-da-zoe.png" alt="Sight Words da Zoe">
-      <span class="play">Jogar / Play ▶</span>
+      <div class="thumb"><img src="images/sight-words-da-zoe.png" alt="Sight Words da Zoe"></div>
+      <div class="body">
+        <h2>🔤 Sight Words da Zoe</h2>
+        <p>Palavras em inglês, uma de cada vez — com nível de Natal.<br><span class="en">English words, one at a time — with a Christmas level.</span></p>
+        <span class="play">Jogar / Play ▶</span>
+      </div>
     </a>
     <a class="card" href="jogos/jogo-da-memoria/">
-      <h2>🧠 Jogo da Memória da Uni e da Zoe</h2>
-      <p>Ache os pares com a Uni! Match the pairs with Uni!</p>
-      <img src="images/jogo-da-memoria.png" alt="Jogo da Memória da Uni e da Zoe">
-      <span class="play">Jogar / Play ▶</span>
+      <div class="thumb"><img src="images/jogo-da-memoria.png" alt="Jogo da Memória da Uni e da Zoe"></div>
+      <div class="body">
+        <h2>🧠 Jogo da Memória</h2>
+        <p>Ache os pares com a Uni! Miguel e Zoe revezam a vez.<br><span class="en">Match the pairs with Uni! Miguel and Zoe take turns.</span></p>
+        <span class="play">Jogar / Play ▶</span>
+      </div>
     </a>
     <a class="card" href="jogos/hangman/">
-      <h2>🔡 Hangman da Uni e da Zoe</h2>
-      <p>Adivinhe a palavrinha em inglês! Guess the English word!</p>
-      <img src="images/hangman.png" alt="Hangman da Uni e da Zoe">
-      <span class="play">Jogar / Play ▶</span>
+      <div class="thumb"><img src="images/hangman.png" alt="Hangman da Uni e da Zoe"></div>
+      <div class="body">
+        <h2>🔡 Hangman da Uni e da Zoe</h2>
+        <p>Adivinhe a palavrinha em inglês, letra por letra!<br><span class="en">Guess the English word, letter by letter!</span></p>
+        <span class="play">Jogar / Play ▶</span>
+      </div>
     </a>
-  </div>
+  </main>
   <footer>Feito com 💜 pelo Miguel, pela Zoe e pela Uni.</footer>
 </body>
 </html>
