@@ -1,0 +1,1395 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Matemática da Uni e da Zoe</title>
+    <script id="hatch-space-target">
+    (() => {
+      const params = new URLSearchParams(location.hash.slice(1));
+      const root = document.documentElement;
+      const target = params.get("hatch_target");
+      if (target === "tv" || target === "charm" || target === "display_glasses") root.dataset.hatchTarget = target;
+      const widget = params.get("hatch_view") === "widget";
+      root.dataset.hatchView = widget ? "widget" : "app";
+      if (widget) {
+        root.dataset.hatchWidget = params.get("hatch_widget") || "default";
+        root.dataset.hatchInstance = params.get("hatch_instance") || "";
+        const sizes = ["small", "medium", "large", "watch", "watch_round"];
+        root.dataset.hatchSize = sizes.includes(params.get("hatch_size")) ? params.get("hatch_size") : "small";
+        const style = document.createElement("style");
+        style.textContent = 'html[data-hatch-view="widget"], html[data-hatch-view="widget"] body { background: transparent; }';
+        document.head.prepend(style);
+      }
+    })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #fdf2f8;
+        --bg2: #ede9fe;
+        --card: #ffffff;
+        --ink: #3b1d5e;
+        --muted: #7c6a99;
+        --pink: #ec4899;
+        --pink-dark: #db2777;
+        --purple: #8b5cf6;
+        --gold: #f59e0b;
+        --teal: #0d9488;
+        --red: #dc2626;
+        --green: #16a34a;
+        --track: #f3e8ff;
+        --tile: #fdf7ff;
+        --tile-border: #e9d5ff;
+        --bubble: #fdf2f8;
+        --shadow: 0 18px 40px rgba(139, 92, 246, .18);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #1e1033;
+          --bg2: #2a1650;
+          --card: #2e1a52;
+          --ink: #fdf4ff;
+          --muted: #c4b5fd;
+          --track: #3b2566;
+          --tile: #3b2566;
+          --tile-border: #553a8a;
+          --bubble: #3b2566;
+          --shadow: 0 18px 40px rgba(0, 0, 0, .45);
+        }
+      }
+      * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+      html, body { margin: 0; }
+      body {
+        font-family: "Nunito", system-ui, sans-serif;
+        color: var(--ink);
+        background:
+          radial-gradient(560px 380px at 12% -6%, var(--bg2), transparent 70%),
+          radial-gradient(520px 360px at 96% 8%, rgba(236,72,153,.16), transparent 70%),
+          var(--bg);
+        min-height: 100dvh;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      main {
+        max-width: 720px;
+        margin: 0 auto;
+        padding: 18px 16px 28px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      button { font-family: inherit; }
+
+      .levels { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+      .level-btn {
+        font-family: "Baloo 2", sans-serif;
+        font-size: 1.02rem; font-weight: 700;
+        min-height: 58px; padding: 6px 2px;
+        border: 3px solid transparent; border-radius: 18px;
+        background: var(--card); color: var(--muted); cursor: pointer;
+        box-shadow: 0 4px 14px rgba(139,92,246,.10); line-height: 1.15;
+      }
+      .level-btn small { display: block; font-family: "Nunito", sans-serif; font-size: .68rem; font-weight: 800; opacity: .85; }
+      .level-btn[aria-pressed="true"] { color: #fff; }
+      .level-btn[data-level="0"][aria-pressed="true"] { background: var(--teal); }
+      .level-btn[data-level="1"][aria-pressed="true"] { background: var(--purple); }
+      .level-btn[data-level="2"][aria-pressed="true"] { background: var(--pink-dark); }
+
+      .score-row {
+        display: flex; align-items: center; justify-content: space-between;
+        gap: 10px; font-weight: 800; color: var(--muted); font-size: .95rem;
+        min-height: 32px;
+      }
+      .dots { display: flex; gap: 5px; }
+      .dot { width: 13px; height: 13px; border-radius: 50%; background: var(--track); border: 2px solid var(--tile-border); }
+      .dot.done { background: var(--gold); border-color: var(--gold); }
+      .dot.now { background: var(--pink); border-color: var(--pink); }
+      .stars { white-space: nowrap; }
+      .stars .star { color: var(--gold); font-size: 1.15rem; }
+      .streak { white-space: nowrap; color: var(--pink-dark); }
+      .streak:empty { display: none; }
+      .level-cycle { display: none; }
+
+      .card {
+        position: relative;
+        border-radius: 36px;
+        background: var(--card);
+        box-shadow: var(--shadow);
+        padding: 18px 18px 20px;
+        overflow: hidden;
+      }
+      .uni-row { display: flex; align-items: center; gap: 12px; }
+      .uni { width: 84px; height: 84px; flex: none; }
+      .uni.happy { animation: bounce .6s ease; }
+      @keyframes bounce {
+        0%, 100% { transform: translateY(0); }
+        35% { transform: translateY(-9px) rotate(-3deg); }
+        65% { transform: translateY(0) rotate(3deg); }
+      }
+      .bubble {
+        position: relative; flex: 1; min-width: 0;
+        background: var(--bubble); border-radius: 22px;
+        padding: 12px 16px;
+        font-family: "Baloo 2", sans-serif; font-weight: 700;
+        font-size: clamp(1.12rem, 4.6vw, 1.42rem); line-height: 1.28;
+      }
+      .bubble::before {
+        content: ""; position: absolute; left: -9px; top: 50%;
+        width: 18px; height: 18px; transform: translateY(-50%) rotate(45deg);
+        background: var(--bubble); border-radius: 4px;
+      }
+      .bubble .why { display: block; font-family: "Nunito", sans-serif; font-size: .98rem; font-weight: 700; color: var(--muted); margin-top: 3px; }
+      .bubble .eq { color: var(--pink-dark); white-space: nowrap; }
+
+      /* ---------- palco da conta ---------- */
+      .stage {
+        margin-top: 16px;
+        min-height: 148px;
+        display: flex; align-items: center; justify-content: center;
+        flex-wrap: wrap; gap: 10px 12px;
+        text-align: center;
+      }
+      .group {
+        background: var(--tile);
+        border: 3px dashed var(--tile-border);
+        border-radius: 24px;
+        padding: 12px 14px;
+        display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+        gap: 4px 6px;
+        max-width: 300px;
+      }
+      .group.plain { background: transparent; border-color: transparent; }
+      .pic {
+        position: relative;
+        border: none; background: none; cursor: pointer;
+        font-size: 2.5rem; line-height: 1.15;
+        padding: 2px; min-width: 44px; min-height: 44px;
+        border-radius: 14px;
+        transition: transform .15s ease;
+      }
+      .stage.sz-m .pic { font-size: 2.05rem; min-width: 40px; min-height: 40px; }
+      .stage.sz-s .pic { font-size: 1.65rem; min-width: 34px; min-height: 34px; padding: 1px; }
+      .pic:active { transform: scale(.9); }
+      .pic .badge {
+        position: absolute; top: -7px; right: -7px;
+        min-width: 24px; height: 24px; padding: 0 5px;
+        border-radius: 999px;
+        background: var(--pink); color: #fff;
+        font-family: "Baloo 2", sans-serif; font-weight: 800; font-size: .9rem;
+        display: none; align-items: center; justify-content: center;
+        box-shadow: 0 3px 8px rgba(219,39,119,.4);
+        z-index: 2;
+      }
+      .pic.counted { transform: scale(1.12) rotate(-4deg); }
+      .pic.counted .badge { display: inline-flex; animation: pop .25s ease; }
+      @keyframes pop { 0% { transform: scale(.4); } 70% { transform: scale(1.25); } 100% { transform: scale(1); } }
+      .pic.gone { opacity: .28; filter: grayscale(.8); cursor: default; }
+      .pic.gone::after {
+        content: "✕"; position: absolute; inset: 0;
+        display: flex; align-items: center; justify-content: center;
+        color: var(--red); font-weight: 900; font-size: 1.5rem;
+      }
+      .op {
+        font-family: "Baloo 2", sans-serif; font-weight: 800;
+        font-size: 2.6rem; line-height: 1; color: var(--purple);
+        flex: none;
+      }
+      .op.eq { color: var(--muted); }
+      .numtile {
+        font-family: "Baloo 2", sans-serif; font-weight: 800;
+        font-size: 3.4rem; line-height: 1;
+        min-width: 86px; padding: 16px 10px;
+        background: var(--tile); border: 3px solid var(--tile-border);
+        border-radius: 24px; color: var(--ink);
+      }
+      .numtile.mystery {
+        color: var(--pink-dark); border-style: dashed; border-color: var(--pink);
+        background: var(--bubble);
+        animation: wiggle 1.6s ease-in-out infinite;
+      }
+      .numtile.mystery.solved { animation: none; background: #dcfce7; border-color: var(--green); color: var(--green); }
+      @media (prefers-color-scheme: dark) {
+        .numtile.mystery.solved { background: #14532d; color: #86efac; }
+      }
+      @keyframes wiggle { 0%,100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
+      .numtile.small { font-size: 2.5rem; min-width: 68px; padding: 12px 6px; }
+      .seq-arrow { font-size: 1.5rem; color: var(--muted); font-weight: 900; }
+
+      /* palitinhos de fósforo */
+      .sticks { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: center; gap: 10px 14px; padding: 4px 2px; }
+      .bundle { position: relative; display: flex; gap: 7px; padding: 2px 4px; }
+      .stick {
+        position: relative; flex: none;
+        width: 8px; height: 52px; border-radius: 4px;
+        background: linear-gradient(#fde68a, #f59e0b 55%, #d97706);
+        box-shadow: inset 0 0 0 1px rgba(146,64,14,.35);
+      }
+      .stick::before {
+        content: ""; position: absolute; top: -3px; left: 50%;
+        transform: translateX(-50%);
+        width: 13px; height: 15px; border-radius: 50% 50% 45% 45%;
+        background: radial-gradient(circle at 40% 35%, #fca5a5, #dc2626 70%);
+      }
+      .stick.diag {
+        position: absolute; left: 50%; top: 50%;
+        transform: translate(-50%, -50%) rotate(72deg);
+        height: 64px; z-index: 2;
+      }
+      .stage.sz-m .stick { height: 44px; }
+      .stage.sz-m .stick.diag { height: 55px; }
+      .stage.sz-s .stick { height: 36px; width: 7px; }
+      .stage.sz-s .stick.diag { height: 46px; }
+      .stage.sz-s .bundle { gap: 5px; }
+      .sticks .single { display: flex; gap: 7px; padding: 2px 4px; }
+
+      /* moldura de dez (ten frame) */
+      .frames { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; }
+      .tenframe {
+        display: grid; grid-template-columns: repeat(5, 40px); grid-template-rows: repeat(2, 40px);
+        border: 3px solid var(--purple); border-radius: 14px; overflow: hidden;
+        background: var(--tile);
+      }
+      .tenframe .cell {
+        border: 1.5px solid var(--tile-border);
+        display: flex; align-items: center; justify-content: center;
+      }
+      .tenframe .cell i {
+        width: 26px; height: 26px; border-radius: 50%;
+        background: radial-gradient(circle at 35% 30%, #f9a8d4, var(--pink-dark));
+        display: block;
+      }
+      .stage.sz-s .tenframe { grid-template-columns: repeat(5, 32px); grid-template-rows: repeat(2, 32px); }
+      .stage.sz-s .tenframe .cell i { width: 20px; height: 20px; }
+
+      .count-tip {
+        width: 100%; margin: 2px 0 0;
+        font-size: .9rem; font-weight: 800; color: var(--muted);
+      }
+
+      /* ---------- respostas ---------- */
+      .options-label { margin: 16px 0 0; font-weight: 800; color: var(--muted); font-size: .95rem; text-align: center; }
+      .options { margin-top: 10px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+      .options.four { grid-template-columns: repeat(4, 1fr); }
+      @media (max-width: 520px) {
+        .options.four { grid-template-columns: repeat(2, 1fr); }
+      }
+      .option {
+        font-family: "Baloo 2", sans-serif; font-weight: 800;
+        font-size: 2.1rem; line-height: 1.1;
+        min-height: 84px; padding: 10px 6px;
+        border-radius: 24px; cursor: pointer;
+        background: var(--tile); color: var(--ink);
+        border: 3px solid var(--tile-border);
+        box-shadow: 0 5px 0 var(--tile-border);
+        transition: transform .12s ease, background .15s ease, border-color .15s ease, opacity .2s ease;
+      }
+      .option.text { font-size: 1.45rem; }
+      .option:hover { transform: translateY(-2px); }
+      .option:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--tile-border); }
+      .option.correct { background: #dcfce7; border-color: var(--green); color: var(--green); box-shadow: 0 5px 0 var(--green); }
+      @media (prefers-color-scheme: dark) {
+        .option.correct { background: #14532d; color: #86efac; }
+      }
+      .option.wrong { animation: shake .45s ease; opacity: .35; pointer-events: none; }
+      .option.eliminated { opacity: .22; pointer-events: none; text-decoration: line-through; }
+      .option:disabled { cursor: default; }
+      @keyframes shake {
+        0%,100% { transform: translateX(0); }
+        20% { transform: translateX(-7px); } 40% { transform: translateX(7px); }
+        60% { transform: translateX(-5px); } 80% { transform: translateX(5px); }
+      }
+
+      .actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; min-height: 52px; }
+      .chip {
+        font-family: "Baloo 2", sans-serif; font-weight: 700; font-size: 1.02rem;
+        min-height: 52px; padding: 8px 20px;
+        border-radius: 999px; cursor: pointer;
+        background: var(--card); color: var(--ink);
+        border: 3px solid var(--tile-border);
+        box-shadow: 0 4px 14px rgba(139,92,246,.10);
+      }
+      .chip:disabled { opacity: .45; cursor: default; }
+      .chip.next {
+        margin-left: auto; color: #fff; border-color: transparent;
+        background: linear-gradient(135deg, var(--pink), var(--purple));
+        animation: pop .3s ease;
+      }
+      .hidden { display: none !important; }
+
+      .sparkle {
+        position: absolute; pointer-events: none; z-index: 5;
+        font-size: 1.5rem; line-height: 1;
+        animation: fly 1.05s ease-out forwards;
+      }
+      @keyframes fly {
+        0% { transform: translate(0,0) scale(.6) rotate(0deg); opacity: 1; }
+        100% { transform: translate(var(--dx), var(--dy)) scale(1.25) rotate(var(--rot)); opacity: 0; }
+      }
+
+      .celebrate {
+        position: fixed; inset: 0; z-index: 20;
+        background: rgba(59,29,94,.45);
+        display: flex; align-items: center; justify-content: center;
+        padding: 20px;
+      }
+      .celebrate-box {
+        background: var(--card); color: var(--ink);
+        border-radius: 36px; box-shadow: var(--shadow);
+        max-width: 440px; width: 100%;
+        padding: 26px 26px 24px; text-align: center;
+        animation: pop .35s ease;
+      }
+      .celebrate-box .uni { width: 110px; height: 110px; }
+      .celebrate-box h2 { font-family: "Baloo 2", sans-serif; font-size: 2rem; margin: 6px 0 4px; }
+      .celebrate-box p { margin: 0 0 8px; font-weight: 700; color: var(--muted); font-size: 1.05rem; }
+      .big-stars { font-size: 2.6rem; color: var(--gold); letter-spacing: 6px; margin: 6px 0 14px; }
+      .big-stars .off { color: var(--track); }
+      .btn {
+        display: block; width: 100%;
+        font-family: "Baloo 2", sans-serif; font-weight: 800; font-size: 1.2rem;
+        min-height: 60px; padding: 12px 18px; margin-top: 10px;
+        border: none; border-radius: 20px; cursor: pointer; color: #fff;
+        background: linear-gradient(135deg, var(--pink), var(--purple));
+      }
+      .btn.secondary { background: var(--tile); color: var(--ink); border: 3px solid var(--tile-border); }
+
+      @media (prefers-reduced-motion: reduce) {
+        .uni.happy, .numtile.mystery, .option.wrong, .chip.next,
+        .celebrate-box, .sparkle, .pic.counted .badge { animation: none; }
+        .option, .pic { transition: none; }
+      }
+
+      /* ---------- Muse Charm: 480x480, cantos redondos, câmera no topo ---------- */
+      html[data-hatch-target="charm"] { color-scheme: dark only; }
+      html[data-hatch-target="charm"] body {
+        overflow: hidden; background: #1e1033; padding-bottom: 0;
+        touch-action: manipulation; user-select: none; -webkit-user-select: none;
+      }
+      html[data-hatch-target="charm"] main {
+        position: fixed; left: 50%; top: 50%;
+        width: 480px; height: 480px; max-width: none; margin: 0;
+        padding: 54px 48px 10px; gap: 7px;
+        --card: #2e1a52; --ink: #fdf4ff; --muted: #c4b5fd; --track: #3b2566;
+        --tile: #3b2566; --tile-border: #553a8a; --bubble: #3b2566;
+        --shadow: none;
+      }
+      html[data-hatch-target="charm"] main > * { flex: none; }
+      html[data-hatch-target="charm"] .levels,
+      html[data-hatch-target="charm"] .options-label,
+      html[data-hatch-target="charm"] .sound-chip,
+      html[data-hatch-target="charm"] .listen-chip,
+      html[data-hatch-target="charm"] .streak,
+      html[data-hatch-target="charm"] .dots,
+      html[data-hatch-target="charm"] .count-tip { display: none; }
+      html[data-hatch-target="charm"] .score-row { min-height: 40px; }
+      html[data-hatch-target="charm"] #roundLabel { white-space: nowrap; font-size: .88rem; }
+      html[data-hatch-target="charm"] .dot { width: 10px; height: 10px; }
+      html[data-hatch-target="charm"] .dots { gap: 4px; }
+      html[data-hatch-target="charm"] .level-cycle {
+        display: inline-flex; align-items: center; justify-content: center;
+        min-width: 116px; min-height: 44px; padding: 2px 12px;
+        font-family: "Baloo 2", sans-serif; font-weight: 800; font-size: .95rem;
+        border: none; border-radius: 999px; cursor: pointer; color: #fff;
+        white-space: nowrap;
+      }
+      html[data-hatch-target="charm"] .card { padding: 8px 12px 10px; border-radius: 28px; }
+      html[data-hatch-target="charm"] .uni { width: 50px; height: 50px; }
+      html[data-hatch-target="charm"] .bubble { font-size: 1rem; padding: 7px 12px; }
+      html[data-hatch-target="charm"] .bubble .why { font-size: .82rem; }
+      html[data-hatch-target="charm"] .stage { margin-top: 8px; min-height: 76px; gap: 6px; flex-wrap: nowrap; }
+      html[data-hatch-target="charm"] .group { padding: 6px 8px; border-radius: 18px; max-width: 250px; min-width: 0; }
+      html[data-hatch-target="charm"] .pic { font-size: 1.55rem; min-width: 32px; min-height: 32px; }
+      html[data-hatch-target="charm"] .stage.sz-m .pic { font-size: 1.35rem; min-width: 28px; min-height: 28px; }
+      html[data-hatch-target="charm"] .stage.sz-s .pic { font-size: 1.15rem; min-width: 24px; min-height: 24px; }
+      html[data-hatch-target="charm"] .op { font-size: 1.8rem; }
+      html[data-hatch-target="charm"] .numtile { font-size: 2.2rem; min-width: 60px; padding: 9px 5px; border-radius: 18px; flex: none; }
+      html[data-hatch-target="charm"] .numtile.small { font-size: 1.65rem; min-width: 46px; padding: 7px 3px; }
+      html[data-hatch-target="charm"] .seq-arrow { font-size: 1.05rem; flex: none; }
+      html[data-hatch-target="charm"] .stick { height: 40px; }
+      html[data-hatch-target="charm"] .stick.diag { height: 50px; }
+      html[data-hatch-target="charm"] .stage.sz-s .stick { height: 30px; }
+      html[data-hatch-target="charm"] .stage.sz-s .stick.diag { height: 38px; }
+      html[data-hatch-target="charm"] .tenframe { grid-template-columns: repeat(5, 30px); grid-template-rows: repeat(2, 30px); }
+      html[data-hatch-target="charm"] .tenframe .cell i { width: 19px; height: 19px; }
+      html[data-hatch-target="charm"] .options { margin-top: 10px; gap: 8px; }
+      html[data-hatch-target="charm"] .options.four { grid-template-columns: repeat(3, 1fr); }
+      html[data-hatch-target="charm"] .option { min-height: 78px; border-radius: 22px; font-size: 1.9rem; }
+      html[data-hatch-target="charm"] .option.text { font-size: 1.2rem; }
+      html[data-hatch-target="charm"] .actions { min-height: 46px; }
+      html[data-hatch-target="charm"] .chip { min-height: 46px; font-size: .95rem; padding: 6px 18px; }
+      html[data-hatch-target="charm"] .celebrate-box {
+        max-width: 384px; --card: #2e1a52; --ink: #fdf4ff; --muted: #c4b5fd;
+        --tile: #3b2566; --tile-border: #553a8a; --track: #3b2566;
+        padding: 18px 22px 16px;
+      }
+      html[data-hatch-target="charm"] .celebrate-box .uni { width: 84px; height: 84px; }
+      html[data-hatch-target="charm"] .celebrate-box h2 { font-size: 1.6rem; }
+      html[data-hatch-target="charm"] .big-stars { font-size: 2rem; margin-bottom: 8px; }
+      html[data-hatch-target="charm"] .celebrate-box .btn { min-height: 56px; }
+    </style>
+  </head>
+  <body>
+    <main id="main">
+      <nav class="levels" aria-label="Nível do jogo">
+        <button class="level-btn" data-level="0" aria-pressed="true">Contar<small>figurinhas e palitinhos</small></button>
+        <button class="level-btn" data-level="1" aria-pressed="false">Somar e Tirar<small>contas até 20</small></button>
+        <button class="level-btn" data-level="2" aria-pressed="false">Desafio<small>pra quem ama matemática</small></button>
+      </nav>
+
+      <div class="score-row">
+        <button class="level-cycle" id="levelCycle" type="button">Contar</button>
+        <span id="roundLabel">Rodada 1 de 10</span>
+        <span class="dots" id="dots" aria-hidden="true"></span>
+        <span class="streak" id="streak"></span>
+        <span class="stars"><span class="star">★</span> <span id="starCount">0</span></span>
+      </div>
+
+      <section class="card" id="card">
+        <div class="uni-row">
+          <svg class="uni" id="uni" viewBox="0 0 120 120" role="img" aria-label="Uni, a unicórnio">
+            <path d="M28 52 Q8 40 14 22 Q28 30 34 44 Z" fill="#f9a8d4"/>
+            <path d="M92 52 Q112 40 106 22 Q92 30 86 44 Z" fill="#f9a8d4"/>
+            <path d="M24 78 Q10 62 20 44 Q30 58 32 72 Z" fill="#c084fc"/>
+            <path d="M96 78 Q110 62 100 44 Q90 58 88 72 Z" fill="#c084fc"/>
+            <ellipse cx="60" cy="68" rx="36" ry="40" fill="#fff7fb"/>
+            <path d="M60 4 L70 38 L50 38 Z" fill="#f59e0b"/>
+            <path d="M54 22 L66 22 M57 13 L63 13" stroke="#d97706" stroke-width="3" stroke-linecap="round"/>
+            <path d="M38 40 Q60 22 82 40 Q76 28 60 28 Q44 28 38 40 Z" fill="#ec4899"/>
+            <circle cx="46" cy="66" r="5" fill="#3b1d5e"/>
+            <circle cx="74" cy="66" r="5" fill="#3b1d5e"/>
+            <circle cx="47.8" cy="64.2" r="1.7" fill="#fff"/>
+            <circle cx="75.8" cy="64.2" r="1.7" fill="#fff"/>
+            <path d="M42 62 l-4-4 M78 62 l4-4" stroke="#3b1d5e" stroke-width="2.4" stroke-linecap="round"/>
+            <ellipse cx="38" cy="80" rx="7" ry="4.6" fill="#f9a8d4" opacity=".85"/>
+            <ellipse cx="82" cy="80" rx="7" ry="4.6" fill="#f9a8d4" opacity=".85"/>
+            <ellipse cx="60" cy="90" rx="13" ry="10" fill="#fce7f3"/>
+            <circle cx="55" cy="89" r="1.9" fill="#db2777"/>
+            <circle cx="65" cy="89" r="1.9" fill="#db2777"/>
+            <path d="M54 95 Q60 99 66 95" fill="none" stroke="#db2777" stroke-width="2.6" stroke-linecap="round"/>
+          </svg>
+          <div class="bubble" id="bubble" aria-live="polite"></div>
+        </div>
+
+        <div class="stage" id="stage"></div>
+
+        <p class="options-label">Toca na resposta certa aqui embaixo:</p>
+        <div class="options" id="options"></div>
+      </section>
+
+      <div class="actions">
+        <button class="chip" id="hintBtn" type="button">💡 Ajuda da Uni</button>
+        <button class="chip listen-chip" id="listenBtn" type="button">🔊 Ouvir</button>
+        <button class="chip sound-chip" id="soundBtn" type="button" aria-pressed="true">🎵 Som</button>
+        <button class="chip next hidden" id="nextBtn" type="button">Próximo ▶</button>
+      </div>
+    </main>
+
+    <div class="celebrate hidden" id="celebrate" role="dialog" aria-modal="true" aria-labelledby="celebrateTitle">
+      <div class="celebrate-box">
+        <svg class="uni" viewBox="0 0 120 120" aria-hidden="true">
+          <path d="M28 52 Q8 40 14 22 Q28 30 34 44 Z" fill="#f9a8d4"/>
+          <path d="M92 52 Q112 40 106 22 Q92 30 86 44 Z" fill="#f9a8d4"/>
+          <path d="M24 78 Q10 62 20 44 Q30 58 32 72 Z" fill="#c084fc"/>
+          <path d="M96 78 Q110 62 100 44 Q90 58 88 72 Z" fill="#c084fc"/>
+          <ellipse cx="60" cy="68" rx="36" ry="40" fill="#fff7fb"/>
+          <path d="M60 4 L70 38 L50 38 Z" fill="#f59e0b"/>
+          <path d="M54 22 L66 22 M57 13 L63 13" stroke="#d97706" stroke-width="3" stroke-linecap="round"/>
+          <path d="M38 40 Q60 22 82 40 Q76 28 60 28 Q44 28 38 40 Z" fill="#ec4899"/>
+          <path d="M40 66 Q46 60 52 66 M68 66 Q74 60 80 66" fill="none" stroke="#3b1d5e" stroke-width="3.4" stroke-linecap="round"/>
+          <ellipse cx="38" cy="80" rx="7" ry="4.6" fill="#f9a8d4" opacity=".85"/>
+          <ellipse cx="82" cy="80" rx="7" ry="4.6" fill="#f9a8d4" opacity=".85"/>
+          <ellipse cx="60" cy="90" rx="13" ry="10" fill="#fce7f3"/>
+          <path d="M53 92 Q60 99 67 92" fill="none" stroke="#db2777" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+        <h2 id="celebrateTitle">Parabéns, Zoe!</h2>
+        <p id="celebrateText"></p>
+        <div class="big-stars" id="celebrateStars" aria-hidden="true"></div>
+        <button class="btn" id="againBtn" type="button">Jogar de novo</button>
+        <button class="btn secondary" id="nextLevelBtn" type="button">Ir pro próximo nível</button>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        "use strict";
+        var isCharm = document.documentElement.dataset.hatchTarget === "charm";
+        if (isCharm) {
+          document.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+          var fitCharm = function () {
+            var s = Math.min(window.innerWidth, window.innerHeight) / 480;
+            document.getElementById("main").style.transform =
+              "translate(-50%, -50%) scale(" + s + ")";
+          };
+          window.addEventListener("resize", fitCharm);
+          fitCharm();
+        }
+
+        /* ================= utilidades ================= */
+        function ri(min, max) { return min + Math.floor(Math.random() * (max - min + 1)); }
+        function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+        function shuffle(arr) {
+          var a = arr.slice();
+          for (var i = a.length - 1; i > 0; i--) {
+            var j = Math.floor(Math.random() * (i + 1));
+            var t = a[i]; a[i] = a[j]; a[j] = t;
+          }
+          return a;
+        }
+        function esc(s) {
+          return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        }
+
+        function qtos(t) { return t.f ? "Quantas" : "Quantos"; }
+        function qtosLow(t) { return t.f ? "quantas" : "quantos"; }
+
+        var THEMES = [
+          { e: "🍓", one: "morango", many: "morangos" },
+          { e: "🍎", one: "maçã", many: "maçãs", f: 1 },
+          { e: "⭐", one: "estrela", many: "estrelas", f: 1 },
+          { e: "💖", one: "coração", many: "corações" },
+          { e: "🎈", one: "balão", many: "balões" },
+          { e: "🌸", one: "flor", many: "flores", f: 1 },
+          { e: "🦋", one: "borboleta", many: "borboletas", f: 1 },
+          { e: "🧁", one: "cupcake", many: "cupcakes" },
+          { e: "🍊", one: "laranja", many: "laranjas", f: 1 },
+          { e: "🍇", one: "cacho de uva", many: "cachos de uva" },
+          { e: "🍌", one: "banana", many: "bananas", f: 1 },
+          { e: "🐝", one: "abelha", many: "abelhas", f: 1 },
+          { e: "🐠", one: "peixinho", many: "peixinhos" },
+          { e: "🍦", one: "sorvete", many: "sorvetes" },
+          { e: "🍒", one: "cereja", many: "cerejas", f: 1 },
+          { e: "🍋", one: "limão", many: "limões" },
+          { e: "🍄", one: "cogumelo", many: "cogumelos" },
+          { e: "🐢", one: "tartaruga", many: "tartarugas", f: 1 },
+          { e: "🐤", one: "patinho", many: "patinhos" },
+          { e: "🍐", one: "pera", many: "peras", f: 1 },
+          { e: "🍉", one: "melancia", many: "melancias", f: 1 },
+          { e: "🍍", one: "abacaxi", many: "abacaxis" },
+          { e: "🥕", one: "cenoura", many: "cenouras", f: 1 },
+          { e: "🌈", one: "arco-íris", many: "arco-íris" },
+          { e: "🦄", one: "unicórnio", many: "unicórnios" },
+          { e: "🍩", one: "rosquinha", many: "rosquinhas", f: 1 },
+          { e: "🐞", one: "joaninha", many: "joaninhas", f: 1 },
+          { e: "🌻", one: "girassol", many: "girassóis" }
+        ];
+
+        var PRAISE = [
+          "Isso aí, Zoe! 🎉", "Você é demais! 🌟", "Acertou em cheio! 💖",
+          "Uau, que cabeça boa! 🦄", "Perfeito! ✨", "Você ama matemática mesmo! 🎈",
+          "Mandou muito bem! 🌈", "Isso, isso, isso! ⭐"
+        ];
+        var TRY_AGAIN = [
+          "Quase! Tenta de novo, você consegue! 💪",
+          "Hmm, não é esse... Conta de novo com calma 🦄",
+          "Ops! Respira e tenta outra vez 🌸",
+          "Chegou pertinho! Qual outro pode ser? 🤔"
+        ];
+
+        /* ================= som ================= */
+        var soundOn = true, audioCtx = null, masterGain = null;
+        function ensureAudio() {
+          if (!soundOn) return null;
+          try {
+            if (!audioCtx) {
+              var AC = window.AudioContext || window.webkitAudioContext;
+              if (!AC) return null;
+              audioCtx = new AC();
+              masterGain = audioCtx.createGain();
+              masterGain.gain.value = 0.45;
+              masterGain.connect(audioCtx.destination);
+            }
+            if (audioCtx.state === "suspended") audioCtx.resume();
+            return audioCtx;
+          } catch (err) { return null; }
+        }
+        function tone(freq, when, dur, type) {
+          var ctx = ensureAudio();
+          if (!ctx) return;
+          var osc = ctx.createOscillator(), g = ctx.createGain();
+          osc.type = type || "sine";
+          osc.frequency.value = freq;
+          var t = ctx.currentTime + (when || 0);
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.exponentialRampToValueAtTime(0.5, t + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + (dur || 0.22));
+          osc.connect(g); g.connect(masterGain);
+          osc.start(t); osc.stop(t + (dur || 0.22) + 0.05);
+        }
+        function sndPop(n) { tone(480 + n * 45, 0, 0.14, "triangle"); }
+        function sndRight() { tone(523, 0, 0.2); tone(659, 0.1, 0.2); tone(784, 0.2, 0.34); }
+        function sndWrong() { tone(233, 0, 0.22, "triangle"); tone(196, 0.13, 0.26, "triangle"); }
+        function sndFanfare() {
+          [523, 659, 784, 1047, 784, 1047].forEach(function (f, i) { tone(f, i * 0.14, 0.3); });
+        }
+
+        /* ================= peças visuais ================= */
+        function picsHTML(theme, n, goneCount) {
+          var out = "";
+          for (var i = 0; i < n; i++) {
+            var gone = goneCount && i >= n - goneCount;
+            out += '<button type="button" class="pic' + (gone ? " gone" : "") + '"' +
+              (gone ? ' disabled aria-hidden="true" tabindex="-1"' : ' aria-label="contar"') +
+              '>' + theme.e + '<span class="badge"></span></button>';
+          }
+          return out;
+        }
+        function groupHTML(inner, plain) {
+          return '<div class="group' + (plain ? " plain" : "") + '">' + inner + "</div>";
+        }
+        function opHTML(op) { return '<span class="op' + (op === "=" ? " eq" : "") + '">' + op + "</span>"; }
+        function numHTML(n, small) {
+          return '<div class="numtile' + (small ? " small" : "") + '">' + n + "</div>";
+        }
+        function mysteryHTML(small) {
+          return '<div class="numtile mystery' + (small ? " small" : "") + '" id="mystery">?</div>';
+        }
+        function sticksHTML(n) {
+          var out = '<div class="sticks" role="img" aria-label="' + n + ' palitinhos">';
+          var left = n;
+          while (left >= 5) {
+            out += '<span class="bundle"><i class="stick"></i><i class="stick"></i><i class="stick"></i><i class="stick"></i><i class="stick diag"></i></span>';
+            left -= 5;
+          }
+          if (left > 0) {
+            out += '<span class="single">';
+            for (var i = 0; i < left; i++) out += '<i class="stick"></i>';
+            out += "</span>";
+          }
+          return out + "</div>";
+        }
+        function tenFramesHTML(n) {
+          var out = '<div class="frames" role="img" aria-label="moldura de dez com ' + n + ' bolinhas">';
+          var left = n;
+          while (left > 0) {
+            var fill = Math.min(10, left);
+            out += '<div class="tenframe">';
+            for (var i = 0; i < 10; i++) {
+              out += '<span class="cell">' + (i < fill ? "<i></i>" : "") + "</span>";
+            }
+            out += "</div>";
+            left -= fill;
+          }
+          return out + "</div>";
+        }
+        function sizeClass(totalPics) {
+          if (totalPics > 14) return "sz-s";
+          if (totalPics > 8) return "sz-m";
+          return "";
+        }
+
+        /* alternativas erradas plausíveis */
+        function distractors(answer, count, extra) {
+          var pool = [];
+          [1, -1, 2, -2, 3, -3, 10, -10, 5, -5, 4, -4].forEach(function (d) {
+            if (answer + d >= 0) pool.push(answer + d);
+          });
+          if (answer >= 12) {
+            var swapped = (answer % 10) * 10 + Math.floor(answer / 10);
+            if (swapped !== answer) pool.push(swapped);
+          }
+          (extra || []).forEach(function (v) { if (v >= 0 && v !== answer) pool.push(v); });
+          pool = shuffle(pool.filter(function (v, i) { return pool.indexOf(v) === i && v !== answer; }));
+          var out = pool.slice(0, count);
+          var guard = 0;
+          while (out.length < count && guard++ < 60) {
+            var v = answer + ri(1, 6) * (Math.random() < 0.5 ? 1 : -1);
+            if (v >= 0 && v !== answer && out.indexOf(v) === -1) out.push(v);
+          }
+          return out;
+        }
+        function numOptions(answer, count, extra) {
+          var vals = shuffle([answer].concat(distractors(answer, count - 1, extra)));
+          return vals.map(function (v) { return { label: String(v), value: v }; });
+        }
+
+        /* ================= geradores de perguntas =================
+           Cada um devolve:
+           { q, say, stage, size, options:[{label,value}], answer,
+             solved (texto da conta resolvida), why, hint }              */
+        var GEN = {
+          /* ---------- nível 1: contar ---------- */
+          countPics: function () {
+            var t = pick(THEMES), n = ri(3, 10);
+            return {
+              q: qtos(t) + " " + t.many + " tem aqui? " + t.e,
+              stage: groupHTML(picsHTML(t, n)) + '<p class="count-tip">Toca em cada figurinha pra contar junto com a Uni 👆</p>',
+              size: sizeClass(n),
+              options: numOptions(n, optCount()),
+              answer: n,
+              solved: "Tem " + n + " " + (n === 1 ? t.one : t.many) + "!",
+              why: "Você contou um por um, sem pular nenhum.",
+              hint: "Toca em cada figurinha: o numerinho rosa ajuda a não se perder."
+            };
+          },
+          countSticks: function () {
+            var n = ri(4, 12);
+            return {
+              q: "Quantos palitinhos de fósforo tem aqui?",
+              stage: groupHTML(sticksHTML(n)),
+              size: sizeClass(n),
+              options: numOptions(n, optCount()),
+              answer: n,
+              solved: "Tem " + n + " palitinhos!",
+              why: n >= 5 ? "O pacotinho amarrado vale 5. Depois é só continuar contando!" : "Você contou um por um.",
+              hint: "Um pacotinho com o palito atravessado vale 5. Conta ele primeiro!"
+            };
+          },
+          picAdd: function (max) {
+            var t = pick(THEMES);
+            var a = ri(1, max - 1), b = ri(1, max - a);
+            return {
+              q: qtos(t) + " " + t.many + " tem juntando tudo?",
+              stage: groupHTML(picsHTML(t, a)) + opHTML("+") + groupHTML(picsHTML(t, b)) + opHTML("=") + mysteryHTML(true),
+              size: sizeClass(a + b),
+              options: numOptions(a + b, optCount(), [Math.abs(a - b)]),
+              answer: a + b,
+              solved: a + " + " + b + " = " + (a + b),
+              why: a + " " + t.many + " mais " + b + " dá " + (a + b) + ".",
+              hint: "Conta o primeiro grupinho, depois continua contando no segundo."
+            };
+          },
+          picSub: function (max) {
+            var t = pick(THEMES);
+            var a = ri(3, max), b = ri(1, a - 1);
+            return {
+              q: "Tinha " + a + " " + t.many + ", mas " + b + (b === 1 ? " foi" : " foram") + " embora. " + qtos(t) + " ficaram?",
+              stage: groupHTML(picsHTML(t, a, b)) + opHTML("=") + mysteryHTML(true),
+              size: sizeClass(a),
+              options: numOptions(a - b, optCount(), [a + b, a]),
+              answer: a - b,
+              solved: a + " − " + b + " = " + (a - b),
+              why: "Os que têm ✕ foram embora. Sobraram " + (a - b) + ".",
+              hint: "Conta só as figurinhas sem o ✕ vermelho."
+            };
+          },
+          hybridAdd: function () {
+            var t = pick(THEMES);
+            var a = ri(2, 8), b = ri(1, 10 - a);
+            var flip = Math.random() < 0.5;
+            var left = flip ? groupHTML(picsHTML(t, b)) : numHTML(a);
+            var right = flip ? numHTML(a) : groupHTML(picsHTML(t, b));
+            return {
+              q: "Quanto é " + a + " mais " + b + " " + (b === 1 ? t.one : t.many) + "?",
+              stage: left + opHTML("+") + right + opHTML("=") + mysteryHTML(true),
+              size: sizeClass(b),
+              options: numOptions(a + b, optCount()),
+              answer: a + b,
+              solved: a + " + " + b + " = " + (a + b),
+              why: "Começa do " + a + " e conta mais " + b + " nos dedinhos.",
+              hint: "Guarda o " + a + " na cabeça e conta as figurinhas a partir dele."
+            };
+          },
+          sticksAdd: function (max) {
+            var a = ri(3, max - 2), b = ri(2, max - a);
+            return {
+              q: "Juntando os palitinhos dos dois montinhos, quantos tem?",
+              stage: groupHTML(sticksHTML(a)) + opHTML("+") + groupHTML(sticksHTML(b)) + opHTML("=") + mysteryHTML(true),
+              size: sizeClass(a + b),
+              options: numOptions(a + b, optCount(), [Math.abs(a - b)]),
+              answer: a + b,
+              solved: a + " + " + b + " = " + (a + b) + " palitinhos",
+              why: "Pacotinho amarrado vale 5, o resto conta um por um.",
+              hint: "Conta primeiro os pacotinhos de 5, depois os palitos soltos."
+            };
+          },
+
+          /* ---------- nível 2: somar e tirar até 20 ---------- */
+          numAdd: function (max, min) {
+            var a = ri(min || 3, max - 2), b = ri(2, max - a);
+            return {
+              q: "Quanto é " + a + " + " + b + "?",
+              stage: numHTML(a) + opHTML("+") + numHTML(b) + opHTML("=") + mysteryHTML(),
+              options: numOptions(a + b, optCount(), [Math.abs(a - b)]),
+              answer: a + b,
+              solved: a + " + " + b + " = " + (a + b),
+              why: a + b > 10 && a < 10 ? "Passou do 10! " + a + " precisa de " + (10 - a) + " pra virar 10, e ainda sobra " + (b - (10 - a)) + "." : "Você somou direitinho.",
+              hint: "Começa do número maior, o " + Math.max(a, b) + ", e conta pra frente."
+            };
+          },
+          numSub: function (max, min) {
+            var a = ri(min || 6, max), b = ri(2, a - 1);
+            return {
+              q: "Quanto é " + a + " − " + b + "?",
+              stage: numHTML(a) + opHTML("−") + numHTML(b) + opHTML("=") + mysteryHTML(),
+              options: numOptions(a - b, optCount(), [a + b]),
+              answer: a - b,
+              solved: a + " − " + b + " = " + (a - b),
+              why: "Tirando " + b + " de " + a + ", sobra " + (a - b) + ".",
+              hint: "Conta pra trás a partir do " + a + ": vai tirando um por um, " + b + " vezes."
+            };
+          },
+          missing: function (max) {
+            var kind = pick(["addR", "addL", "subR"]);
+            var a, b, c, stage, q, hint;
+            if (kind === "subR") {
+              a = ri(7, max); c = ri(2, a - 3); b = a - c;
+              stage = numHTML(a) + opHTML("−") + mysteryHTML() + opHTML("=") + numHTML(c);
+              q = a + " menos quanto dá " + c + "?";
+              hint = "Pensa: de " + c + " até " + a + ", quantos faltam?";
+            } else {
+              a = ri(3, max - 4); b = ri(2, max - a); c = a + b;
+              if (kind === "addR") {
+                stage = numHTML(a) + opHTML("+") + mysteryHTML() + opHTML("=") + numHTML(c);
+                q = a + " mais quanto dá " + c + "?";
+                hint = "Conta do " + a + " até o " + c + " e vê quantos passos você deu.";
+              } else {
+                stage = mysteryHTML() + opHTML("+") + numHTML(b) + opHTML("=") + numHTML(c);
+                q = "Quanto mais " + b + " dá " + c + "?";
+                hint = "É o mesmo que " + c + " − " + b + ". Tenta tirar!";
+              }
+            }
+            var ans = kind === "addL" ? a : b;
+            return {
+              q: q, stage: stage,
+              options: numOptions(ans, optCount(), [c]),
+              answer: ans,
+              solved: kind === "subR" ? a + " − " + b + " = " + c : a + " + " + b + " = " + c,
+              why: "O número escondido era o " + ans + "!",
+              hint: hint
+            };
+          },
+          compare: function (max) {
+            var bigger = Math.random() < 0.6;
+            var vals = [];
+            while (vals.length < optCount()) {
+              var v = ri(3, max);
+              if (vals.indexOf(v) === -1) vals.push(v);
+            }
+            var ans = bigger ? Math.max.apply(null, vals) : Math.min.apply(null, vals);
+            return {
+              q: bigger ? "Qual é o MAIOR número?" : "Qual é o MENOR número?",
+              stage: vals.map(function (v) { return numHTML(v, true); }).join('<span class="seq-arrow">·</span>'),
+              options: shuffle(vals).map(function (v) { return { label: String(v), value: v }; }),
+              answer: ans,
+              solved: "O " + (bigger ? "maior" : "menor") + " é o " + ans + "!",
+              why: bigger ? "Ele vem depois de todos os outros quando a gente conta." : "Ele vem antes de todos os outros quando a gente conta.",
+              hint: bigger ? "Pensa em qual deles você falaria por último contando." : "Pensa em qual deles você falaria primeiro contando."
+            };
+          },
+          neighbor: function (max) {
+            var after = Math.random() < 0.5;
+            var n = after ? ri(4, max - 1) : ri(5, max);
+            var ans = after ? n + 1 : n - 1;
+            var seq = after
+              ? numHTML(n - 1, true) + '<span class="seq-arrow">→</span>' + numHTML(n, true) + '<span class="seq-arrow">→</span>' + mysteryHTML(true)
+              : mysteryHTML(true) + '<span class="seq-arrow">→</span>' + numHTML(n, true) + '<span class="seq-arrow">→</span>' + numHTML(n + 1, true);
+            return {
+              q: after ? "Que número vem DEPOIS do " + n + "?" : "Que número vem ANTES do " + n + "?",
+              stage: seq,
+              options: numOptions(ans, optCount(), [after ? n - 1 : n + 1]),
+              answer: ans,
+              solved: after ? "Depois do " + n + " vem o " + ans + "!" : "Antes do " + n + " vem o " + ans + "!",
+              why: "É só contar: ..." + (ans - 1) + ", " + ans + ", " + (ans + 1) + "...",
+              hint: "Conta em voz alta pertinho do " + n + "."
+            };
+          },
+          tenFrame: function () {
+            var n = ri(6, 19);
+            return {
+              q: "Quantas bolinhas tem nas molduras?",
+              stage: tenFramesHTML(n),
+              size: n > 10 ? "sz-s" : "",
+              options: numOptions(n, optCount()),
+              answer: n,
+              solved: "Tem " + n + " bolinhas!",
+              why: n > 10 ? "A moldura cheia vale 10, mais " + (n - 10) + " da outra dá " + n + "." : "Faltam " + (10 - n) + " pra encher a moldura de 10.",
+              hint: "Moldura cheia = 10. Conta a cheia primeiro, depois o resto."
+            };
+          },
+          story: function (max) {
+            var t = pick(THEMES);
+            var plus = Math.random() < 0.55;
+            var a, b, ans, q, why;
+            if (plus) {
+              a = ri(3, max - 3); b = ri(2, max - a); ans = a + b;
+              q = pick([
+                "A Uni tinha " + a + " " + t.many + " e ganhou mais " + b + ". Com " + qtosLow(t) + " ela ficou?",
+                "A Zoe colheu " + a + " " + t.many + " de manhã e " + b + " à tarde. " + qtos(t) + " colheu no dia todo?",
+                "Numa caixinha tem " + a + " " + t.many + " e na outra tem " + b + ". " + qtos(t) + " tem nas duas juntas?"
+              ]);
+              why = a + " + " + b + " = " + ans + ".";
+            } else {
+              a = ri(6, max); b = ri(2, a - 2); ans = a - b;
+              q = pick([
+                "A Uni tinha " + a + " " + t.many + " e deu " + b + " pra Zoe. Com " + qtosLow(t) + " ela ficou?",
+                "Tinha " + a + " " + t.many + " na mesa e " + b + " rolaram pra longe. " + qtos(t) + " ficaram na mesa?",
+                "A Zoe tinha " + a + " " + t.many + " e guardou " + b + " na mochila. " + qtos(t) + " sobraram na mão dela?"
+              ]);
+              why = a + " − " + b + " = " + ans + ".";
+            }
+            return {
+              q: q,
+              stage: a <= 16
+                ? groupHTML(picsHTML(t, a, plus ? 0 : b))
+                : numHTML(a) + opHTML(plus ? "+" : "−") + numHTML(b) + opHTML("=") + mysteryHTML(),
+              size: sizeClass(a),
+              options: numOptions(ans, optCount(), [plus ? Math.abs(a - b) : a + b]),
+              answer: ans,
+              solved: "A resposta é " + ans + " " + t.many + "! " + t.e,
+              why: why,
+              hint: plus ? "É uma conta de juntar: " + a + " + " + b + "." : "É uma conta de tirar: " + a + " − " + b + "."
+            };
+          },
+
+          /* ---------- nível 3: desafio ---------- */
+          twoDigitAdd: function () {
+            var a = ri(14, 68), b = ri(11, 99 - a);
+            return {
+              q: "Desafio! Quanto é " + a + " + " + b + "?",
+              stage: numHTML(a) + opHTML("+") + numHTML(b) + opHTML("=") + mysteryHTML(),
+              options: numOptions(a + b, optCount(), [Math.abs(a - b)]),
+              answer: a + b,
+              solved: a + " + " + b + " = " + (a + b),
+              why: "Dezenas com dezenas, unidades com unidades. Você fez certinho!",
+              hint: "Soma primeiro as dezenas: " + (Math.floor(a / 10) * 10) + " + " + (Math.floor(b / 10) * 10) + ". Depois junta as unidades."
+            };
+          },
+          twoDigitSub: function () {
+            var a = ri(25, 95), b = ri(11, a - 9);
+            return {
+              q: "Desafio! Quanto é " + a + " − " + b + "?",
+              stage: numHTML(a) + opHTML("−") + numHTML(b) + opHTML("=") + mysteryHTML(),
+              options: numOptions(a - b, optCount(), [a + b]),
+              answer: a - b,
+              solved: a + " − " + b + " = " + (a - b),
+              why: "Você tirou dezenas e unidades sem se confundir!",
+              hint: "Tira primeiro as dezenas do " + b + ", depois as unidades."
+            };
+          },
+          sequence: function () {
+            var step = pick([2, 2, 3, 5, 10, -2, -3, -5]);
+            var start = step > 0 ? ri(1, 12) : ri(Math.max(18, 2 - 4 * step), 40);
+            var seq = [0, 1, 2, 3].map(function (i) { return start + step * i; });
+            var ans = start + step * 4;
+            return {
+              q: "Qual número continua a sequência?",
+              stage: seq.map(function (v) { return numHTML(v, true); }).join('<span class="seq-arrow">→</span>') +
+                '<span class="seq-arrow">→</span>' + mysteryHTML(true),
+              options: numOptions(ans, optCount(), [ans + step, ans - step]),
+              answer: ans,
+              solved: seq.join(", ") + ", " + ans + "!",
+              why: step > 0 ? "Cada número pula " + step + " pra frente." : "Cada número volta " + Math.abs(step) + ".",
+              hint: "Olha quanto pula de um número pro outro: de " + seq[0] + " pra " + seq[1] + "."
+            };
+          },
+          doubleHalf: function () {
+            var dbl = Math.random() < 0.55;
+            var n = dbl ? ri(3, 15) : ri(3, 15) * 2;
+            var ans = dbl ? n * 2 : n / 2;
+            return {
+              q: dbl ? "Qual é o DOBRO de " + n + "?" : "Qual é a METADE de " + n + "?",
+              stage: numHTML(n) + opHTML(dbl ? "+" : "÷") + numHTML(dbl ? n : 2) + opHTML("=") + mysteryHTML(),
+              options: numOptions(ans, optCount(), [dbl ? n + 2 : n - 2]),
+              answer: ans,
+              solved: dbl ? "O dobro de " + n + " é " + ans + "!" : "A metade de " + n + " é " + ans + "!",
+              why: dbl ? n + " + " + n + " = " + ans + "." : ans + " + " + ans + " = " + n + ", então metade é " + ans + ".",
+              hint: dbl ? "Dobro é o número somado com ele mesmo: " + n + " + " + n + "." : "Pensa num número que, somado com ele mesmo, dá " + n + "."
+            };
+          },
+          tripleAdd: function () {
+            var a = ri(2, 9), b = ri(2, 9), c = ri(2, 9);
+            return {
+              q: "Três números de uma vez! Quanto é " + a + " + " + b + " + " + c + "?",
+              stage: numHTML(a, true) + opHTML("+") + numHTML(b, true) + opHTML("+") + numHTML(c, true) + opHTML("=") + mysteryHTML(true),
+              options: numOptions(a + b + c, optCount(), [a + b, b + c]),
+              answer: a + b + c,
+              solved: a + " + " + b + " + " + c + " = " + (a + b + c),
+              why: a + " + " + b + " = " + (a + b) + ", mais " + c + " dá " + (a + b + c) + ".",
+              hint: "Soma dois primeiro: " + a + " + " + b + " = " + (a + b) + ". Depois junta o " + c + "."
+            };
+          },
+          evenOdd: function () {
+            var wantEven = Math.random() < 0.5;
+            var vals = [], guard = 0;
+            while (vals.length < optCount() && guard++ < 80) {
+              var v = ri(4, 49);
+              var isTarget = (v % 2 === 0) === wantEven;
+              var targets = vals.filter(function (x) { return (x % 2 === 0) === wantEven; }).length;
+              if (vals.indexOf(v) !== -1) continue;
+              if (isTarget && targets >= 1) continue;
+              if (!isTarget && vals.length - targets >= optCount() - 1) continue;
+              vals.push(v);
+            }
+            var ans = vals.filter(function (x) { return (x % 2 === 0) === wantEven; })[0];
+            return {
+              q: wantEven ? "Qual desses números é PAR?" : "Qual desses números é ÍMPAR?",
+              stage: vals.map(function (v) { return numHTML(v, true); }).join('<span class="seq-arrow">·</span>'),
+              options: shuffle(vals).map(function (v) { return { label: String(v), value: v }; }),
+              answer: ans,
+              solved: "O " + ans + " é " + (wantEven ? "par" : "ímpar") + "!",
+              why: wantEven ? "Número par termina em 0, 2, 4, 6 ou 8." : "Número ímpar termina em 1, 3, 5, 7 ou 9.",
+              hint: "Olha só o último algarismo de cada número."
+            };
+          },
+          exprCompare: function () {
+            var a = ri(4, 15), b = ri(3, 12), c = ri(4, 15), d = ri(3, 12);
+            if (a + b === c + d) d += 1;
+            var left = a + " + " + b, right = c + " + " + d;
+            var ans = (a + b) > (c + d) ? left : right;
+            return {
+              q: "Qual conta dá o resultado MAIOR?",
+              stage: numHTML(a, true) + opHTML("+") + numHTML(b, true) +
+                '<span class="seq-arrow"> ou </span>' +
+                numHTML(c, true) + opHTML("+") + numHTML(d, true),
+              options: shuffle([
+                { label: left, value: left },
+                { label: right, value: right },
+                { label: "São iguais", value: "iguais" }
+              ].slice(0, optCount() === 3 ? 3 : 3)),
+              answer: ans,
+              solved: left + " = " + (a + b) + " e " + right + " = " + (c + d) + ".",
+              why: "O maior resultado é " + Math.max(a + b, c + d) + ".",
+              hint: "Faz as duas continhas na cabeça e compara os resultados."
+            };
+          },
+          sticksBig: function () {
+            var n = ri(13, 30);
+            return {
+              q: "Muitos palitinhos! Quantos tem aqui?",
+              stage: groupHTML(sticksHTML(n)),
+              size: "sz-s",
+              options: numOptions(n, optCount()),
+              answer: n,
+              solved: "Tem " + n + " palitinhos!",
+              why: Math.floor(n / 5) + " pacotinhos de 5" + (n % 5 ? " e mais " + (n % 5) + " soltos" : "") + " = " + n + ".",
+              hint: "Conta de 5 em 5 nos pacotinhos: 5, 10, 15... depois os soltos."
+            };
+          }
+        };
+
+        var LEVELS = [
+          {
+            name: "Contar", color: "#0d9488",
+            types: [
+              ["countPics", 3], ["countSticks", 3], ["picAdd", 3],
+              ["picSub", 2], ["hybridAdd", 2], ["sticksAdd", 2]
+            ],
+            make: function (type) {
+              if (type === "picAdd") return GEN.picAdd(10);
+              if (type === "picSub") return GEN.picSub(10);
+              if (type === "sticksAdd") return GEN.sticksAdd(10);
+              return GEN[type]();
+            }
+          },
+          {
+            name: "Somar e Tirar", color: "#8b5cf6",
+            types: [
+              ["numAdd", 3], ["numSub", 3], ["missing", 2], ["picAdd", 2],
+              ["picSub", 2], ["sticksAdd", 2], ["compare", 1], ["neighbor", 1],
+              ["tenFrame", 2], ["story", 2], ["countSticks", 1]
+            ],
+            make: function (type) {
+              if (type === "numAdd") return GEN.numAdd(20);
+              if (type === "numSub") return GEN.numSub(20);
+              if (type === "missing") return GEN.missing(20);
+              if (type === "picAdd") return GEN.picAdd(16);
+              if (type === "picSub") return GEN.picSub(16);
+              if (type === "sticksAdd") return GEN.sticksAdd(18);
+              if (type === "compare") return GEN.compare(30);
+              if (type === "neighbor") return GEN.neighbor(30);
+              if (type === "story") return GEN.story(20);
+              return GEN[type]();
+            }
+          },
+          {
+            name: "Desafio", color: "#db2777",
+            types: [
+              ["twoDigitAdd", 3], ["twoDigitSub", 3], ["sequence", 2],
+              ["doubleHalf", 2], ["missing", 2], ["tripleAdd", 2],
+              ["evenOdd", 1], ["exprCompare", 2], ["sticksBig", 1],
+              ["story", 2], ["compare", 1], ["numAdd", 1]
+            ],
+            make: function (type) {
+              if (type === "missing") return GEN.missing(50);
+              if (type === "story") return GEN.story(50);
+              if (type === "compare") return GEN.compare(99);
+              if (type === "numAdd") return GEN.numAdd(60, 15);
+              return GEN[type]();
+            }
+          }
+        ];
+
+        function optCount() {
+          if (isCharm) return 3;
+          return state.level === 2 ? 4 : 3;
+        }
+
+        /* ================= estado ================= */
+        var ROUNDS = 10;
+        var state = {
+          level: 0, round: 0, stars: 0, firstTryWins: 0, streak: 0,
+          question: null, locked: false, firstTry: true, hintUsed: false,
+          seen: {}, lastTypes: [], countSoFar: 0, autoTimer: null
+        };
+
+        var el = {
+          bubble: document.getElementById("bubble"),
+          stage: document.getElementById("stage"),
+          options: document.getElementById("options"),
+          dots: document.getElementById("dots"),
+          roundLabel: document.getElementById("roundLabel"),
+          starCount: document.getElementById("starCount"),
+          streak: document.getElementById("streak"),
+          uni: document.getElementById("uni"),
+          card: document.getElementById("card"),
+          hintBtn: document.getElementById("hintBtn"),
+          nextBtn: document.getElementById("nextBtn"),
+          levelCycle: document.getElementById("levelCycle"),
+          celebrate: document.getElementById("celebrate"),
+          celebrateText: document.getElementById("celebrateText"),
+          celebrateStars: document.getElementById("celebrateStars"),
+          nextLevelBtn: document.getElementById("nextLevelBtn")
+        };
+
+        function weightedType(level) {
+          var types = LEVELS[level].types, total = 0, i;
+          for (i = 0; i < types.length; i++) total += types[i][1];
+          var r = Math.random() * total;
+          for (i = 0; i < types.length; i++) {
+            r -= types[i][1];
+            if (r <= 0) return types[i][0];
+          }
+          return types[0][0];
+        }
+
+        function nextQuestion() {
+          var q = null, type = null, tries = 0;
+          while (tries++ < 40) {
+            type = weightedType(state.level);
+            /* evita o mesmo tipo 3 vezes seguidas */
+            var last = state.lastTypes;
+            if (last.length >= 2 && last[last.length - 1] === type && last[last.length - 2] === type) continue;
+            q = LEVELS[state.level].make(type);
+            var sig = type + "|" + q.q + "|" + q.answer;
+            if (state.seen[sig]) { q = null; continue; }
+            state.seen[sig] = true;
+            break;
+          }
+          if (!q) { q = LEVELS[state.level].make(weightedType(state.level)); }
+          state.lastTypes.push(type);
+          return q;
+        }
+
+        function renderDots() {
+          var out = "";
+          for (var i = 0; i < ROUNDS; i++) {
+            out += '<span class="dot' + (i < state.round ? " done" : i === state.round ? " now" : "") + '"></span>';
+          }
+          el.dots.innerHTML = out;
+          el.roundLabel.textContent = "Rodada " + (state.round + 1) + " de " + ROUNDS;
+          el.starCount.textContent = state.stars;
+          el.streak.textContent = state.streak >= 3 ? "🔥 " + state.streak + " seguidas!" : "";
+        }
+
+        function renderQuestion() {
+          clearTimeout(state.autoTimer);
+          state.question = nextQuestion();
+          state.locked = false;
+          state.firstTry = true;
+          state.hintUsed = false;
+          state.countSoFar = 0;
+          var q = state.question;
+          el.bubble.innerHTML = esc(q.q);
+          el.stage.className = "stage" + (q.size ? " " + q.size : "");
+          el.stage.innerHTML = q.stage;
+          el.options.className = "options" + (q.options.length === 4 ? " four" : "");
+          el.options.innerHTML = q.options.map(function (o, i) {
+            var isText = String(o.label).length > 3;
+            return '<button type="button" class="option' + (isText ? " text" : "") +
+              '" data-i="' + i + '">' + esc(o.label) + "</button>";
+          }).join("");
+          el.hintBtn.disabled = false;
+          el.nextBtn.classList.add("hidden");
+          renderDots();
+          wirePics();
+        }
+
+        function wirePics() {
+          var pics = el.stage.querySelectorAll(".pic:not(.gone)");
+          pics.forEach(function (pic) {
+            pic.addEventListener("click", function () {
+              if (pic.classList.contains("counted")) {
+                pic.classList.remove("counted");
+                pic.querySelector(".badge").textContent = "";
+                tone(320, 0, 0.1, "triangle");
+                return;
+              }
+              state.countSoFar++;
+              pic.classList.add("counted");
+              pic.querySelector(".badge").textContent = state.countSoFar;
+              sndPop(state.countSoFar);
+            });
+          });
+        }
+
+        function sparkleBurst() {
+          var glyphs = ["⭐", "💖", "✨", "🌸", "🎈"];
+          for (var i = 0; i < 14; i++) {
+            var s = document.createElement("span");
+            s.className = "sparkle";
+            s.textContent = pick(glyphs);
+            s.style.left = (38 + Math.random() * 24) + "%";
+            s.style.top = (30 + Math.random() * 25) + "%";
+            s.style.setProperty("--dx", (Math.random() * 260 - 130) + "px");
+            s.style.setProperty("--dy", (-40 - Math.random() * 150) + "px");
+            s.style.setProperty("--rot", (Math.random() * 160 - 80) + "deg");
+            el.card.appendChild(s);
+            (function (node) { setTimeout(function () { node.remove(); }, 1150); })(s);
+          }
+        }
+
+        function choose(btn) {
+          if (state.locked) return;
+          var q = state.question;
+          var opt = q.options[Number(btn.dataset.i)];
+          if (opt.value === q.answer) {
+            state.locked = true;
+            btn.classList.add("correct");
+            el.options.querySelectorAll(".option").forEach(function (b) { b.disabled = true; });
+            var mystery = document.getElementById("mystery");
+            if (mystery && typeof q.answer === "number") {
+              mystery.textContent = q.answer;
+              mystery.classList.add("solved");
+            }
+            if (state.firstTry) {
+              state.stars++;
+              state.firstTryWins++;
+              state.streak++;
+            } else {
+              state.streak = 0;
+            }
+            el.bubble.innerHTML = esc(pick(PRAISE)) +
+              '<span class="why"><span class="eq">' + esc(q.solved) + "</span> " + esc(q.why) + "</span>";
+            el.uni.classList.remove("happy");
+            void el.uni.offsetWidth;
+            el.uni.classList.add("happy");
+            sndRight();
+            sparkleBurst();
+            el.hintBtn.disabled = true;
+            el.nextBtn.classList.remove("hidden");
+            el.nextBtn.textContent = state.round === ROUNDS - 1 ? "Ver minhas estrelas ⭐" : "Próximo ▶";
+            renderDots();
+            state.autoTimer = setTimeout(advance, 2600);
+          } else {
+            state.firstTry = false;
+            btn.classList.add("wrong");
+            btn.disabled = true;
+            el.bubble.innerHTML = esc(pick(TRY_AGAIN)) +
+              '<span class="why">' + esc(q.q) + "</span>";
+            sndWrong();
+          }
+        }
+
+        function advance() {
+          clearTimeout(state.autoTimer);
+          if (state.round >= ROUNDS - 1) { finishLevel(); return; }
+          state.round++;
+          renderQuestion();
+        }
+
+        function finishLevel() {
+          sndFanfare();
+          var wins = state.firstTryWins;
+          var big = wins >= 9 ? 3 : wins >= 6 ? 2 : 1;
+          var stars = "";
+          for (var i = 0; i < 3; i++) {
+            stars += '<span' + (i < big ? "" : ' class="off"') + ">★</span>";
+          }
+          el.celebrateStars.innerHTML = stars;
+          el.celebrateText.textContent =
+            "Você acertou " + wins + " de " + ROUNDS + " de primeira no nível " +
+            LEVELS[state.level].name + "! A Uni está orgulhosa de você, Zoe! 🦄";
+          el.nextLevelBtn.textContent = state.level < 2
+            ? "Ir pro nível " + LEVELS[state.level + 1].name
+            : "Voltar pro nível Contar";
+          el.celebrate.classList.remove("hidden");
+        }
+
+        function startLevel(level) {
+          state.level = level;
+          state.round = 0;
+          state.stars = 0;
+          state.firstTryWins = 0;
+          state.streak = 0;
+          state.seen = {};
+          state.lastTypes = [];
+          document.querySelectorAll(".level-btn").forEach(function (b) {
+            b.setAttribute("aria-pressed", String(Number(b.dataset.level) === level));
+          });
+          el.levelCycle.textContent = LEVELS[level].name;
+          el.levelCycle.style.background = LEVELS[level].color;
+          el.celebrate.classList.add("hidden");
+          renderQuestion();
+        }
+
+        /* ================= eventos ================= */
+        el.options.addEventListener("click", function (e) {
+          var btn = e.target.closest(".option");
+          if (btn) choose(btn);
+        });
+        el.nextBtn.addEventListener("click", advance);
+        el.hintBtn.addEventListener("click", function () {
+          if (state.locked || state.hintUsed) return;
+          state.hintUsed = true;
+          el.hintBtn.disabled = true;
+          var q = state.question;
+          el.bubble.innerHTML = "💡 " + esc(q.hint) +
+            '<span class="why">' + esc(q.q) + "</span>";
+          /* elimina uma alternativa errada */
+          var wrong = Array.prototype.filter.call(
+            el.options.querySelectorAll(".option:not(.wrong)"),
+            function (b) { return q.options[Number(b.dataset.i)].value !== q.answer; }
+          );
+          if (wrong.length > 1) {
+            var victim = pick(wrong);
+            victim.classList.add("eliminated");
+            victim.disabled = true;
+          }
+          tone(880, 0, 0.16, "triangle");
+        });
+        document.querySelectorAll(".level-btn").forEach(function (b) {
+          b.addEventListener("click", function () { startLevel(Number(b.dataset.level)); });
+        });
+        el.levelCycle.addEventListener("click", function () {
+          startLevel((state.level + 1) % 3);
+        });
+        document.getElementById("againBtn").addEventListener("click", function () {
+          startLevel(state.level);
+        });
+        el.nextLevelBtn.addEventListener("click", function () {
+          startLevel((state.level + 1) % 3);
+        });
+
+        var soundBtn = document.getElementById("soundBtn");
+        soundBtn.addEventListener("click", function () {
+          soundOn = !soundOn;
+          soundBtn.setAttribute("aria-pressed", String(soundOn));
+          soundBtn.textContent = soundOn ? "🎵 Som" : "🔇 Som";
+          if (soundOn) tone(659, 0, 0.15, "triangle");
+        });
+
+        document.getElementById("listenBtn").addEventListener("click", function () {
+          try {
+            var text = state.question ? state.question.q : "";
+            var u = new SpeechSynthesisUtterance(text.replace(/[+]/g, " mais ").replace(/−/g, " menos "));
+            u.lang = "pt-BR";
+            u.rate = 0.92;
+            var voices = window.speechSynthesis.getVoices();
+            for (var i = 0; i < voices.length; i++) {
+              if (/^pt/i.test(voices[i].lang)) { u.voice = voices[i]; break; }
+            }
+            window.speechSynthesis.cancel();
+            window.speechSynthesis.speak(u);
+          } catch (err) { /* sem voz no aparelho: segue o jogo */ }
+        });
+
+        startLevel(0);
+      })();
+    </script>
+  </body>
+</html>

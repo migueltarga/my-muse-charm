@@ -62,6 +62,14 @@ Quebra-cabeça de deslizar as pecinhas, que nem o de papelão da foto: moldura c
 
 ▶️ [Jogar Quebra-Cabeça](https://migueltarga.github.io/my-muse-charm/jogos/quebra-cabeca/)
 
+### ➕ Matemática da Uni e da Zoe
+
+Pra Zoe, que ama matemática! As perguntas são geradas na hora — nunca é a mesma partida. São 3 níveis de 10 rodadas: Contar (figurinhas pra tocar e contar, palitinhos de fósforo em pacotinhos de 5, somar e tirar figurinhas), Somar e Tirar (contas até 20, número escondido, maior/menor, antes/depois e probleminhas de historinha) e Desafio (contas de dois algarismos, sequências, dobro e metade, par/ímpar). Tem estrelinhas, botão Ajuda da Uni, botão Ouvir que lê a pergunta e confete de corações no fim.
+
+![Matemática da Uni e da Zoe](images/matematica.png)
+
+▶️ [Jogar Matemática](https://migueltarga.github.io/my-muse-charm/jogos/matematica/)
+
 ---
 
 ## 🇺🇸 In English
@@ -105,6 +113,12 @@ A logic game to get Zoe thinking: a sequence appears with one piece missing — 
 A sliding-tile puzzle, just like the cardboard one in the photo: colorful frame and an empty space to slide into. Four pictures to choose from — Uni in the garden with a rainbow, a green Dino, an orange Kitty and Uni's Christmas — and three sizes: 3×3 Easy, 4×4 Medium and 5×5 Hard. Tap or drag a tile (even a whole row), peek at the full picture, turn on helper numbers and track your moves. Finish it for a heart confetti celebration!
 
 ▶️ [Play the Sliding Puzzle](https://migueltarga.github.io/my-muse-charm/jogos/quebra-cabeca/)
+
+### ➕ Uni and Zoe's Math Game
+
+For Zoe, who loves math! Questions are generated on the spot — no two games are ever the same. Three levels of 10 rounds: Count (tap pictures to count them, matchsticks in bundles of 5, add and take away pictures), Add & Subtract (sums up to 20, missing number, bigger/smaller, before/after and little story problems) and Challenge (two-digit sums, sequences, double and half, even/odd). Stars, a "Uni's help" button, a listen button that reads the question out loud, and heart confetti at the end.
+
+▶️ [Play Math](https://migueltarga.github.io/my-muse-charm/jogos/matematica/)
 
 ---
 
