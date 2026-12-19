@@ -41,7 +41,6 @@
         --purple: #8b5cf6;
         --gold: #f59e0b;
         --teal: #0d9488;
-        --red: #dc2626;
         --green: #16a34a;
         --track: #f3e8ff;
         --tile: #fdf7ff;
@@ -88,7 +87,7 @@
       .levels { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
       .level-btn {
         font-family: "Baloo 2", sans-serif;
-        font-size: 1.02rem; font-weight: 700;
+        font-size: 1.12rem; font-weight: 700;
         min-height: 58px; padding: 6px 2px;
         border: 3px solid transparent; border-radius: 18px;
         background: var(--card); color: var(--muted); cursor: pointer;
@@ -146,64 +145,25 @@
       .bubble .why { display: block; font-family: "Nunito", sans-serif; font-size: .98rem; font-weight: 700; color: var(--muted); margin-top: 3px; }
       .bubble .eq { color: var(--pink-dark); white-space: nowrap; }
 
-      /* ---------- palco da conta ---------- */
+      /* ---------- a conta escrita, bem grande ---------- */
       .stage {
         margin-top: 16px;
-        min-height: 148px;
+        min-height: 150px;
         display: flex; align-items: center; justify-content: center;
-        flex-wrap: wrap; gap: 10px 12px;
+        flex-wrap: nowrap; gap: 8px;
         text-align: center;
-      }
-      .group {
-        background: var(--tile);
-        border: 3px dashed var(--tile-border);
-        border-radius: 24px;
-        padding: 12px 14px;
-        display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
-        gap: 4px 6px;
-        max-width: 300px;
-      }
-      .group.plain { background: transparent; border-color: transparent; }
-      .pic {
-        position: relative;
-        border: none; background: none; cursor: pointer;
-        font-size: 2.5rem; line-height: 1.15;
-        padding: 2px; min-width: 44px; min-height: 44px;
-        border-radius: 14px;
-        transition: transform .15s ease;
-      }
-      .stage.sz-m .pic { font-size: 2.05rem; min-width: 40px; min-height: 40px; }
-      .stage.sz-s .pic { font-size: 1.65rem; min-width: 34px; min-height: 34px; padding: 1px; }
-      .pic:active { transform: scale(.9); }
-      .pic .badge {
-        position: absolute; top: -7px; right: -7px;
-        min-width: 24px; height: 24px; padding: 0 5px;
-        border-radius: 999px;
-        background: var(--pink); color: #fff;
-        font-family: "Baloo 2", sans-serif; font-weight: 800; font-size: .9rem;
-        display: none; align-items: center; justify-content: center;
-        box-shadow: 0 3px 8px rgba(219,39,119,.4);
-        z-index: 2;
-      }
-      .pic.counted { transform: scale(1.12) rotate(-4deg); }
-      .pic.counted .badge { display: inline-flex; animation: pop .25s ease; }
-      @keyframes pop { 0% { transform: scale(.4); } 70% { transform: scale(1.25); } 100% { transform: scale(1); } }
-      .pic.gone { opacity: .28; filter: grayscale(.8); cursor: default; }
-      .pic.gone::after {
-        content: "✕"; position: absolute; inset: 0;
-        display: flex; align-items: center; justify-content: center;
-        color: var(--red); font-weight: 900; font-size: 1.5rem;
       }
       .op {
         font-family: "Baloo 2", sans-serif; font-weight: 800;
-        font-size: 2.6rem; line-height: 1; color: var(--purple);
+        line-height: 1; color: var(--purple);
         flex: none;
       }
       .op.eq { color: var(--muted); }
       .numtile {
         font-family: "Baloo 2", sans-serif; font-weight: 800;
-        font-size: 3.4rem; line-height: 1;
-        min-width: 86px; padding: 16px 10px;
+        line-height: 1;
+        flex: 1 1 0; min-width: 0;
+        padding: 20px 2px;
         background: var(--tile); border: 3px solid var(--tile-border);
         border-radius: 24px; color: var(--ink);
       }
@@ -217,59 +177,16 @@
         .numtile.mystery.solved { background: #14532d; color: #86efac; }
       }
       @keyframes wiggle { 0%,100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
-      .numtile.small { font-size: 2.5rem; min-width: 68px; padding: 12px 6px; }
-      .seq-arrow { font-size: 1.5rem; color: var(--muted); font-weight: 900; }
 
-      /* palitinhos de fósforo */
-      .sticks { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: center; gap: 10px 14px; padding: 4px 2px; }
-      .bundle { position: relative; display: flex; gap: 7px; padding: 2px 4px; }
-      .stick {
-        position: relative; flex: none;
-        width: 8px; height: 52px; border-radius: 4px;
-        background: linear-gradient(#fde68a, #f59e0b 55%, #d97706);
-        box-shadow: inset 0 0 0 1px rgba(146,64,14,.35);
-      }
-      .stick::before {
-        content: ""; position: absolute; top: -3px; left: 50%;
-        transform: translateX(-50%);
-        width: 13px; height: 15px; border-radius: 50% 50% 45% 45%;
-        background: radial-gradient(circle at 40% 35%, #fca5a5, #dc2626 70%);
-      }
-      .stick.diag {
-        position: absolute; left: 50%; top: 50%;
-        transform: translate(-50%, -50%) rotate(72deg);
-        height: 64px; z-index: 2;
-      }
-      .stage.sz-m .stick { height: 44px; }
-      .stage.sz-m .stick.diag { height: 55px; }
-      .stage.sz-s .stick { height: 36px; width: 7px; }
-      .stage.sz-s .stick.diag { height: 46px; }
-      .stage.sz-s .bundle { gap: 5px; }
-      .sticks .single { display: flex; gap: 7px; padding: 2px 4px; }
-
-      /* moldura de dez (ten frame) */
-      .frames { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; }
-      .tenframe {
-        display: grid; grid-template-columns: repeat(5, 40px); grid-template-rows: repeat(2, 40px);
-        border: 3px solid var(--purple); border-radius: 14px; overflow: hidden;
-        background: var(--tile);
-      }
-      .tenframe .cell {
-        border: 1.5px solid var(--tile-border);
-        display: flex; align-items: center; justify-content: center;
-      }
-      .tenframe .cell i {
-        width: 26px; height: 26px; border-radius: 50%;
-        background: radial-gradient(circle at 35% 30%, #f9a8d4, var(--pink-dark));
-        display: block;
-      }
-      .stage.sz-s .tenframe { grid-template-columns: repeat(5, 32px); grid-template-rows: repeat(2, 32px); }
-      .stage.sz-s .tenframe .cell i { width: 20px; height: 20px; }
-
-      .count-tip {
-        width: 100%; margin: 2px 0 0;
-        font-size: .9rem; font-weight: 800; color: var(--muted);
-      }
+      /* quanto mais números na conta, um pouquinho menor a letra —
+         mas sempre cabendo numa linha só, sem cortar */
+      .stage.eq-2 .numtile { font-size: clamp(2.6rem, 12vw, 4.4rem); }
+      .stage.eq-2 .op { font-size: clamp(2rem, 9vw, 3.2rem); }
+      .stage.eq-3 .numtile { font-size: clamp(2.2rem, 10vw, 3.9rem); }
+      .stage.eq-3 .op { font-size: clamp(1.8rem, 8vw, 2.9rem); }
+      .stage.eq-4 { gap: 6px; }
+      .stage.eq-4 .numtile { font-size: clamp(1.75rem, 7.6vw, 3.4rem); padding: 18px 1px; }
+      .stage.eq-4 .op { font-size: clamp(1.5rem, 6.5vw, 2.6rem); }
 
       /* ---------- respostas ---------- */
       .options-label { margin: 16px 0 0; font-weight: 800; color: var(--muted); font-size: .95rem; text-align: center; }
@@ -288,7 +205,6 @@
         box-shadow: 0 5px 0 var(--tile-border);
         transition: transform .12s ease, background .15s ease, border-color .15s ease, opacity .2s ease;
       }
-      .option.text { font-size: 1.45rem; }
       .option:hover { transform: translateY(-2px); }
       .option:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--tile-border); }
       .option.correct { background: #dcfce7; border-color: var(--green); color: var(--green); box-shadow: 0 5px 0 var(--green); }
@@ -319,6 +235,7 @@
         background: linear-gradient(135deg, var(--pink), var(--purple));
         animation: pop .3s ease;
       }
+      @keyframes pop { 0% { transform: scale(.6); } 70% { transform: scale(1.12); } 100% { transform: scale(1); } }
       .hidden { display: none !important; }
 
       .sparkle {
@@ -360,15 +277,15 @@
 
       @media (prefers-reduced-motion: reduce) {
         .uni.happy, .numtile.mystery, .option.wrong, .chip.next,
-        .celebrate-box, .sparkle, .pic.counted .badge { animation: none; }
-        .option, .pic { transition: none; }
+        .celebrate-box, .sparkle { animation: none; }
+        .option { transition: none; }
       }
 
       /* ---------- Muse Charm: tela cheia 480x480, tudo bem grande ----------
          O fundo e o cartão vão de ponta a ponta (sem margens nem barras);
          só os cantos arredondados e a câmera no topo centro ficam livres
-         de texto e de botões. Se uma conta comprida não couber, o JS
-         adiciona .fit-1/.fit-2/.fit-3 e encolhe um degrau de cada vez. */
+         de texto e de botões. Se o balão da Uni crescer (ajuda, erro),
+         o JS adiciona .fit-1/.fit-2/.fit-3 e encolhe um degrau de cada vez. */
       html[data-hatch-target="charm"] { color-scheme: dark only; }
       html[data-hatch-target="charm"] body {
         overflow: hidden; padding-bottom: 0;
@@ -392,27 +309,26 @@
       html[data-hatch-target="charm"] .sound-chip,
       html[data-hatch-target="charm"] .listen-chip,
       html[data-hatch-target="charm"] .streak,
-      html[data-hatch-target="charm"] .dots,
-      html[data-hatch-target="charm"] .count-tip { display: none; }
+      html[data-hatch-target="charm"] .dots { display: none; }
 
       /* topo: nível à esquerda, rodada e estrelas à direita, câmera livre no meio */
       html[data-hatch-target="charm"] .score-row {
-        flex: none; height: 70px; min-height: 0;
-        padding: 24px 72px 0; gap: 12px; font-size: 1.2rem;
+        flex: none; height: 80px; min-height: 0;
+        padding: 34px 56px 0; gap: 12px; font-size: 1.2rem;
       }
       html[data-hatch-target="charm"] .level-cycle {
         display: inline-flex; align-items: center; justify-content: center;
-        min-width: 140px; min-height: 46px; padding: 4px 16px;
-        font-family: "Baloo 2", sans-serif; font-weight: 800; font-size: 1.28rem;
+        min-width: 116px; min-height: 46px; padding: 4px 12px;
+        font-family: "Baloo 2", sans-serif; font-weight: 800; font-size: 1.22rem;
         border: none; border-radius: 999px; cursor: pointer; color: #fff;
         white-space: nowrap;
       }
       html[data-hatch-target="charm"] #roundLabel {
         margin-left: auto; white-space: nowrap;
-        font-size: 1.25rem; font-weight: 800; color: var(--muted);
+        font-size: 1.18rem; font-weight: 800; color: var(--muted);
       }
-      html[data-hatch-target="charm"] .stars { font-size: 1.55rem; }
-      html[data-hatch-target="charm"] .stars .star { font-size: 1.7rem; }
+      html[data-hatch-target="charm"] .stars { font-size: 1.35rem; }
+      html[data-hatch-target="charm"] .stars .star { font-size: 1.5rem; }
 
       /* cartão de ponta a ponta, sem moldura */
       html[data-hatch-target="charm"] .card {
@@ -422,93 +338,30 @@
         background: transparent; box-shadow: none;
       }
       html[data-hatch-target="charm"] .uni-row { flex: none; gap: 12px; }
-      html[data-hatch-target="charm"] .uni { width: 66px; height: 66px; }
+      html[data-hatch-target="charm"] .uni { width: 62px; height: 62px; }
       html[data-hatch-target="charm"] .bubble {
         font-size: 1.58rem; line-height: 1.18;
         padding: 11px 17px; border-radius: 24px;
       }
       html[data-hatch-target="charm"] .bubble .why { font-size: 1.18rem; margin-top: 4px; }
 
-      /* palco da conta: ocupa todo o espaço que sobra */
+      /* a conta ocupa todo o espaço que sobra, números gigantes */
       html[data-hatch-target="charm"] .stage {
         flex: 1; min-height: 0; margin-top: 0;
-        gap: 8px; align-content: center;
+        align-content: center;
       }
-      html[data-hatch-target="charm"] .group {
-        flex: 1 1 auto; min-width: 0; max-width: 100%;
-        padding: 10px; border-radius: 26px; gap: 6px;
-      }
-      html[data-hatch-target="charm"] .pic {
-        font-size: 3.55rem; line-height: 1.05;
-        min-width: 62px; min-height: 62px; padding: 1px;
-      }
-      html[data-hatch-target="charm"] .stage.sz-m .pic { font-size: 2.95rem; min-width: 52px; min-height: 52px; }
-      html[data-hatch-target="charm"] .stage.sz-s .pic { font-size: 2.4rem; min-width: 44px; min-height: 44px; }
-      html[data-hatch-target="charm"] .pic .badge {
-        top: -9px; right: -9px; min-width: 31px; height: 31px;
-        font-size: 1.08rem;
-      }
-      html[data-hatch-target="charm"] .pic.gone::after { font-size: 2.1rem; }
-      html[data-hatch-target="charm"] .op { font-size: 3rem; }
       html[data-hatch-target="charm"] .numtile {
-        font-size: 3.9rem; min-width: 100px; padding: 14px 6px;
-        border-radius: 26px; border-width: 4px; flex: none;
+        border-radius: 26px; border-width: 4px;
       }
-      html[data-hatch-target="charm"] .numtile.small {
-        font-size: 2.6rem; min-width: 66px; padding: 12px 4px; border-radius: 22px;
-      }
-      html[data-hatch-target="charm"] .seq-arrow { font-size: 1.45rem; flex: none; }
-
-      /* tipos com poucos números: números ainda maiores */
-      html[data-hatch-target="charm"] .stage.type-compare .numtile.small,
-      html[data-hatch-target="charm"] .stage.type-evenOdd .numtile.small {
-        font-size: 3.6rem; min-width: 102px; padding: 18px 6px;
-      }
-      html[data-hatch-target="charm"] .stage.type-neighbor .numtile.small {
-        font-size: 3.4rem; min-width: 94px; padding: 16px 6px;
-      }
-      html[data-hatch-target="charm"] .stage.type-sequence .numtile.small {
-        font-size: 2.6rem; min-width: 62px; padding: 16px 2px;
-      }
-      html[data-hatch-target="charm"] .stage.type-sequence .seq-arrow { font-size: 1.15rem; }
-      html[data-hatch-target="charm"] .stage.type-tripleAdd .numtile.small {
-        font-size: 3rem; min-width: 72px; padding: 14px 4px;
-      }
-      html[data-hatch-target="charm"] .stage.type-tripleAdd .op,
-      html[data-hatch-target="charm"] .stage.type-exprCompare .op { font-size: 2.4rem; }
-      html[data-hatch-target="charm"] .stage.type-exprCompare .numtile.small {
-        font-size: 2.8rem; min-width: 68px; padding: 14px 4px;
-      }
-      html[data-hatch-target="charm"] .stage.type-picAdd .op,
-      html[data-hatch-target="charm"] .stage.type-picSub .op,
-      html[data-hatch-target="charm"] .stage.type-hybridAdd .op,
-      html[data-hatch-target="charm"] .stage.type-sticksAdd .op { font-size: 2.6rem; }
-
-      /* palitinhos bem compridos */
-      html[data-hatch-target="charm"] .sticks { gap: 10px 16px; }
-      html[data-hatch-target="charm"] .bundle,
-      html[data-hatch-target="charm"] .sticks .single { gap: 8px; }
-      html[data-hatch-target="charm"] .stick { width: 10px; height: 68px; border-radius: 5px; }
-      html[data-hatch-target="charm"] .stick::before { width: 16px; height: 18px; top: -4px; }
-      html[data-hatch-target="charm"] .stick.diag { height: 84px; }
-      html[data-hatch-target="charm"] .stage.sz-m .stick { height: 58px; }
-      html[data-hatch-target="charm"] .stage.sz-m .stick.diag { height: 72px; }
-      html[data-hatch-target="charm"] .stage.sz-s .stick { width: 8px; height: 48px; }
-      html[data-hatch-target="charm"] .stage.sz-s .stick.diag { height: 60px; }
-      html[data-hatch-target="charm"] .stage.sz-s .bundle,
-      html[data-hatch-target="charm"] .stage.sz-s .sticks .single { gap: 6px; }
-
-      /* moldura de dez grande */
-      html[data-hatch-target="charm"] .frames { gap: 14px; }
-      html[data-hatch-target="charm"] .tenframe {
-        grid-template-columns: repeat(5, 40px); grid-template-rows: repeat(2, 40px);
-        border-width: 4px; border-radius: 16px;
-      }
-      html[data-hatch-target="charm"] .tenframe .cell i { width: 28px; height: 28px; }
-      html[data-hatch-target="charm"] .stage.sz-s .tenframe {
-        grid-template-columns: repeat(5, 34px); grid-template-rows: repeat(2, 34px);
-      }
-      html[data-hatch-target="charm"] .stage.sz-s .tenframe .cell i { width: 24px; height: 24px; }
+      html[data-hatch-target="charm"] .stage.eq-2 { gap: 10px; }
+      html[data-hatch-target="charm"] .stage.eq-2 .numtile { font-size: 4.8rem; padding: 22px 4px; }
+      html[data-hatch-target="charm"] .stage.eq-2 .op { font-size: 3.4rem; }
+      html[data-hatch-target="charm"] .stage.eq-3 { gap: 8px; }
+      html[data-hatch-target="charm"] .stage.eq-3 .numtile { font-size: 4.1rem; padding: 20px 3px; }
+      html[data-hatch-target="charm"] .stage.eq-3 .op { font-size: 3rem; }
+      html[data-hatch-target="charm"] .stage.eq-4 { gap: 6px; }
+      html[data-hatch-target="charm"] .stage.eq-4 .numtile { font-size: 2.95rem; padding: 18px 1px; border-radius: 22px; }
+      html[data-hatch-target="charm"] .stage.eq-4 .op { font-size: 2.3rem; }
 
       /* respostas enormes, de ponta a ponta */
       html[data-hatch-target="charm"] .options {
@@ -517,10 +370,9 @@
       }
       html[data-hatch-target="charm"] .options.four { grid-template-columns: repeat(3, 1fr); }
       html[data-hatch-target="charm"] .option {
-        min-height: 100px; border-radius: 28px; border-width: 4px;
+        min-height: 96px; border-radius: 28px; border-width: 4px;
         font-size: 3.35rem; padding: 8px 4px;
       }
-      html[data-hatch-target="charm"] .option.text { font-size: 1.9rem; line-height: 1.12; }
 
       /* ajuda / próximo: faixa cheia embaixo, fácil de tocar */
       html[data-hatch-target="charm"] .actions {
@@ -534,82 +386,40 @@
       html[data-hatch-target="charm"] .chip.next { margin-left: 0; }
       html[data-hatch-target="charm"] .sparkle { font-size: 2.1rem; }
 
-      /* degraus de ajuste pra contas compridas nunca cortarem */
+      /* degraus de ajuste pra nada nunca cortar */
       html[data-hatch-target="charm"] main.fit-1 .uni { width: 54px; height: 54px; }
       html[data-hatch-target="charm"] main.fit-1 .bubble { font-size: 1.32rem; padding: 9px 15px; }
       html[data-hatch-target="charm"] main.fit-1 .bubble .why { font-size: 1.05rem; }
-      html[data-hatch-target="charm"] main.fit-1 .pic { font-size: 2.85rem; min-width: 51px; min-height: 51px; }
-      html[data-hatch-target="charm"] main.fit-1 .stage.sz-m .pic { font-size: 2.4rem; min-width: 44px; min-height: 44px; }
-      html[data-hatch-target="charm"] main.fit-1 .stage.sz-s .pic { font-size: 2rem; min-width: 37px; min-height: 37px; }
-      html[data-hatch-target="charm"] main.fit-1 .group { padding: 8px; }
-      html[data-hatch-target="charm"] main.fit-1 .op { font-size: 2.25rem; }
-      html[data-hatch-target="charm"] main.fit-1 .numtile { font-size: 3.3rem; min-width: 88px; padding: 11px 5px; }
-      html[data-hatch-target="charm"] main.fit-1 .numtile.small,
-      html[data-hatch-target="charm"] main.fit-1 .stage[class*="type-"] .numtile.small {
-        font-size: 2.25rem; min-width: 58px; padding: 10px 3px;
-      }
-      html[data-hatch-target="charm"] main.fit-1 .stick { height: 56px; }
-      html[data-hatch-target="charm"] main.fit-1 .stick.diag { height: 70px; }
-      html[data-hatch-target="charm"] main.fit-1 .stage.sz-s .stick { height: 40px; }
-      html[data-hatch-target="charm"] main.fit-1 .stage.sz-s .stick.diag { height: 50px; }
-      html[data-hatch-target="charm"] main.fit-1 .tenframe {
-        grid-template-columns: repeat(5, 34px); grid-template-rows: repeat(2, 34px);
-      }
-      html[data-hatch-target="charm"] main.fit-1 .tenframe .cell i { width: 24px; height: 24px; }
-      html[data-hatch-target="charm"] main.fit-1 .stage.sz-s .tenframe {
-        grid-template-columns: repeat(5, 29px); grid-template-rows: repeat(2, 29px);
-      }
-      html[data-hatch-target="charm"] main.fit-1 .stage.sz-s .tenframe .cell i { width: 20px; height: 20px; }
+      html[data-hatch-target="charm"] main.fit-1 .stage.eq-2 .numtile { font-size: 4.1rem; padding: 17px 3px; }
+      html[data-hatch-target="charm"] main.fit-1 .stage.eq-2 .op { font-size: 2.9rem; }
+      html[data-hatch-target="charm"] main.fit-1 .stage.eq-3 .numtile { font-size: 3.5rem; padding: 16px 2px; }
+      html[data-hatch-target="charm"] main.fit-1 .stage.eq-3 .op { font-size: 2.55rem; }
+      html[data-hatch-target="charm"] main.fit-1 .stage.eq-4 .numtile { font-size: 2.6rem; padding: 15px 1px; }
+      html[data-hatch-target="charm"] main.fit-1 .stage.eq-4 .op { font-size: 2.05rem; }
       html[data-hatch-target="charm"] main.fit-1 .option { min-height: 90px; font-size: 2.95rem; }
-      html[data-hatch-target="charm"] main.fit-1 .option.text { font-size: 1.65rem; }
 
       html[data-hatch-target="charm"] main.fit-2 .uni { width: 46px; height: 46px; }
       html[data-hatch-target="charm"] main.fit-2 .bubble { font-size: 1.2rem; padding: 8px 14px; }
       html[data-hatch-target="charm"] main.fit-2 .bubble .why { font-size: .98rem; }
-      html[data-hatch-target="charm"] main.fit-2 .pic { font-size: 2.55rem; min-width: 47px; min-height: 47px; }
-      html[data-hatch-target="charm"] main.fit-2 .stage.sz-m .pic { font-size: 2.15rem; min-width: 40px; min-height: 40px; }
-      html[data-hatch-target="charm"] main.fit-2 .stage.sz-s .pic { font-size: 1.8rem; min-width: 34px; min-height: 34px; }
-      html[data-hatch-target="charm"] main.fit-2 .group { padding: 8px 7px; }
-      html[data-hatch-target="charm"] main.fit-2 .op { font-size: 2rem; }
-      html[data-hatch-target="charm"] main.fit-2 .numtile { font-size: 2.85rem; min-width: 77px; padding: 9px 4px; }
-      html[data-hatch-target="charm"] main.fit-2 .numtile.small,
-      html[data-hatch-target="charm"] main.fit-2 .stage[class*="type-"] .numtile.small {
-        font-size: 1.95rem; min-width: 50px; padding: 8px 3px;
-      }
-      html[data-hatch-target="charm"] main.fit-2 .stick { height: 47px; }
-      html[data-hatch-target="charm"] main.fit-2 .stick.diag { height: 58px; }
-      html[data-hatch-target="charm"] main.fit-2 .stage.sz-s .stick { height: 34px; }
-      html[data-hatch-target="charm"] main.fit-2 .stage.sz-s .stick.diag { height: 43px; }
-      html[data-hatch-target="charm"] main.fit-2 .tenframe {
-        grid-template-columns: repeat(5, 29px); grid-template-rows: repeat(2, 29px);
-      }
-      html[data-hatch-target="charm"] main.fit-2 .tenframe .cell i { width: 20px; height: 20px; }
-      html[data-hatch-target="charm"] main.fit-2 .stage.sz-s .tenframe {
-        grid-template-columns: repeat(5, 25px); grid-template-rows: repeat(2, 25px);
-      }
-      html[data-hatch-target="charm"] main.fit-2 .stage.sz-s .tenframe .cell i { width: 17px; height: 17px; }
+      html[data-hatch-target="charm"] main.fit-2 .stage.eq-2 .numtile { font-size: 3.6rem; padding: 14px 3px; }
+      html[data-hatch-target="charm"] main.fit-2 .stage.eq-2 .op { font-size: 2.55rem; }
+      html[data-hatch-target="charm"] main.fit-2 .stage.eq-3 .numtile { font-size: 3.1rem; padding: 13px 2px; }
+      html[data-hatch-target="charm"] main.fit-2 .stage.eq-3 .op { font-size: 2.25rem; }
+      html[data-hatch-target="charm"] main.fit-2 .stage.eq-4 .numtile { font-size: 2.35rem; padding: 12px 1px; }
+      html[data-hatch-target="charm"] main.fit-2 .stage.eq-4 .op { font-size: 1.85rem; }
       html[data-hatch-target="charm"] main.fit-2 .option { min-height: 82px; font-size: 2.55rem; }
-      html[data-hatch-target="charm"] main.fit-2 .option.text { font-size: 1.45rem; }
       html[data-hatch-target="charm"] main.fit-2 .chip { min-height: 56px; font-size: 1.3rem; }
 
       html[data-hatch-target="charm"] main.fit-3 .uni { width: 40px; height: 40px; }
       html[data-hatch-target="charm"] main.fit-3 .bubble { font-size: 1.08rem; padding: 7px 12px; }
       html[data-hatch-target="charm"] main.fit-3 .bubble .why { font-size: .9rem; }
-      html[data-hatch-target="charm"] main.fit-3 .pic { font-size: 2.15rem; min-width: 40px; min-height: 40px; }
-      html[data-hatch-target="charm"] main.fit-3 .stage.sz-m .pic,
-      html[data-hatch-target="charm"] main.fit-3 .stage.sz-s .pic {
-        font-size: 1.85rem; min-width: 35px; min-height: 35px;
-      }
-      html[data-hatch-target="charm"] main.fit-3 .op { font-size: 1.85rem; }
-      html[data-hatch-target="charm"] main.fit-3 .numtile { font-size: 2.45rem; min-width: 67px; padding: 8px 4px; }
-      html[data-hatch-target="charm"] main.fit-3 .numtile.small,
-      html[data-hatch-target="charm"] main.fit-3 .stage[class*="type-"] .numtile.small {
-        font-size: 1.7rem; min-width: 44px; padding: 7px 2px;
-      }
-      html[data-hatch-target="charm"] main.fit-3 .stick { height: 40px; }
-      html[data-hatch-target="charm"] main.fit-3 .stick.diag { height: 50px; }
+      html[data-hatch-target="charm"] main.fit-3 .stage.eq-2 .numtile { font-size: 3.1rem; padding: 11px 2px; }
+      html[data-hatch-target="charm"] main.fit-3 .stage.eq-2 .op { font-size: 2.2rem; }
+      html[data-hatch-target="charm"] main.fit-3 .stage.eq-3 .numtile { font-size: 2.7rem; padding: 11px 2px; }
+      html[data-hatch-target="charm"] main.fit-3 .stage.eq-3 .op { font-size: 1.95rem; }
+      html[data-hatch-target="charm"] main.fit-3 .stage.eq-4 .numtile { font-size: 2.1rem; padding: 10px 1px; }
+      html[data-hatch-target="charm"] main.fit-3 .stage.eq-4 .op { font-size: 1.65rem; }
       html[data-hatch-target="charm"] main.fit-3 .option { min-height: 76px; font-size: 2.2rem; }
-      html[data-hatch-target="charm"] main.fit-3 .option.text { font-size: 1.3rem; }
       html[data-hatch-target="charm"] main.fit-3 .chip { min-height: 52px; font-size: 1.2rem; }
 
       /* comemoração também em tela cheia */
@@ -638,13 +448,13 @@
   <body>
     <main id="main">
       <nav class="levels" aria-label="Nível do jogo">
-        <button class="level-btn" data-level="0" aria-pressed="true">Contar<small>figurinhas e palitinhos</small></button>
-        <button class="level-btn" data-level="1" aria-pressed="false">Somar e Tirar<small>contas até 20</small></button>
-        <button class="level-btn" data-level="2" aria-pressed="false">Desafio<small>pra quem ama matemática</small></button>
+        <button class="level-btn" data-level="0" aria-pressed="true">2 números<small>mais e menos</small></button>
+        <button class="level-btn" data-level="1" aria-pressed="false">3 números<small>mais e menos</small></button>
+        <button class="level-btn" data-level="2" aria-pressed="false">4 números<small>desafio de contas</small></button>
       </nav>
 
       <div class="score-row">
-        <button class="level-cycle" id="levelCycle" type="button">Contar</button>
+        <button class="level-cycle" id="levelCycle" type="button">2 números</button>
         <span id="roundLabel">Rodada 1 de 10</span>
         <span class="dots" id="dots" aria-hidden="true"></span>
         <span class="streak" id="streak"></span>
@@ -679,7 +489,7 @@
 
         <div class="stage" id="stage"></div>
 
-        <p class="options-label">Toca na resposta certa aqui embaixo:</p>
+        <p class="options-label">Pensa na conta e toca no resultado:</p>
         <div class="options" id="options"></div>
       </section>
 
@@ -746,49 +556,22 @@
           return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
         }
 
-        function qtos(t) { return t.f ? "Quantas" : "Quantos"; }
-        function qtosLow(t) { return t.f ? "quantas" : "quantos"; }
-
-        var THEMES = [
-          { e: "🍓", one: "morango", many: "morangos" },
-          { e: "🍎", one: "maçã", many: "maçãs", f: 1 },
-          { e: "⭐", one: "estrela", many: "estrelas", f: 1 },
-          { e: "💖", one: "coração", many: "corações" },
-          { e: "🎈", one: "balão", many: "balões" },
-          { e: "🌸", one: "flor", many: "flores", f: 1 },
-          { e: "🦋", one: "borboleta", many: "borboletas", f: 1 },
-          { e: "🧁", one: "cupcake", many: "cupcakes" },
-          { e: "🍊", one: "laranja", many: "laranjas", f: 1 },
-          { e: "🍇", one: "cacho de uva", many: "cachos de uva" },
-          { e: "🍌", one: "banana", many: "bananas", f: 1 },
-          { e: "🐝", one: "abelha", many: "abelhas", f: 1 },
-          { e: "🐠", one: "peixinho", many: "peixinhos" },
-          { e: "🍦", one: "sorvete", many: "sorvetes" },
-          { e: "🍒", one: "cereja", many: "cerejas", f: 1 },
-          { e: "🍋", one: "limão", many: "limões" },
-          { e: "🍄", one: "cogumelo", many: "cogumelos" },
-          { e: "🐢", one: "tartaruga", many: "tartarugas", f: 1 },
-          { e: "🐤", one: "patinho", many: "patinhos" },
-          { e: "🍐", one: "pera", many: "peras", f: 1 },
-          { e: "🍉", one: "melancia", many: "melancias", f: 1 },
-          { e: "🍍", one: "abacaxi", many: "abacaxis" },
-          { e: "🥕", one: "cenoura", many: "cenouras", f: 1 },
-          { e: "🌈", one: "arco-íris", many: "arco-íris" },
-          { e: "🦄", one: "unicórnio", many: "unicórnios" },
-          { e: "🍩", one: "rosquinha", many: "rosquinhas", f: 1 },
-          { e: "🐞", one: "joaninha", many: "joaninhas", f: 1 },
-          { e: "🌻", one: "girassol", many: "girassóis" }
+        var PROMPTS = [
+          "Faz a conta, Zoe! ✏️",
+          "Quanto dá essa conta? 🤔",
+          "Pensa bem e faz a conta! 💭",
+          "Sua vez de calcular! ⭐",
+          "Lê a conta com calma... 🦄"
         ];
-
         var PRAISE = [
           "Isso aí, Zoe! 🎉", "Você é demais! 🌟", "Acertou em cheio! 💖",
           "Uau, que cabeça boa! 🦄", "Perfeito! ✨", "Você ama matemática mesmo! 🎈",
           "Mandou muito bem! 🌈", "Isso, isso, isso! ⭐"
         ];
         var TRY_AGAIN = [
-          "Quase! Tenta de novo, você consegue! 💪",
-          "Hmm, não é esse... Conta de novo com calma 🦄",
-          "Ops! Respira e tenta outra vez 🌸",
+          "Quase! Faz a conta de novo, com calma 💪",
+          "Hmm, não é esse... Lê a conta outra vez 🦄",
+          "Ops! Respira e calcula de novo 🌸",
           "Chegou pertinho! Qual outro pode ser? 🤔"
         ];
 
@@ -822,498 +605,179 @@
           osc.connect(g); g.connect(masterGain);
           osc.start(t); osc.stop(t + (dur || 0.22) + 0.05);
         }
-        function sndPop(n) { tone(480 + n * 45, 0, 0.14, "triangle"); }
         function sndRight() { tone(523, 0, 0.2); tone(659, 0.1, 0.2); tone(784, 0.2, 0.34); }
         function sndWrong() { tone(233, 0, 0.22, "triangle"); tone(196, 0.13, 0.26, "triangle"); }
         function sndFanfare() {
           [523, 659, 784, 1047, 784, 1047].forEach(function (f, i) { tone(f, i * 0.14, 0.3); });
         }
 
-        /* ================= peças visuais ================= */
-        function picsHTML(theme, n, goneCount) {
-          var out = "";
-          for (var i = 0; i < n; i++) {
-            var gone = goneCount && i >= n - goneCount;
-            out += '<button type="button" class="pic' + (gone ? " gone" : "") + '"' +
-              (gone ? ' disabled aria-hidden="true" tabindex="-1"' : ' aria-label="contar"') +
-              '>' + theme.e + '<span class="badge"></span></button>';
-          }
-          return out;
-        }
-        function groupHTML(inner, plain) {
-          return '<div class="group' + (plain ? " plain" : "") + '">' + inner + "</div>";
-        }
-        function opHTML(op) { return '<span class="op' + (op === "=" ? " eq" : "") + '">' + op + "</span>"; }
-        function numHTML(n, small) {
-          return '<div class="numtile' + (small ? " small" : "") + '">' + n + "</div>";
-        }
-        function mysteryHTML(small) {
-          return '<div class="numtile mystery' + (small ? " small" : "") + '" id="mystery">?</div>';
-        }
-        function sticksHTML(n) {
-          var out = '<div class="sticks" role="img" aria-label="' + n + ' palitinhos">';
-          var left = n;
-          while (left >= 5) {
-            out += '<span class="bundle"><i class="stick"></i><i class="stick"></i><i class="stick"></i><i class="stick"></i><i class="stick diag"></i></span>';
-            left -= 5;
-          }
-          if (left > 0) {
-            out += '<span class="single">';
-            for (var i = 0; i < left; i++) out += '<i class="stick"></i>';
-            out += "</span>";
-          }
-          return out + "</div>";
-        }
-        function tenFramesHTML(n) {
-          var out = '<div class="frames" role="img" aria-label="moldura de dez com ' + n + ' bolinhas">';
-          var left = n;
-          while (left > 0) {
-            var fill = Math.min(10, left);
-            out += '<div class="tenframe">';
-            for (var i = 0; i < 10; i++) {
-              out += '<span class="cell">' + (i < fill ? "<i></i>" : "") + "</span>";
-            }
-            out += "</div>";
-            left -= fill;
-          }
-          return out + "</div>";
-        }
-        function sizeClass(totalPics) {
-          if (totalPics > 14) return "sz-s";
-          if (totalPics > 8) return "sz-m";
-          return "";
-        }
-
-        /* alternativas erradas plausíveis */
-        function distractors(answer, count, extra) {
-          var pool = [];
-          [1, -1, 2, -2, 3, -3, 10, -10, 5, -5, 4, -4].forEach(function (d) {
-            if (answer + d >= 0) pool.push(answer + d);
-          });
-          if (answer >= 12) {
-            var swapped = (answer % 10) * 10 + Math.floor(answer / 10);
-            if (swapped !== answer) pool.push(swapped);
-          }
-          (extra || []).forEach(function (v) { if (v >= 0 && v !== answer) pool.push(v); });
-          pool = shuffle(pool.filter(function (v, i) { return pool.indexOf(v) === i && v !== answer; }));
-          var out = pool.slice(0, count);
-          var guard = 0;
-          while (out.length < count && guard++ < 60) {
-            var v = answer + ri(1, 6) * (Math.random() < 0.5 ? 1 : -1);
-            if (v >= 0 && v !== answer && out.indexOf(v) === -1) out.push(v);
-          }
-          return out;
-        }
-        function numOptions(answer, count, extra) {
-          var vals = shuffle([answer].concat(distractors(answer, count - 1, extra)));
-          return vals.map(function (v) { return { label: String(v), value: v }; });
-        }
-
-        /* ================= geradores de perguntas =================
-           Cada um devolve:
-           { q, say, stage, size, options:[{label,value}], answer,
-             solved (texto da conta resolvida), why, hint }              */
-        var GEN = {
-          /* ---------- nível 1: contar ---------- */
-          countPics: function () {
-            var t = pick(THEMES), n = ri(3, 10);
-            return {
-              q: qtos(t) + " " + t.many + " tem aqui? " + t.e,
-              stage: groupHTML(picsHTML(t, n)) + '<p class="count-tip">Toca em cada figurinha pra contar junto com a Uni 👆</p>',
-              size: sizeClass(n),
-              options: numOptions(n, optCount()),
-              answer: n,
-              solved: "Tem " + n + " " + (n === 1 ? t.one : t.many) + "!",
-              why: "Você contou um por um, sem pular nenhum.",
-              hint: "Toca em cada figurinha: o numerinho rosa ajuda a não se perder."
-            };
-          },
-          countSticks: function () {
-            var n = ri(4, 12);
-            return {
-              q: "Quantos palitinhos de fósforo tem aqui?",
-              stage: groupHTML(sticksHTML(n)),
-              size: sizeClass(n),
-              options: numOptions(n, optCount()),
-              answer: n,
-              solved: "Tem " + n + " palitinhos!",
-              why: n >= 5 ? "O pacotinho amarrado vale 5. Depois é só continuar contando!" : "Você contou um por um.",
-              hint: "Um pacotinho com o palito atravessado vale 5. Conta ele primeiro!"
-            };
-          },
-          picAdd: function (max) {
-            var t = pick(THEMES);
-            var a = ri(1, max - 1), b = ri(1, max - a);
-            return {
-              q: qtos(t) + " " + t.many + " tem juntando tudo?",
-              stage: groupHTML(picsHTML(t, a)) + opHTML("+") + groupHTML(picsHTML(t, b)) + opHTML("=") + mysteryHTML(true),
-              size: sizeClass(a + b),
-              options: numOptions(a + b, optCount(), [Math.abs(a - b)]),
-              answer: a + b,
-              solved: a + " + " + b + " = " + (a + b),
-              why: a + " " + t.many + " mais " + b + " dá " + (a + b) + ".",
-              hint: "Conta o primeiro grupinho, depois continua contando no segundo."
-            };
-          },
-          picSub: function (max) {
-            var t = pick(THEMES);
-            var a = ri(3, max), b = ri(1, a - 1);
-            return {
-              q: "Tinha " + a + " " + t.many + ", mas " + b + (b === 1 ? " foi" : " foram") + " embora. " + qtos(t) + " ficaram?",
-              stage: groupHTML(picsHTML(t, a, b)) + opHTML("=") + mysteryHTML(true),
-              size: sizeClass(a),
-              options: numOptions(a - b, optCount(), [a + b, a]),
-              answer: a - b,
-              solved: a + " − " + b + " = " + (a - b),
-              why: "Os que têm ✕ foram embora. Sobraram " + (a - b) + ".",
-              hint: "Conta só as figurinhas sem o ✕ vermelho."
-            };
-          },
-          hybridAdd: function () {
-            var t = pick(THEMES);
-            var a = ri(2, 8), b = ri(1, 10 - a);
-            var flip = Math.random() < 0.5;
-            var left = flip ? groupHTML(picsHTML(t, b)) : numHTML(a);
-            var right = flip ? numHTML(a) : groupHTML(picsHTML(t, b));
-            return {
-              q: "Quanto é " + a + " mais " + b + " " + (b === 1 ? t.one : t.many) + "?",
-              stage: left + opHTML("+") + right + opHTML("=") + mysteryHTML(true),
-              size: sizeClass(b),
-              options: numOptions(a + b, optCount()),
-              answer: a + b,
-              solved: a + " + " + b + " = " + (a + b),
-              why: "Começa do " + a + " e conta mais " + b + " nos dedinhos.",
-              hint: "Guarda o " + a + " na cabeça e conta as figurinhas a partir dele."
-            };
-          },
-          sticksAdd: function (max) {
-            var a = ri(3, max - 2), b = ri(2, max - a);
-            return {
-              q: "Juntando os palitinhos dos dois montinhos, quantos tem?",
-              stage: groupHTML(sticksHTML(a)) + opHTML("+") + groupHTML(sticksHTML(b)) + opHTML("=") + mysteryHTML(true),
-              size: sizeClass(a + b),
-              options: numOptions(a + b, optCount(), [Math.abs(a - b)]),
-              answer: a + b,
-              solved: a + " + " + b + " = " + (a + b) + " palitinhos",
-              why: "Pacotinho amarrado vale 5, o resto conta um por um.",
-              hint: "Conta primeiro os pacotinhos de 5, depois os palitos soltos."
-            };
-          },
-
-          /* ---------- nível 2: somar e tirar até 20 ---------- */
-          numAdd: function (max, min) {
-            var a = ri(min || 3, max - 2), b = ri(2, max - a);
-            return {
-              q: "Quanto é " + a + " + " + b + "?",
-              stage: numHTML(a) + opHTML("+") + numHTML(b) + opHTML("=") + mysteryHTML(),
-              options: numOptions(a + b, optCount(), [Math.abs(a - b)]),
-              answer: a + b,
-              solved: a + " + " + b + " = " + (a + b),
-              why: a + b > 10 && a < 10 ? "Passou do 10! " + a + " precisa de " + (10 - a) + " pra virar 10, e ainda sobra " + (b - (10 - a)) + "." : "Você somou direitinho.",
-              hint: "Começa do número maior, o " + Math.max(a, b) + ", e conta pra frente."
-            };
-          },
-          numSub: function (max, min) {
-            var a = ri(min || 6, max), b = ri(2, a - 1);
-            return {
-              q: "Quanto é " + a + " − " + b + "?",
-              stage: numHTML(a) + opHTML("−") + numHTML(b) + opHTML("=") + mysteryHTML(),
-              options: numOptions(a - b, optCount(), [a + b]),
-              answer: a - b,
-              solved: a + " − " + b + " = " + (a - b),
-              why: "Tirando " + b + " de " + a + ", sobra " + (a - b) + ".",
-              hint: "Conta pra trás a partir do " + a + ": vai tirando um por um, " + b + " vezes."
-            };
-          },
-          missing: function (max) {
-            var kind = pick(["addR", "addL", "subR"]);
-            var a, b, c, stage, q, hint;
-            if (kind === "subR") {
-              a = ri(7, max); c = ri(2, a - 3); b = a - c;
-              stage = numHTML(a) + opHTML("−") + mysteryHTML() + opHTML("=") + numHTML(c);
-              q = a + " menos quanto dá " + c + "?";
-              hint = "Pensa: de " + c + " até " + a + ", quantos faltam?";
-            } else {
-              a = ri(3, max - 4); b = ri(2, max - a); c = a + b;
-              if (kind === "addR") {
-                stage = numHTML(a) + opHTML("+") + mysteryHTML() + opHTML("=") + numHTML(c);
-                q = a + " mais quanto dá " + c + "?";
-                hint = "Conta do " + a + " até o " + c + " e vê quantos passos você deu.";
-              } else {
-                stage = mysteryHTML() + opHTML("+") + numHTML(b) + opHTML("=") + numHTML(c);
-                q = "Quanto mais " + b + " dá " + c + "?";
-                hint = "É o mesmo que " + c + " − " + b + ". Tenta tirar!";
+        /* ================= gerador de contas =================
+           Só contas escritas de mais e menos:
+           nível 1 = 2 números, nível 2 = 3 números, nível 3 = 4 números.
+           Cada número da conta vai de 0 a 10, e nem o resultado final
+           nem os resultados do meio do caminho passam de 20 nem ficam
+           abaixo de zero — a conta se faz da esquerda pra direita.     */
+        function makeEquation(count) {
+          var operands, ops, partials, tries = 0;
+          do {
+            operands = []; ops = []; partials = [];
+            var first = Math.random() < 0.06 ? 0 : ri(1, 10);
+            operands.push(first);
+            partials.push(first);
+            for (var i = 1; i < count; i++) {
+              var partial = partials[i - 1];
+              var op;
+              if (partial >= 20) op = "-";
+              else if (partial <= 0) op = "+";
+              else op = Math.random() < 0.5 ? "+" : "-";
+              var maxB = op === "+" ? Math.min(10, 20 - partial) : Math.min(10, partial);
+              var b = 0;
+              for (var t = 0; t < 8; t++) {
+                b = (maxB === 0 || Math.random() < 0.08) ? 0 : ri(1, maxB);
+                /* evita "+ 3 − 3" se cancelando logo em seguida */
+                var cancels = i >= 2 && ops[i - 2] !== op && b !== 0 && operands[i - 1] === b;
+                /* "7 − 7 = 0" toda hora fica fácil demais: só de vez em quando */
+                var wipesOut = op === "-" && b !== 0 && b === partial && Math.random() < 0.75;
+                if (!cancels && !wipesOut) break;
               }
+              ops.push(op);
+              operands.push(b);
+              partials.push(op === "+" ? partial + b : partial - b);
             }
-            var ans = kind === "addL" ? a : b;
-            return {
-              q: q, stage: stage,
-              options: numOptions(ans, optCount(), [c]),
-              answer: ans,
-              solved: kind === "subR" ? a + " − " + b + " = " + c : a + " + " + b + " = " + c,
-              why: "O número escondido era o " + ans + "!",
-              hint: hint
-            };
-          },
-          compare: function (max) {
-            var bigger = Math.random() < 0.6;
-            var vals = [];
-            while (vals.length < optCount()) {
-              var v = ri(3, max);
-              if (vals.indexOf(v) === -1) vals.push(v);
-            }
-            var ans = bigger ? Math.max.apply(null, vals) : Math.min.apply(null, vals);
-            return {
-              q: bigger ? "Qual é o MAIOR número?" : "Qual é o MENOR número?",
-              stage: vals.map(function (v) { return numHTML(v, true); }).join('<span class="seq-arrow">·</span>'),
-              options: shuffle(vals).map(function (v) { return { label: String(v), value: v }; }),
-              answer: ans,
-              solved: "O " + (bigger ? "maior" : "menor") + " é o " + ans + "!",
-              why: bigger ? "Ele vem depois de todos os outros quando a gente conta." : "Ele vem antes de todos os outros quando a gente conta.",
-              hint: bigger ? "Pensa em qual deles você falaria por último contando." : "Pensa em qual deles você falaria primeiro contando."
-            };
-          },
-          neighbor: function (max) {
-            var after = Math.random() < 0.5;
-            var n = after ? ri(4, max - 1) : ri(5, max);
-            var ans = after ? n + 1 : n - 1;
-            var seq = after
-              ? numHTML(n - 1, true) + '<span class="seq-arrow">→</span>' + numHTML(n, true) + '<span class="seq-arrow">→</span>' + mysteryHTML(true)
-              : mysteryHTML(true) + '<span class="seq-arrow">→</span>' + numHTML(n, true) + '<span class="seq-arrow">→</span>' + numHTML(n + 1, true);
-            return {
-              q: after ? "Que número vem DEPOIS do " + n + "?" : "Que número vem ANTES do " + n + "?",
-              stage: seq,
-              options: numOptions(ans, optCount(), [after ? n - 1 : n + 1]),
-              answer: ans,
-              solved: after ? "Depois do " + n + " vem o " + ans + "!" : "Antes do " + n + " vem o " + ans + "!",
-              why: "É só contar: ..." + (ans - 1) + ", " + ans + ", " + (ans + 1) + "...",
-              hint: "Conta em voz alta pertinho do " + n + "."
-            };
-          },
-          tenFrame: function () {
-            var n = ri(6, 19);
-            return {
-              q: "Quantas bolinhas tem nas molduras?",
-              stage: tenFramesHTML(n),
-              size: n > 10 ? "sz-s" : "",
-              options: numOptions(n, optCount()),
-              answer: n,
-              solved: "Tem " + n + " bolinhas!",
-              why: n > 10 ? "A moldura cheia vale 10, mais " + (n - 10) + " da outra dá " + n + "." : "Faltam " + (10 - n) + " pra encher a moldura de 10.",
-              hint: "Moldura cheia = 10. Conta a cheia primeiro, depois o resto."
-            };
-          },
-          story: function (max) {
-            var t = pick(THEMES);
-            var plus = Math.random() < 0.55;
-            var a, b, ans, q, why;
-            if (plus) {
-              a = ri(3, max - 3); b = ri(2, max - a); ans = a + b;
-              q = pick([
-                "A Uni tinha " + a + " " + t.many + " e ganhou mais " + b + ". Com " + qtosLow(t) + " ela ficou?",
-                "A Zoe colheu " + a + " " + t.many + " de manhã e " + b + " à tarde. " + qtos(t) + " colheu no dia todo?",
-                "Numa caixinha tem " + a + " " + t.many + " e na outra tem " + b + ". " + qtos(t) + " tem nas duas juntas?"
-              ]);
-              why = a + " + " + b + " = " + ans + ".";
-            } else {
-              a = ri(6, max); b = ri(2, a - 2); ans = a - b;
-              q = pick([
-                "A Uni tinha " + a + " " + t.many + " e deu " + b + " pra Zoe. Com " + qtosLow(t) + " ela ficou?",
-                "Tinha " + a + " " + t.many + " na mesa e " + b + " rolaram pra longe. " + qtos(t) + " ficaram na mesa?",
-                "A Zoe tinha " + a + " " + t.many + " e guardou " + b + " na mochila. " + qtos(t) + " sobraram na mão dela?"
-              ]);
-              why = a + " − " + b + " = " + ans + ".";
-            }
-            return {
-              q: q,
-              stage: a <= 16
-                ? groupHTML(picsHTML(t, a, plus ? 0 : b))
-                : numHTML(a) + opHTML(plus ? "+" : "−") + numHTML(b) + opHTML("=") + mysteryHTML(),
-              size: sizeClass(a),
-              options: numOptions(ans, optCount(), [plus ? Math.abs(a - b) : a + b]),
-              answer: ans,
-              solved: "A resposta é " + ans + " " + t.many + "! " + t.e,
-              why: why,
-              hint: plus ? "É uma conta de juntar: " + a + " + " + b + "." : "É uma conta de tirar: " + a + " − " + b + "."
-            };
-          },
+            tries++;
+          } while (tries < 30 && isBoring(operands, count));
+          return { operands: operands, ops: ops, partials: partials };
+        }
+        function isBoring(operands, count) {
+          var nonzero = operands.filter(function (n) { return n > 0; }).length;
+          var biggest = Math.max.apply(null, operands);
+          if (nonzero < count - 1) return true; /* no máximo um zero por conta */
+          if (count >= 3 && biggest < 4) return true;    /* só numerinho */
+          return false;
+        }
 
-          /* ---------- nível 3: desafio ---------- */
-          twoDigitAdd: function () {
-            var a = ri(14, 68), b = ri(11, 99 - a);
-            return {
-              q: "Desafio! Quanto é " + a + " + " + b + "?",
-              stage: numHTML(a) + opHTML("+") + numHTML(b) + opHTML("=") + mysteryHTML(),
-              options: numOptions(a + b, optCount(), [Math.abs(a - b)]),
-              answer: a + b,
-              solved: a + " + " + b + " = " + (a + b),
-              why: "Dezenas com dezenas, unidades com unidades. Você fez certinho!",
-              hint: "Soma primeiro as dezenas: " + (Math.floor(a / 10) * 10) + " + " + (Math.floor(b / 10) * 10) + ". Depois junta as unidades."
-            };
-          },
-          twoDigitSub: function () {
-            var a = ri(25, 95), b = ri(11, a - 9);
-            return {
-              q: "Desafio! Quanto é " + a + " − " + b + "?",
-              stage: numHTML(a) + opHTML("−") + numHTML(b) + opHTML("=") + mysteryHTML(),
-              options: numOptions(a - b, optCount(), [a + b]),
-              answer: a - b,
-              solved: a + " − " + b + " = " + (a - b),
-              why: "Você tirou dezenas e unidades sem se confundir!",
-              hint: "Tira primeiro as dezenas do " + b + ", depois as unidades."
-            };
-          },
-          sequence: function () {
-            var step = pick([2, 2, 3, 5, 10, -2, -3, -5]);
-            var start = step > 0 ? ri(1, 12) : ri(Math.max(18, 2 - 4 * step), 40);
-            var seq = [0, 1, 2, 3].map(function (i) { return start + step * i; });
-            var ans = start + step * 4;
-            return {
-              q: "Qual número continua a sequência?",
-              stage: seq.map(function (v) { return numHTML(v, true); }).join('<span class="seq-arrow">→</span>') +
-                '<span class="seq-arrow">→</span>' + mysteryHTML(true),
-              options: numOptions(ans, optCount(), [ans + step, ans - step]),
-              answer: ans,
-              solved: seq.join(", ") + ", " + ans + "!",
-              why: step > 0 ? "Cada número pula " + step + " pra frente." : "Cada número volta " + Math.abs(step) + ".",
-              hint: "Olha quanto pula de um número pro outro: de " + seq[0] + " pra " + seq[1] + "."
-            };
-          },
-          doubleHalf: function () {
-            var dbl = Math.random() < 0.55;
-            var n = dbl ? ri(3, 15) : ri(3, 15) * 2;
-            var ans = dbl ? n * 2 : n / 2;
-            return {
-              q: dbl ? "Qual é o DOBRO de " + n + "?" : "Qual é a METADE de " + n + "?",
-              stage: numHTML(n) + opHTML(dbl ? "+" : "÷") + numHTML(dbl ? n : 2) + opHTML("=") + mysteryHTML(),
-              options: numOptions(ans, optCount(), [dbl ? n + 2 : n - 2]),
-              answer: ans,
-              solved: dbl ? "O dobro de " + n + " é " + ans + "!" : "A metade de " + n + " é " + ans + "!",
-              why: dbl ? n + " + " + n + " = " + ans + "." : ans + " + " + ans + " = " + n + ", então metade é " + ans + ".",
-              hint: dbl ? "Dobro é o número somado com ele mesmo: " + n + " + " + n + "." : "Pensa num número que, somado com ele mesmo, dá " + n + "."
-            };
-          },
-          tripleAdd: function () {
-            var a = ri(2, 9), b = ri(2, 9), c = ri(2, 9);
-            return {
-              q: "Três números de uma vez! Quanto é " + a + " + " + b + " + " + c + "?",
-              stage: numHTML(a, true) + opHTML("+") + numHTML(b, true) + opHTML("+") + numHTML(c, true) + opHTML("=") + mysteryHTML(true),
-              options: numOptions(a + b + c, optCount(), [a + b, b + c]),
-              answer: a + b + c,
-              solved: a + " + " + b + " + " + c + " = " + (a + b + c),
-              why: a + " + " + b + " = " + (a + b) + ", mais " + c + " dá " + (a + b + c) + ".",
-              hint: "Soma dois primeiro: " + a + " + " + b + " = " + (a + b) + ". Depois junta o " + c + "."
-            };
-          },
-          evenOdd: function () {
-            var wantEven = Math.random() < 0.5;
-            var vals = [], guard = 0;
-            while (vals.length < optCount() && guard++ < 80) {
-              var v = ri(4, 49);
-              var isTarget = (v % 2 === 0) === wantEven;
-              var targets = vals.filter(function (x) { return (x % 2 === 0) === wantEven; }).length;
-              if (vals.indexOf(v) !== -1) continue;
-              if (isTarget && targets >= 1) continue;
-              if (!isTarget && vals.length - targets >= optCount() - 1) continue;
-              vals.push(v);
-            }
-            var ans = vals.filter(function (x) { return (x % 2 === 0) === wantEven; })[0];
-            return {
-              q: wantEven ? "Qual desses números é PAR?" : "Qual desses números é ÍMPAR?",
-              stage: vals.map(function (v) { return numHTML(v, true); }).join('<span class="seq-arrow">·</span>'),
-              options: shuffle(vals).map(function (v) { return { label: String(v), value: v }; }),
-              answer: ans,
-              solved: "O " + ans + " é " + (wantEven ? "par" : "ímpar") + "!",
-              why: wantEven ? "Número par termina em 0, 2, 4, 6 ou 8." : "Número ímpar termina em 1, 3, 5, 7 ou 9.",
-              hint: "Olha só o último algarismo de cada número."
-            };
-          },
-          exprCompare: function () {
-            var a = ri(4, 15), b = ri(3, 12), c = ri(4, 15), d = ri(3, 12);
-            if (a + b === c + d) d += 1;
-            var left = a + " + " + b, right = c + " + " + d;
-            var ans = (a + b) > (c + d) ? left : right;
-            return {
-              q: "Qual conta dá o resultado MAIOR?",
-              stage: numHTML(a, true) + opHTML("+") + numHTML(b, true) +
-                '<span class="seq-arrow"> ou </span>' +
-                numHTML(c, true) + opHTML("+") + numHTML(d, true),
-              options: shuffle([
-                { label: left, value: left },
-                { label: right, value: right },
-                { label: "São iguais", value: "iguais" }
-              ].slice(0, optCount() === 3 ? 3 : 3)),
-              answer: ans,
-              solved: left + " = " + (a + b) + " e " + right + " = " + (c + d) + ".",
-              why: "O maior resultado é " + Math.max(a + b, c + d) + ".",
-              hint: "Faz as duas continhas na cabeça e compara os resultados."
-            };
-          },
-          sticksBig: function () {
-            var n = ri(13, 30);
-            return {
-              q: "Muitos palitinhos! Quantos tem aqui?",
-              stage: groupHTML(sticksHTML(n)),
-              size: "sz-s",
-              options: numOptions(n, optCount()),
-              answer: n,
-              solved: "Tem " + n + " palitinhos!",
-              why: Math.floor(n / 5) + " pacotinhos de 5" + (n % 5 ? " e mais " + (n % 5) + " soltos" : "") + " = " + n + ".",
-              hint: "Conta de 5 em 5 nos pacotinhos: 5, 10, 15... depois os soltos."
-            };
+        function opText(op) { return op === "+" ? "+" : "−"; }
+        function exprText(operands, ops) {
+          var out = String(operands[0]);
+          for (var i = 0; i < ops.length; i++) {
+            out += " " + opText(ops[i]) + " " + operands[i + 1];
           }
-        };
+          return out;
+        }
+
+        /* alternativas erradas plausíveis, sempre entre 0 e 20:
+           esquecer o último passo, trocar o sinal do último passo,
+           somar tudo sem olhar os sinais, ou errar por pouquinho. */
+        function makeOptions(eq, count) {
+          var ans = eq.partials[eq.partials.length - 1];
+          var lastOp = eq.ops[eq.ops.length - 1];
+          var lastNum = eq.operands[eq.operands.length - 1];
+          var beforeLast = eq.partials[eq.partials.length - 2];
+          var smart = shuffle([
+            beforeLast,
+            lastOp === "+" ? beforeLast - lastNum : beforeLast + lastNum,
+            eq.operands.reduce(function (s, n) { return s + n; }, 0)
+          ]);
+          var near = shuffle([ans + 1, ans - 1, ans + 2, ans - 2, ans + 3, ans - 3, ans + 10, ans - 10]);
+          var pool = smart.slice(0, 2).concat(near, smart.slice(2));
+          var wrong = [];
+          pool.forEach(function (v) {
+            if (wrong.length < count - 1 && v >= 0 && v <= 20 && v !== ans && wrong.indexOf(v) === -1) {
+              wrong.push(v);
+            }
+          });
+          var guard = 0;
+          while (wrong.length < count - 1 && guard++ < 60) {
+            var v = ri(0, 20);
+            if (v !== ans && wrong.indexOf(v) === -1) wrong.push(v);
+          }
+          return shuffle([ans].concat(wrong)).map(function (v) {
+            return { label: String(v), value: v };
+          });
+        }
+
+        function explain(eq) {
+          var a = eq.operands[0], b = eq.operands[1], ans = eq.partials[eq.partials.length - 1];
+          if (eq.operands.length > 2) {
+            var steps = [];
+            for (var i = 1; i < eq.operands.length; i++) {
+              steps.push(eq.partials[i - 1] + " " + opText(eq.ops[i - 1]) + " " +
+                eq.operands[i] + " = " + eq.partials[i]);
+            }
+            return "Um pedacinho de cada vez: " + steps.join(", depois ") + ".";
+          }
+          if (eq.ops[0] === "+") {
+            if (a === 0 || b === 0) return "Somar zero não muda nada: continua " + ans + "!";
+            if (ans > 10 && a < 10 && b < 10) {
+              var big = Math.max(a, b), small = Math.min(a, b), need = 10 - big;
+              return "Passou do 10! O " + big + " precisa de " + need +
+                " pra virar 10, e ainda sobram " + (small - need) + ": 10 + " + (small - need) + " = " + ans + ".";
+            }
+            return "Começando do " + Math.max(a, b) + " e contando " + Math.min(a, b) +
+              " pra frente, chega no " + ans + ".";
+          }
+          if (b === 0) return "Tirar zero não muda nada: continua " + ans + "!";
+          return "Tirando " + b + " de " + a + ", sobra " + ans + ".";
+        }
+
+        function hintFor(eq) {
+          if (eq.operands.length > 2) {
+            /* resolve só o primeiro pedacinho e mostra o resto da conta */
+            var rest = [eq.partials[1]].concat(eq.operands.slice(2));
+            return "Faz um pedacinho de cada vez: " +
+              eq.operands[0] + " " + opText(eq.ops[0]) + " " + eq.operands[1] +
+              " = " + eq.partials[1] + ". Agora continua: " +
+              exprText(rest, eq.ops.slice(1)) + " = ?";
+          }
+          var a = eq.operands[0], b = eq.operands[1];
+          if (eq.ops[0] === "+") {
+            if (a === 0 || b === 0) return "Olha o zero: somar zero não muda o outro número!";
+            if (a + b > 10 && a < 10 && b < 10) {
+              var big = Math.max(a, b), small = Math.min(a, b), need = 10 - big;
+              return "O " + big + " precisa de " + need + " pra virar 10. " +
+                "Pega " + need + " do " + small + " e vê quanto sobra dele.";
+            }
+            return "Começa do número maior, o " + Math.max(a, b) +
+              ", e conta " + Math.min(a, b) + " pra frente nos dedinhos.";
+          }
+          if (b === 0) return "Olha o zero: tirar zero não muda o outro número!";
+          if (a > 10 && b > a - 10) {
+            return "Tira primeiro até chegar no 10: " + a + " − " + (a - 10) +
+              " = 10. Depois tira o resto.";
+          }
+          return "Conta pra trás a partir do " + a + ", tirando um por um, " + b + " vezes.";
+        }
+
+        function makeQuestion(level) {
+          var count = LEVELS[level].count;
+          var eq = makeEquation(count);
+          var expr = exprText(eq.operands, eq.ops);
+          var stage = "";
+          eq.operands.forEach(function (n, i) {
+            if (i > 0) stage += '<span class="op">' + opText(eq.ops[i - 1]) + "</span>";
+            stage += '<div class="numtile">' + n + "</div>";
+          });
+          stage += '<span class="op eq">=</span>' +
+            '<div class="numtile mystery" id="mystery">?</div>';
+          return {
+            prompt: pick(PROMPTS),
+            say: "Quanto é " + expr.replace(/\+/g, "mais").replace(/−/g, "menos") + "?",
+            aria: "Conta: " + expr + " igual a quanto?",
+            expr: expr,
+            stage: stage,
+            count: count,
+            options: makeOptions(eq, optCount()),
+            answer: eq.partials[eq.partials.length - 1],
+            solved: expr + " = " + eq.partials[eq.partials.length - 1],
+            why: explain(eq),
+            hint: hintFor(eq)
+          };
+        }
 
         var LEVELS = [
-          {
-            name: "Contar", color: "#0d9488",
-            types: [
-              ["countPics", 3], ["countSticks", 3], ["picAdd", 3],
-              ["picSub", 2], ["hybridAdd", 2], ["sticksAdd", 2]
-            ],
-            make: function (type) {
-              if (type === "picAdd") return GEN.picAdd(10);
-              if (type === "picSub") return GEN.picSub(10);
-              if (type === "sticksAdd") return GEN.sticksAdd(10);
-              return GEN[type]();
-            }
-          },
-          {
-            name: "Somar e Tirar", color: "#8b5cf6",
-            types: [
-              ["numAdd", 3], ["numSub", 3], ["missing", 2], ["picAdd", 2],
-              ["picSub", 2], ["sticksAdd", 2], ["compare", 1], ["neighbor", 1],
-              ["tenFrame", 2], ["story", 2], ["countSticks", 1]
-            ],
-            make: function (type) {
-              if (type === "numAdd") return GEN.numAdd(20);
-              if (type === "numSub") return GEN.numSub(20);
-              if (type === "missing") return GEN.missing(20);
-              if (type === "picAdd") return GEN.picAdd(16);
-              if (type === "picSub") return GEN.picSub(16);
-              if (type === "sticksAdd") return GEN.sticksAdd(18);
-              if (type === "compare") return GEN.compare(30);
-              if (type === "neighbor") return GEN.neighbor(30);
-              if (type === "story") return GEN.story(20);
-              return GEN[type]();
-            }
-          },
-          {
-            name: "Desafio", color: "#db2777",
-            types: [
-              ["twoDigitAdd", 3], ["twoDigitSub", 3], ["sequence", 2],
-              ["doubleHalf", 2], ["missing", 2], ["tripleAdd", 2],
-              ["evenOdd", 1], ["exprCompare", 2], ["sticksBig", 1],
-              ["story", 2], ["compare", 1], ["numAdd", 1]
-            ],
-            make: function (type) {
-              if (type === "missing") return GEN.missing(50);
-              if (type === "story") return GEN.story(50);
-              if (type === "compare") return GEN.compare(99);
-              if (type === "numAdd") return GEN.numAdd(60, 15);
-              return GEN[type]();
-            }
-          }
+          { name: "2 números", color: "#0d9488", count: 2 },
+          { name: "3 números", color: "#8b5cf6", count: 3 },
+          { name: "4 números", color: "#db2777", count: 4 }
         ];
 
         function optCount() {
@@ -1326,7 +790,7 @@
         var state = {
           level: 0, round: 0, stars: 0, firstTryWins: 0, streak: 0,
           question: null, locked: false, firstTry: true, hintUsed: false,
-          seen: {}, lastTypes: [], countSoFar: 0, autoTimer: null
+          seen: {}, autoTimer: null
         };
 
         var el = {
@@ -1348,8 +812,8 @@
           nextLevelBtn: document.getElementById("nextLevelBtn")
         };
 
-        /* Charm em tela cheia: tudo nasce bem grande; se uma conta comprida
-           passar da tela, encolhe um degrau (.fit-1, .fit-2, .fit-3). */
+        /* Charm em tela cheia: tudo nasce bem grande; se o balão crescer
+           e passar da tela, encolhe um degrau (.fit-1, .fit-2, .fit-3). */
         function charmOverflows() {
           var sr = el.stage.getBoundingClientRect();
           var i, r;
@@ -1383,33 +847,15 @@
           }
         }
 
-        function weightedType(level) {
-          var types = LEVELS[level].types, total = 0, i;
-          for (i = 0; i < types.length; i++) total += types[i][1];
-          var r = Math.random() * total;
-          for (i = 0; i < types.length; i++) {
-            r -= types[i][1];
-            if (r <= 0) return types[i][0];
-          }
-          return types[0][0];
-        }
-
         function nextQuestion() {
-          var q = null, type = null, tries = 0;
+          var q = null, tries = 0;
           while (tries++ < 40) {
-            type = weightedType(state.level);
-            /* evita o mesmo tipo 3 vezes seguidas */
-            var last = state.lastTypes;
-            if (last.length >= 2 && last[last.length - 1] === type && last[last.length - 2] === type) continue;
-            q = LEVELS[state.level].make(type);
-            var sig = type + "|" + q.q + "|" + q.answer;
-            if (state.seen[sig]) { q = null; continue; }
-            state.seen[sig] = true;
-            break;
+            q = makeQuestion(state.level);
+            if (!state.seen[q.expr]) break;
+            q = null;
           }
-          if (!q) { type = weightedType(state.level); q = LEVELS[state.level].make(type); }
-          state.lastTypes.push(type);
-          q.type = type;
+          if (!q) q = makeQuestion(state.level);
+          state.seen[q.expr] = true;
           return q;
         }
 
@@ -1432,41 +878,19 @@
           state.locked = false;
           state.firstTry = true;
           state.hintUsed = false;
-          state.countSoFar = 0;
           var q = state.question;
-          el.bubble.innerHTML = esc(q.q);
-          el.stage.className = "stage" + (q.size ? " " + q.size : "") +
-            (q.type ? " type-" + q.type : "");
+          el.bubble.innerHTML = esc(q.prompt);
+          el.stage.className = "stage eq eq-" + q.count;
+          el.stage.setAttribute("aria-label", q.aria);
           el.stage.innerHTML = q.stage;
           el.options.className = "options" + (q.options.length === 4 ? " four" : "");
           el.options.innerHTML = q.options.map(function (o, i) {
-            var isText = String(o.label).length > 3;
-            return '<button type="button" class="option' + (isText ? " text" : "") +
-              '" data-i="' + i + '">' + esc(o.label) + "</button>";
+            return '<button type="button" class="option" data-i="' + i + '">' + esc(o.label) + "</button>";
           }).join("");
           el.hintBtn.disabled = false;
           el.nextBtn.classList.add("hidden");
           renderDots();
-          wirePics();
           fitCharmLayout();
-        }
-
-        function wirePics() {
-          var pics = el.stage.querySelectorAll(".pic:not(.gone)");
-          pics.forEach(function (pic) {
-            pic.addEventListener("click", function () {
-              if (pic.classList.contains("counted")) {
-                pic.classList.remove("counted");
-                pic.querySelector(".badge").textContent = "";
-                tone(320, 0, 0.1, "triangle");
-                return;
-              }
-              state.countSoFar++;
-              pic.classList.add("counted");
-              pic.querySelector(".badge").textContent = state.countSoFar;
-              sndPop(state.countSoFar);
-            });
-          });
         }
 
         function sparkleBurst() {
@@ -1494,7 +918,7 @@
             btn.classList.add("correct");
             el.options.querySelectorAll(".option").forEach(function (b) { b.disabled = true; });
             var mystery = document.getElementById("mystery");
-            if (mystery && typeof q.answer === "number") {
+            if (mystery) {
               mystery.textContent = q.answer;
               mystery.classList.add("solved");
             }
@@ -1524,7 +948,7 @@
             btn.classList.add("wrong");
             btn.disabled = true;
             el.bubble.innerHTML = esc(pick(TRY_AGAIN)) +
-              '<span class="why">' + esc(q.q) + "</span>";
+              '<span class="why"><span class="eq">' + esc(q.expr) + " = ?</span></span>";
             sndWrong();
           }
           fitCharmLayout();
@@ -1547,11 +971,11 @@
           }
           el.celebrateStars.innerHTML = stars;
           el.celebrateText.textContent =
-            "Você acertou " + wins + " de " + ROUNDS + " de primeira no nível " +
+            "Você acertou " + wins + " de " + ROUNDS + " de primeira no nível de " +
             LEVELS[state.level].name + "! A Uni está orgulhosa de você, Zoe! 🦄";
           el.nextLevelBtn.textContent = state.level < 2
-            ? "Ir pro nível " + LEVELS[state.level + 1].name
-            : "Voltar pro nível Contar";
+            ? "Ir pro nível de " + LEVELS[state.level + 1].name
+            : "Voltar pro nível de " + LEVELS[0].name;
           el.celebrate.classList.remove("hidden");
         }
 
@@ -1562,7 +986,6 @@
           state.firstTryWins = 0;
           state.streak = 0;
           state.seen = {};
-          state.lastTypes = [];
           document.querySelectorAll(".level-btn").forEach(function (b) {
             b.setAttribute("aria-pressed", String(Number(b.dataset.level) === level));
           });
@@ -1584,7 +1007,7 @@
           el.hintBtn.disabled = true;
           var q = state.question;
           el.bubble.innerHTML = "💡 " + esc(q.hint) +
-            '<span class="why">' + esc(q.q) + "</span>";
+            '<span class="why"><span class="eq">' + esc(q.expr) + " = ?</span></span>";
           /* elimina uma alternativa errada */
           var wrong = Array.prototype.filter.call(
             el.options.querySelectorAll(".option:not(.wrong)"),
@@ -1621,8 +1044,8 @@
 
         document.getElementById("listenBtn").addEventListener("click", function () {
           try {
-            var text = state.question ? state.question.q : "";
-            var u = new SpeechSynthesisUtterance(text.replace(/[+]/g, " mais ").replace(/−/g, " menos "));
+            var text = state.question ? state.question.say : "";
+            var u = new SpeechSynthesisUtterance(text);
             u.lang = "pt-BR";
             u.rate = 0.92;
             var voices = window.speechSynthesis.getVoices();

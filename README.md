@@ -64,7 +64,7 @@ Quebra-cabeça de deslizar as pecinhas, que nem o de papelão da foto: moldura c
 
 ### ➕ Matemática da Uni e da Zoe
 
-Pra Zoe, que ama matemática! As perguntas são geradas na hora — nunca é a mesma partida. São 3 níveis de 10 rodadas: Contar (figurinhas pra tocar e contar, palitinhos de fósforo em pacotinhos de 5, somar e tirar figurinhas), Somar e Tirar (contas até 20, número escondido, maior/menor, antes/depois e probleminhas de historinha) e Desafio (contas de dois algarismos, sequências, dobro e metade, par/ímpar). Tem estrelinhas, botão Ajuda da Uni, botão Ouvir que lê a pergunta e confete de corações no fim.
+Pra Zoe, que ama matemática! Contas de verdade, de mais e menos, escritas bem grandes na tela (tipo 3 + 4 = ?) — geradas na hora, nunca é a mesma partida. São 3 níveis de 10 rodadas: contas com 2 números, depois 3 números, depois 4 números, sempre de 0 a 10 e com resultado até 20. A Ajuda da Uni resolve um pedacinho de cada vez, tem estrelinhas e confete de corações no fim.
 
 ![Matemática da Uni e da Zoe](images/matematica.png)
 
@@ -116,7 +116,7 @@ A sliding-tile puzzle, just like the cardboard one in the photo: colorful frame 
 
 ### ➕ Uni and Zoe's Math Game
 
-For Zoe, who loves math! Questions are generated on the spot — no two games are ever the same. Three levels of 10 rounds: Count (tap pictures to count them, matchsticks in bundles of 5, add and take away pictures), Add & Subtract (sums up to 20, missing number, bigger/smaller, before/after and little story problems) and Challenge (two-digit sums, sequences, double and half, even/odd). Stars, a "Uni's help" button, a listen button that reads the question out loud, and heart confetti at the end.
+For Zoe, who loves math! Real addition and subtraction sums written big on screen (like 3 + 4 = ?), generated on the spot — no two games are ever the same. Three levels of 10 rounds: sums with 2 numbers, then 3 numbers, then 4 numbers, always from 0 to 10 with results up to 20. Uni's help solves one little step at a time, with stars and heart confetti at the end.
 
 ▶️ [Play Math](https://migueltarga.github.io/my-muse-charm/jogos/matematica/)
 
