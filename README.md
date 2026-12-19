@@ -54,6 +54,14 @@ Jogo de lógica para a Zoe pensar: aparece uma sequência faltando uma pecinha �
 
 ▶️ [Jogar Jogo de Lógica](https://migueltarga.github.io/my-muse-charm/jogos/jogo-de-logica/)
 
+### 🧩 Quebra-Cabeça da Uni e da Zoe
+
+Quebra-cabeça de deslizar as pecinhas, que nem o de papelão da foto: moldura colorida e espaço vazio pra deslizar. São 4 desenhos pra escolher — Uni no jardim com arco-íris, Dino verde, Gatinho laranja e Natal da Uni — e 3 tamanhos: 3×3 Fácil, 4×4 Médio e 5×5 Difícil. Dá pra tocar ou arrastar a pecinha (até a fileira inteira), espiar o desenho completo, ligar os números de ajuda e ver os movimentos. Ao completar, confete de corações!
+
+![Quebra-Cabeça da Uni e da Zoe](images/quebra-cabeca.png)
+
+▶️ [Jogar Quebra-Cabeça](https://migueltarga.github.io/my-muse-charm/jogos/quebra-cabeca/)
+
 ---
 
 ## 🇺🇸 In English
@@ -91,6 +99,12 @@ A cute take on hangman: English words, just like Sight Words, with an emoji and 
 A logic game to get Zoe thinking: a sequence appears with one piece missing — like watermelon + ball + ? — with options below for her to tap (tire, book, house). The idea is to spot the rule: everything is round! Three levels with 8 rounds each: Match (what goes together: fruits, animals, round things, squares...), Next (repeating patterns, like apple-banana-apple-banana) and Challenge (a mix with 4 options and "which one doesn't belong?"). Uni explains why each answer is right, with a help button, stars and a celebration at the end.
 
 ▶️ [Play the Logic Game](https://migueltarga.github.io/my-muse-charm/jogos/jogo-de-logica/)
+
+### 🧩 Uni and Zoe's Sliding Puzzle
+
+A sliding-tile puzzle, just like the cardboard one in the photo: colorful frame and an empty space to slide into. Four pictures to choose from — Uni in the garden with a rainbow, a green Dino, an orange Kitty and Uni's Christmas — and three sizes: 3×3 Easy, 4×4 Medium and 5×5 Hard. Tap or drag a tile (even a whole row), peek at the full picture, turn on helper numbers and track your moves. Finish it for a heart confetti celebration!
+
+▶️ [Play the Sliding Puzzle](https://migueltarga.github.io/my-muse-charm/jogos/quebra-cabeca/)
 
 ---
 
