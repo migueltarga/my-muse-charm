@@ -46,6 +46,14 @@ O jogo da forca em versão fofa: palavrinhas em inglês, como no Sight Words, co
 
 ▶️ [Jogar Hangman](https://migueltarga.github.io/my-muse-charm/jogos/hangman/)
 
+### 🧩 Jogo de Lógica da Uni e da Zoe
+
+Jogo de lógica para a Zoe pensar: aparece uma sequência faltando uma pecinha — tipo melancia + bola + ? — e embaixo as opções pra ela tocar (pneu, livro, casa). A ideia é entender a regrinha: tudo é redondo! São 3 níveis com 8 rodadas cada: Combinar (o que vai junto: frutas, animais, coisas redondas, quadrados...), Próximo (padrões que se repetem, tipo maçã-banana-maçã-banana) e Desafio (mistura com 4 opções e "qual não combina?"). A Uni explica o porquê de cada acerto, tem botão de ajuda, estrelinhas e comemoração no fim.
+
+![Jogo de Lógica da Uni e da Zoe](images/jogo-de-logica.png)
+
+▶️ [Jogar Jogo de Lógica](https://migueltarga.github.io/my-muse-charm/jogos/jogo-de-logica/)
+
 ---
 
 ## 🇺🇸 In English
@@ -77,6 +85,12 @@ A memory matching game with Uni: Miguel and Zoe take turns — match a pair and 
 A cute take on hangman: English words, just like Sight Words, with an emoji and a Portuguese hint ("gato — how do you say it in English?"). Instead of a gallows, each miss colors in a piece of Uni's drawing in her pink dress — 8 chances, shown as little hearts. Level 1 (3 letters), Level 2 (bigger words) and a special Christmas 🎄 level, a "Uni's help" button that reveals a letter, a wins-and-streak score, and a "With dad" mode: Miguel types a secret English word and Zoe guesses it letter by letter.
 
 ▶️ [Play Hangman](https://migueltarga.github.io/my-muse-charm/jogos/hangman/)
+
+### 🧩 Uni and Zoe's Logic Game
+
+A logic game to get Zoe thinking: a sequence appears with one piece missing — like watermelon + ball + ? — with options below for her to tap (tire, book, house). The idea is to spot the rule: everything is round! Three levels with 8 rounds each: Match (what goes together: fruits, animals, round things, squares...), Next (repeating patterns, like apple-banana-apple-banana) and Challenge (a mix with 4 options and "which one doesn't belong?"). Uni explains why each answer is right, with a help button, stars and a celebration at the end.
+
+▶️ [Play the Logic Game](https://migueltarga.github.io/my-muse-charm/jogos/jogo-de-logica/)
 
 ---
 

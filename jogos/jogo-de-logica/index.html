@@ -1,0 +1,919 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Jogo de Lógica da Uni e da Zoe</title>
+    <script id="hatch-space-target">
+    (() => {
+      const params = new URLSearchParams(location.hash.slice(1));
+      const root = document.documentElement;
+      const target = params.get("hatch_target");
+      if (target === "tv" || target === "charm" || target === "display_glasses") root.dataset.hatchTarget = target;
+      const widget = params.get("hatch_view") === "widget";
+      root.dataset.hatchView = widget ? "widget" : "app";
+      if (widget) {
+        root.dataset.hatchWidget = params.get("hatch_widget") || "default";
+        root.dataset.hatchInstance = params.get("hatch_instance") || "";
+        const sizes = ["small", "medium", "large", "watch", "watch_round"];
+        root.dataset.hatchSize = sizes.includes(params.get("hatch_size")) ? params.get("hatch_size") : "small";
+        const style = document.createElement("style");
+        style.textContent = 'html[data-hatch-view="widget"], html[data-hatch-view="widget"] body { background: transparent; }';
+        document.head.prepend(style);
+      }
+    })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #fdf2f8;
+        --bg2: #ede9fe;
+        --card: #ffffff;
+        --ink: #3b1d5e;
+        --muted: #7c6a99;
+        --pink: #ec4899;
+        --pink-dark: #db2777;
+        --purple: #8b5cf6;
+        --gold: #f59e0b;
+        --teal: #0d9488;
+        --red: #dc2626;
+        --green: #16a34a;
+        --track: #f3e8ff;
+        --tile: #fdf7ff;
+        --tile-border: #e9d5ff;
+        --bubble: #fdf2f8;
+        --shadow: 0 18px 40px rgba(139, 92, 246, .18);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #1e1033;
+          --bg2: #2a1650;
+          --card: #2e1a52;
+          --ink: #fdf4ff;
+          --muted: #c4b5fd;
+          --track: #3b2566;
+          --tile: #3b2566;
+          --tile-border: #553a8a;
+          --bubble: #3b2566;
+          --shadow: 0 18px 40px rgba(0, 0, 0, .45);
+        }
+      }
+      * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+      html, body { margin: 0; }
+      body {
+        font-family: "Nunito", system-ui, sans-serif;
+        color: var(--ink);
+        background:
+          radial-gradient(560px 380px at 12% -6%, var(--bg2), transparent 70%),
+          radial-gradient(520px 360px at 96% 8%, rgba(236,72,153,.16), transparent 70%),
+          var(--bg);
+        min-height: 100dvh;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      main {
+        max-width: 720px;
+        margin: 0 auto;
+        padding: 18px 16px 28px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      .levels { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+      .level-btn {
+        font-family: "Baloo 2", sans-serif;
+        font-size: 1.02rem; font-weight: 700;
+        min-height: 58px; padding: 6px 2px;
+        border: 3px solid transparent; border-radius: 18px;
+        background: var(--card); color: var(--muted); cursor: pointer;
+        box-shadow: 0 4px 14px rgba(139,92,246,.10); line-height: 1.15;
+      }
+      .level-btn small { display: block; font-family: "Nunito", sans-serif; font-size: .68rem; font-weight: 800; opacity: .85; }
+      .level-btn[aria-pressed="true"] { color: #fff; }
+      .level-btn[data-level="0"][aria-pressed="true"] { background: var(--teal); }
+      .level-btn[data-level="1"][aria-pressed="true"] { background: var(--purple); }
+      .level-btn[data-level="2"][aria-pressed="true"] { background: var(--pink-dark); }
+
+      .score-row {
+        display: flex; align-items: center; justify-content: space-between;
+        gap: 10px; font-weight: 800; color: var(--muted); font-size: .95rem;
+      }
+      .dots { display: flex; gap: 5px; }
+      .dot { width: 13px; height: 13px; border-radius: 50%; background: var(--track); border: 2px solid var(--tile-border); }
+      .dot.done { background: var(--gold); border-color: var(--gold); }
+      .dot.now { background: var(--pink); border-color: var(--pink); }
+      .stars { white-space: nowrap; }
+      .stars .star { color: var(--gold); font-size: 1.15rem; }
+      .level-cycle { display: none; }
+
+      .card {
+        position: relative;
+        border-radius: 36px;
+        background: var(--card);
+        box-shadow: var(--shadow);
+        padding: 18px 18px 20px;
+        overflow: hidden;
+      }
+      .uni-row { display: flex; align-items: center; gap: 12px; }
+      .uni { width: 84px; height: 84px; flex: none; }
+      .uni.happy { animation: bounce .6s ease; }
+      @keyframes bounce {
+        0%, 100% { transform: translateY(0); }
+        35% { transform: translateY(-9px) rotate(-3deg); }
+        65% { transform: translateY(0) rotate(3deg); }
+      }
+      .bubble {
+        position: relative; flex: 1; min-width: 0;
+        background: var(--bubble); border-radius: 22px;
+        padding: 12px 16px;
+        font-family: "Baloo 2", sans-serif; font-weight: 700;
+        font-size: clamp(1.15rem, 4.6vw, 1.45rem); line-height: 1.25;
+      }
+      .bubble::before {
+        content: ""; position: absolute; left: -9px; top: 50%;
+        width: 18px; height: 18px; transform: translateY(-50%) rotate(45deg);
+        background: var(--bubble); border-radius: 4px;
+      }
+      .bubble .why { display: block; font-family: "Nunito", sans-serif; font-size: .98rem; font-weight: 800; color: var(--muted); margin-top: 3px; }
+      .bubble.good { color: var(--green); }
+      .bubble.good .why { color: var(--muted); }
+
+      .sequence {
+        display: flex; gap: 8px; justify-content: center;
+        margin-top: 18px;
+      }
+      .tile {
+        flex: 1 1 0; max-width: 118px; min-width: 0;
+        background: var(--tile);
+        border: 3px solid var(--tile-border);
+        border-radius: 24px;
+        padding: 12px 2px 9px;
+        display: flex; flex-direction: column; align-items: center; gap: 2px;
+        font-family: inherit; color: var(--ink);
+      }
+      .tile .pic { font-size: clamp(2.2rem, 11vw, 3.4rem); line-height: 1.15; }
+      .tile .name { font-weight: 800; font-size: .82rem; color: var(--muted); line-height: 1.1; text-align: center; }
+      .tile.missing {
+        border-style: dashed; border-color: var(--pink);
+        background: transparent;
+        justify-content: center;
+      }
+      .tile.missing .pic {
+        font-family: "Baloo 2", sans-serif; font-weight: 800;
+        color: var(--pink); animation: wiggle 1.6s ease-in-out infinite;
+      }
+      @keyframes wiggle {
+        0%, 100% { transform: rotate(-6deg) scale(1); }
+        50% { transform: rotate(6deg) scale(1.12); }
+      }
+      .tile.filled { border-style: solid; border-color: var(--green); background: var(--tile); }
+      .tile.filled .pic { animation: pop .45s ease; }
+      @keyframes pop {
+        0% { transform: scale(.4); }
+        60% { transform: scale(1.25); }
+        100% { transform: scale(1); }
+      }
+      button.tile { cursor: pointer; }
+      button.tile:active:not([disabled]) { transform: scale(.95); }
+      .tile.picked-right { border-color: var(--green); box-shadow: 0 0 0 4px rgba(22,163,74,.25); }
+      .tile.picked-wrong { opacity: .4; filter: grayscale(.7); animation: shake .4s ease; }
+      @keyframes shake {
+        0%, 100% { transform: translateX(0); }
+        25% { transform: translateX(-6px); }
+        75% { transform: translateX(6px); }
+      }
+      .sequence.odd { display: grid; grid-template-columns: repeat(2, 1fr); max-width: 430px; margin-left: auto; margin-right: auto; }
+      .sequence.odd .tile { max-width: none; padding: 16px 2px 12px; }
+      .sequence.odd .tile .pic { font-size: clamp(2.8rem, 13vw, 3.8rem); }
+
+      .options-label {
+        text-align: center; margin: 18px 0 0;
+        font-weight: 800; color: var(--muted); font-size: .92rem;
+      }
+      .options {
+        display: grid; gap: 10px; margin-top: 10px;
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .options.four { grid-template-columns: repeat(2, 1fr); max-width: 460px; margin-left: auto; margin-right: auto; }
+      .option {
+        min-height: 118px;
+        background: var(--card);
+        border: 4px solid var(--tile-border);
+        border-radius: 28px;
+        box-shadow: 0 5px 0 var(--tile-border);
+        cursor: pointer; color: var(--ink); font-family: inherit;
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+        padding: 10px 4px;
+        transition: transform .1s ease, border-color .15s ease, opacity .2s ease;
+      }
+      .option .pic { font-size: clamp(2.6rem, 12vw, 3.6rem); line-height: 1.15; }
+      .option .name { font-family: "Baloo 2", sans-serif; font-weight: 700; font-size: 1.05rem; line-height: 1.1; }
+      .option:active:not([disabled]) { transform: scale(.94); }
+      .option.right { border-color: var(--green); box-shadow: 0 5px 0 var(--green); }
+      .option.wrong { opacity: .38; filter: grayscale(.8); animation: shake .4s ease; }
+      .option[disabled] { cursor: default; }
+
+      .actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; min-height: 56px; }
+      .chip {
+        font-family: "Baloo 2", sans-serif; font-weight: 700; font-size: 1rem;
+        min-height: 52px; padding: 8px 20px; border-radius: 999px; cursor: pointer;
+        border: 3px solid var(--tile-border); background: var(--card); color: var(--ink);
+      }
+      .chip:active { transform: scale(.95); }
+      .chip.next {
+        background: var(--pink); border-color: var(--pink); color: #fff;
+        font-size: 1.2rem; padding: 8px 34px;
+        box-shadow: 0 6px 18px rgba(236,72,153,.4);
+        animation: pop .4s ease;
+      }
+      .hidden { display: none !important; }
+
+      .sparkle {
+        position: absolute; pointer-events: none; z-index: 3;
+        font-size: 1.3rem; animation: fly 1s ease-out forwards;
+      }
+      @keyframes fly {
+        0% { transform: translate(0, 0) scale(.6) rotate(0deg); opacity: 1; }
+        100% { transform: translate(var(--dx), var(--dy)) scale(1.25) rotate(120deg); opacity: 0; }
+      }
+
+      .celebrate {
+        position: fixed; inset: 0; z-index: 10;
+        background: rgba(30, 16, 51, .55);
+        display: flex; align-items: center; justify-content: center;
+        padding: 20px;
+      }
+      .celebrate-box {
+        background: var(--card); color: var(--ink);
+        border-radius: 36px; box-shadow: var(--shadow);
+        max-width: 420px; width: 100%; text-align: center;
+        padding: 26px 24px 24px;
+        animation: pop .45s ease;
+      }
+      .celebrate-box .uni { width: 120px; height: 120px; }
+      .celebrate-box h2 {
+        font-family: "Baloo 2", sans-serif; font-size: 1.9rem;
+        margin: 6px 0 2px; line-height: 1.15;
+      }
+      .celebrate-box p { margin: 4px 0 0; color: var(--muted); font-weight: 800; }
+      .celebrate-box .big-stars { font-size: 1.7rem; letter-spacing: 3px; margin-top: 8px; color: var(--gold); }
+      .celebrate-box .btn {
+        display: block; width: 100%; margin-top: 14px;
+        font-family: "Baloo 2", sans-serif; font-weight: 800; font-size: 1.2rem;
+        min-height: 60px; border: none; border-radius: 999px; cursor: pointer;
+        background: var(--pink); color: #fff;
+        box-shadow: 0 6px 18px rgba(236,72,153,.4);
+      }
+      .celebrate-box .btn.secondary {
+        background: transparent; color: var(--muted);
+        border: 3px solid var(--tile-border); box-shadow: none;
+        font-size: 1.05rem; min-height: 54px;
+      }
+      .celebrate-box .btn:active { transform: scale(.96); }
+
+      @media (prefers-reduced-motion: reduce) {
+        .tile.missing .pic, .uni.happy, .tile.filled .pic, .chip.next,
+        .celebrate-box, .sparkle { animation: none; }
+        .option, .chip { transition: none; }
+      }
+
+      /* ---------- Muse Charm: 480x480, rounded corners, camera on top ---------- */
+      html[data-hatch-target="charm"] { color-scheme: dark only; }
+      html[data-hatch-target="charm"] body {
+        overflow: hidden; background: #1e1033; padding-bottom: 0;
+        touch-action: manipulation; user-select: none; -webkit-user-select: none;
+      }
+      html[data-hatch-target="charm"] main {
+        position: fixed; left: 50%; top: 50%;
+        width: 480px; height: 480px; max-width: none; margin: 0;
+        padding: 52px 48px 20px; gap: 8px;
+        --card: #2e1a52; --ink: #fdf4ff; --muted: #c4b5fd; --track: #3b2566;
+        --tile: #3b2566; --tile-border: #553a8a; --bubble: #3b2566;
+        --shadow: none;
+      }
+      html[data-hatch-target="charm"] main > * { flex: none; }
+      html[data-hatch-target="charm"] .levels,
+      html[data-hatch-target="charm"] .options-label,
+      html[data-hatch-target="charm"] .sound-chip { display: none; }
+      html[data-hatch-target="charm"] .score-row { min-height: 44px; }
+      html[data-hatch-target="charm"] #roundLabel { white-space: nowrap; font-size: .88rem; }
+      html[data-hatch-target="charm"] .dot { width: 10px; height: 10px; }
+      html[data-hatch-target="charm"] .dots { gap: 4px; }
+      html[data-hatch-target="charm"] .level-cycle {
+        display: inline-flex; align-items: center; justify-content: center;
+        min-width: 128px; min-height: 44px; padding: 2px 12px;
+        font-family: "Baloo 2", sans-serif; font-weight: 800; font-size: .95rem;
+        border: none; border-radius: 999px; cursor: pointer; color: #fff;
+        white-space: nowrap;
+      }
+      html[data-hatch-target="charm"] .card { padding: 12px 14px 14px; border-radius: 28px; }
+      html[data-hatch-target="charm"] .uni { width: 58px; height: 58px; }
+      html[data-hatch-target="charm"] .bubble { font-size: 1.12rem; padding: 8px 13px; }
+      html[data-hatch-target="charm"] .bubble .why { font-size: .85rem; }
+      html[data-hatch-target="charm"] .sequence { margin-top: 12px; gap: 6px; }
+      html[data-hatch-target="charm"] .tile { padding: 8px 1px 6px; border-radius: 18px; border-width: 2px; }
+      html[data-hatch-target="charm"] .tile .pic { font-size: 2.05rem; }
+      html[data-hatch-target="charm"] .tile .name { display: none; }
+      html[data-hatch-target="charm"] .sequence.odd { max-width: none; }
+      html[data-hatch-target="charm"] .sequence.odd .tile { min-height: 104px; justify-content: center; }
+      html[data-hatch-target="charm"] .sequence.odd .tile .pic { font-size: 3rem; }
+      html[data-hatch-target="charm"] .sequence.odd .tile .name { display: block; font-size: .9rem; }
+      html[data-hatch-target="charm"] .options { margin-top: 12px; gap: 8px; }
+      html[data-hatch-target="charm"] .options.four { grid-template-columns: repeat(3, 1fr); max-width: none; }
+      html[data-hatch-target="charm"] .option { min-height: 108px; border-radius: 22px; border-width: 3px; }
+      html[data-hatch-target="charm"] .option .pic { font-size: 2.7rem; }
+      html[data-hatch-target="charm"] .option .name { font-size: .98rem; }
+      html[data-hatch-target="charm"] .actions { min-height: 52px; }
+      html[data-hatch-target="charm"] .chip { min-height: 52px; font-size: .95rem; padding: 6px 18px; }
+      html[data-hatch-target="charm"] .celebrate-box {
+        max-width: 384px; --card: #2e1a52; --ink: #fdf4ff; --muted: #c4b5fd;
+        --tile-border: #553a8a; padding: 20px 22px 18px;
+      }
+      html[data-hatch-target="charm"] .celebrate-box .uni { width: 92px; height: 92px; }
+      html[data-hatch-target="charm"] .celebrate-box .btn { min-height: 64px; }
+    </style>
+  </head>
+  <body>
+    <main id="main">
+      <nav class="levels" aria-label="Nível do jogo">
+        <button class="level-btn" data-level="0" aria-pressed="true">Combinar<small>o que vai junto?</small></button>
+        <button class="level-btn" data-level="1" aria-pressed="false">Próximo<small>qual vem depois?</small></button>
+        <button class="level-btn" data-level="2" aria-pressed="false">Desafio<small>mistura de tudo</small></button>
+      </nav>
+
+      <div class="score-row">
+        <button class="level-cycle" id="levelCycle" type="button">Combinar</button>
+        <span id="roundLabel">Rodada 1 de 8</span>
+        <span class="dots" id="dots" aria-hidden="true"></span>
+        <span class="stars"><span class="star">★</span> <span id="starCount">0</span></span>
+      </div>
+
+      <section class="card" id="card">
+        <div class="uni-row">
+          <svg class="uni" id="uni" viewBox="0 0 120 120" role="img" aria-label="Uni, a unicórnio">
+            <path d="M28 52 Q8 40 14 22 Q28 30 34 44 Z" fill="#f9a8d4"/>
+            <path d="M92 52 Q112 40 106 22 Q92 30 86 44 Z" fill="#f9a8d4"/>
+            <path d="M24 78 Q10 62 20 44 Q30 58 32 72 Z" fill="#c084fc"/>
+            <path d="M96 78 Q110 62 100 44 Q90 58 88 72 Z" fill="#c084fc"/>
+            <ellipse cx="60" cy="68" rx="36" ry="40" fill="#fff7fb"/>
+            <path d="M60 4 L70 38 L50 38 Z" fill="#f59e0b"/>
+            <path d="M54 22 L66 22 M57 13 L63 13" stroke="#d97706" stroke-width="3" stroke-linecap="round"/>
+            <path d="M38 40 Q60 22 82 40 Q76 28 60 28 Q44 28 38 40 Z" fill="#ec4899"/>
+            <circle cx="46" cy="66" r="5" fill="#3b1d5e"/>
+            <circle cx="74" cy="66" r="5" fill="#3b1d5e"/>
+            <circle cx="47.8" cy="64.2" r="1.7" fill="#fff"/>
+            <circle cx="75.8" cy="64.2" r="1.7" fill="#fff"/>
+            <path d="M42 62 l-4-4 M78 62 l4-4" stroke="#3b1d5e" stroke-width="2.4" stroke-linecap="round"/>
+            <ellipse cx="38" cy="80" rx="7" ry="4.6" fill="#f9a8d4" opacity=".85"/>
+            <ellipse cx="82" cy="80" rx="7" ry="4.6" fill="#f9a8d4" opacity=".85"/>
+            <ellipse cx="60" cy="90" rx="13" ry="10" fill="#fce7f3"/>
+            <circle cx="55" cy="89" r="1.9" fill="#db2777"/>
+            <circle cx="65" cy="89" r="1.9" fill="#db2777"/>
+            <path d="M54 95 Q60 99 66 95" fill="none" stroke="#db2777" stroke-width="2.6" stroke-linecap="round"/>
+          </svg>
+          <div class="bubble" id="bubble" aria-live="polite"></div>
+        </div>
+
+        <div class="sequence" id="sequence"></div>
+
+        <p class="options-label" id="optionsLabel">Toca na opção certa aqui embaixo:</p>
+        <div class="options" id="options"></div>
+      </section>
+
+      <div class="actions">
+        <button class="chip" id="hintBtn" type="button">💡 Ajuda da Uni</button>
+        <button class="chip sound-chip" id="soundBtn" type="button" aria-pressed="true">🔊 Som</button>
+        <button class="chip next hidden" id="nextBtn" type="button">Próximo ▶</button>
+      </div>
+    </main>
+
+    <div class="celebrate hidden" id="celebrate" role="dialog" aria-modal="true" aria-labelledby="celebrateTitle">
+      <div class="celebrate-box">
+        <svg class="uni" viewBox="0 0 120 120" aria-hidden="true">
+          <path d="M28 52 Q8 40 14 22 Q28 30 34 44 Z" fill="#f9a8d4"/>
+          <path d="M92 52 Q112 40 106 22 Q92 30 86 44 Z" fill="#f9a8d4"/>
+          <path d="M24 78 Q10 62 20 44 Q30 58 32 72 Z" fill="#c084fc"/>
+          <path d="M96 78 Q110 62 100 44 Q90 58 88 72 Z" fill="#c084fc"/>
+          <ellipse cx="60" cy="68" rx="36" ry="40" fill="#fff7fb"/>
+          <path d="M60 4 L70 38 L50 38 Z" fill="#f59e0b"/>
+          <path d="M54 22 L66 22 M57 13 L63 13" stroke="#d97706" stroke-width="3" stroke-linecap="round"/>
+          <path d="M38 40 Q60 22 82 40 Q76 28 60 28 Q44 28 38 40 Z" fill="#ec4899"/>
+          <path d="M40 66 Q46 60 52 66 M68 66 Q74 60 80 66" fill="none" stroke="#3b1d5e" stroke-width="3.4" stroke-linecap="round"/>
+          <ellipse cx="38" cy="80" rx="7" ry="4.6" fill="#f9a8d4" opacity=".85"/>
+          <ellipse cx="82" cy="80" rx="7" ry="4.6" fill="#f9a8d4" opacity=".85"/>
+          <ellipse cx="60" cy="90" rx="13" ry="10" fill="#fce7f3"/>
+          <path d="M53 92 Q60 99 67 92" fill="none" stroke="#db2777" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+        <h2 id="celebrateTitle">Parabéns, Zoe!</h2>
+        <p id="celebrateText"></p>
+        <div class="big-stars" id="celebrateStars" aria-hidden="true"></div>
+        <button class="btn" id="againBtn" type="button">Jogar de novo</button>
+        <button class="btn secondary" id="nextLevelBtn" type="button">Ir pro próximo nível</button>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        "use strict";
+        var isCharm = document.documentElement.dataset.hatchTarget === "charm";
+        if (isCharm) {
+          document.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+          var fitCharm = function () {
+            var s = Math.min(window.innerWidth, window.innerHeight) / 480;
+            document.getElementById("main").style.transform =
+              "translate(-50%, -50%) scale(" + s + ")";
+          };
+          window.addEventListener("resize", fitCharm);
+          fitCharm();
+        }
+
+        function I(e, n) { return { e: e, n: n }; }
+
+        /* type group: items + ? , choose what belongs.
+           type pattern: sequence + ? , choose what comes next.
+           type odd: tap the one that does not belong (items include it). */
+        var PUZZLES = [
+          /* ---- Combinar ---- */
+          { lvl: 0, first: true, type: "group",
+            items: [I("🍉","melancia"), I("⚽","bola")],
+            answer: I("🛞","pneu"), wrong: [I("📕","livro"), I("🏠","casa")],
+            why: "Melancia, bola e pneu: tudo é redondo!",
+            hint: "Olha o formato: a melancia e a bola são redondinhas. O que mais é redondo?" },
+          { lvl: 0, type: "group",
+            items: [I("🍎","maçã"), I("🍌","banana"), I("🍇","uva")],
+            answer: I("🍊","laranja"), wrong: [I("🚗","carro"), I("🐶","cachorro")],
+            why: "Tudo é fruta!",
+            hint: "Maçã, banana e uva a gente come. São frutas!" },
+          { lvl: 0, type: "group",
+            items: [I("🐶","cachorro"), I("🐱","gato"), I("🐰","coelho")],
+            answer: I("🦆","pato"), wrong: [I("🍎","maçã"), I("⚽","bola")],
+            why: "Tudo é animal!",
+            hint: "Cachorro, gato e coelho são bichinhos. Quem mais é bichinho?" },
+          { lvl: 0, type: "group",
+            items: [I("🔴","círculo vermelho"), I("🔵","círculo azul"), I("🟢","círculo verde")],
+            answer: I("🟡","círculo amarelo"), wrong: [I("🟥","quadrado"), I("⭐","estrela")],
+            why: "Tudo é círculo, só muda a cor!",
+            hint: "Não olha a cor, olha o formato!" },
+          { lvl: 0, type: "group",
+            items: [I("🟥","quadrado vermelho"), I("🟦","quadrado azul"), I("🟩","quadrado verde")],
+            answer: I("🟨","quadrado amarelo"), wrong: [I("🔴","círculo"), I("🔺","triângulo")],
+            why: "Tudo é quadrado, só muda a cor!",
+            hint: "Todos têm quatro lados iguais. Qual também tem?" },
+          { lvl: 0, type: "group",
+            items: [I("🚗","carro"), I("🚌","ônibus"), I("🚂","trem")],
+            answer: I("✈️","avião"), wrong: [I("🌳","árvore"), I("🐟","peixe")],
+            why: "Tudo leva a gente pra passear!",
+            hint: "Carro, ônibus e trem a gente usa pra ir de um lugar pro outro." },
+          { lvl: 0, type: "group",
+            items: [I("🐠","peixe"), I("🐙","polvo"), I("🦀","caranguejo")],
+            answer: I("🐳","baleia"), wrong: [I("🐦","passarinho"), I("🌸","flor")],
+            why: "Todos moram no mar!",
+            hint: "Peixe, polvo e caranguejo vivem na água do mar." },
+          { lvl: 0, type: "group",
+            items: [I("🐦","passarinho"), I("🦋","borboleta"), I("✈️","avião")],
+            answer: I("🎈","balão"), wrong: [I("🐟","peixe"), I("🚗","carro")],
+            why: "Tudo voa lá no céu!",
+            hint: "Passarinho, borboleta e avião ficam lá no alto..." },
+          { lvl: 0, type: "group",
+            items: [I("🍰","bolo"), I("🍦","sorvete"), I("🍭","pirulito")],
+            answer: I("🍫","chocolate"), wrong: [I("🥕","cenoura"), I("🧀","queijo")],
+            why: "Tudo é docinho!",
+            hint: "Bolo, sorvete e pirulito são bem doces. O que mais é doce?" },
+          { lvl: 0, type: "group",
+            items: [I("☀️","sol"), I("🌙","lua"), I("⭐","estrela")],
+            answer: I("☁️","nuvem"), wrong: [I("🌸","flor"), I("🐠","peixe")],
+            why: "Tudo fica lá no céu!",
+            hint: "Sol, lua e estrela a gente vê olhando pra cima." },
+          { lvl: 0, type: "group",
+            items: [I("👕","camiseta"), I("👗","vestido"), I("👒","chapéu")],
+            answer: I("👟","sapato"), wrong: [I("🪑","cadeira"), I("⚽","bola")],
+            why: "Tudo é de vestir!",
+            hint: "Camiseta, vestido e chapéu a gente coloca no corpo." },
+          { lvl: 0, type: "group",
+            items: [I("✏️","lápis"), I("📕","livro"), I("🎒","mochila")],
+            answer: I("📏","régua"), wrong: [I("🧸","ursinho"), I("🚗","carro")],
+            why: "Tudo é da escola!",
+            hint: "Lápis, livro e mochila vão com você pra escola." },
+
+          /* ---- Qual é o próximo? ---- */
+          { lvl: 1, type: "pattern",
+            items: [I("🍎","maçã"), I("🍌","banana"), I("🍎","maçã"), I("🍌","banana")],
+            answer: I("🍎","maçã"), wrong: [I("🍌","banana"), I("🍇","uva")],
+            why: "Maçã, banana, maçã, banana... agora é maçã de novo!",
+            hint: "Fala em voz alta: maçã, banana, maçã, banana... e depois?" },
+          { lvl: 1, type: "pattern",
+            items: [I("⭐","estrela"), I("🌙","lua"), I("⭐","estrela"), I("🌙","lua")],
+            answer: I("⭐","estrela"), wrong: [I("🌙","lua"), I("☀️","sol")],
+            why: "Estrela, lua, estrela, lua... agora é estrela!",
+            hint: "Um, outro, um, outro. Quem vem depois da lua?" },
+          { lvl: 1, type: "pattern",
+            items: [I("🔴","vermelho"), I("🔵","azul"), I("🔴","vermelho"), I("🔵","azul")],
+            answer: I("🔴","vermelho"), wrong: [I("🔵","azul"), I("🟢","verde")],
+            why: "Vermelho, azul, vermelho, azul... agora é vermelho!",
+            hint: "As cores vão se revezando: vermelho, azul..." },
+          { lvl: 1, type: "pattern",
+            items: [I("🐶","cachorro"), I("🐱","gato"), I("🐶","cachorro"), I("🐱","gato")],
+            answer: I("🐶","cachorro"), wrong: [I("🐱","gato"), I("🐰","coelho")],
+            why: "Cachorro, gato, cachorro, gato... agora é cachorro!",
+            hint: "Os bichinhos vão se revezando. Depois do gato, quem vem?" },
+          { lvl: 1, type: "pattern",
+            items: [I("🌸","flor rosa"), I("🌻","girassol"), I("🌸","flor rosa"), I("🌻","girassol")],
+            answer: I("🌸","flor rosa"), wrong: [I("🌻","girassol"), I("🌷","tulipa")],
+            why: "Flor rosa, girassol, flor rosa, girassol... agora é flor rosa!",
+            hint: "Uma flor, outra flor, uma, outra..." },
+          { lvl: 1, type: "pattern",
+            items: [I("❤️","coração"), I("❤️","coração"), I("⭐","estrela"), I("❤️","coração"), I("❤️","coração")],
+            answer: I("⭐","estrela"), wrong: [I("❤️","coração"), I("🌙","lua")],
+            why: "Dois corações, uma estrela, dois corações... agora é estrela!",
+            hint: "Conta: coração, coração, estrela. Coração, coração...?" },
+          { lvl: 1, type: "pattern",
+            items: [I("🍓","morango"), I("🍓","morango"), I("🍋","limão"), I("🍓","morango"), I("🍓","morango")],
+            answer: I("🍋","limão"), wrong: [I("🍓","morango"), I("🍇","uva")],
+            why: "Dois morangos, um limão, dois morangos... agora é limão!",
+            hint: "Morango, morango, limão. Morango, morango...?" },
+          { lvl: 1, type: "pattern",
+            items: [I("🔴","vermelho"), I("🟡","amarelo"), I("🔵","azul"), I("🔴","vermelho"), I("🟡","amarelo")],
+            answer: I("🔵","azul"), wrong: [I("🔴","vermelho"), I("🟢","verde")],
+            why: "Vermelho, amarelo, azul, e começa de novo... agora é azul!",
+            hint: "São três cores se repetindo: vermelho, amarelo, azul..." },
+          { lvl: 1, type: "pattern",
+            items: [I("🐸","sapo"), I("🦆","pato"), I("🐢","tartaruga"), I("🐸","sapo"), I("🦆","pato")],
+            answer: I("🐢","tartaruga"), wrong: [I("🐸","sapo"), I("🐰","coelho")],
+            why: "Sapo, pato, tartaruga, e começa de novo... agora é tartaruga!",
+            hint: "Três bichinhos se repetindo: sapo, pato, tartaruga..." },
+          { lvl: 1, type: "pattern",
+            items: [I("🌙","lua"), I("⭐","estrela"), I("⭐","estrela"), I("🌙","lua"), I("⭐","estrela")],
+            answer: I("⭐","estrela"), wrong: [I("🌙","lua"), I("☀️","sol")],
+            why: "Uma lua, duas estrelas, uma lua... falta mais uma estrela!",
+            hint: "Lua, estrela, estrela. Lua, estrela...?" },
+          { lvl: 1, type: "pattern",
+            items: [I("☀️","sol"), I("🌧️","chuva"), I("☀️","sol"), I("🌧️","chuva")],
+            answer: I("☀️","sol"), wrong: [I("🌧️","chuva"), I("❄️","neve")],
+            why: "Sol, chuva, sol, chuva... agora é sol!",
+            hint: "Um dia de sol, um de chuva, um de sol..." },
+          { lvl: 1, type: "pattern",
+            items: [I("1️⃣","um"), I("2️⃣","dois"), I("3️⃣","três"), I("1️⃣","um"), I("2️⃣","dois")],
+            answer: I("3️⃣","três"), wrong: [I("1️⃣","um"), I("4️⃣","quatro")],
+            why: "Um, dois, três, um, dois... agora é três!",
+            hint: "Conta comigo: um, dois, três, um, dois...?" },
+
+          /* ---- Desafio (mistura) ---- */
+          { lvl: 2, type: "group",
+            items: [I("🍓","morango"), I("🍎","maçã"), I("❤️","coração")],
+            answer: I("🍅","tomate"), wrong: [I("🍌","banana"), I("🍇","uva"), I("🍋","limão")],
+            why: "Tudo é vermelho!",
+            hint: "Não é o que eles são, é a cor deles!" },
+          { lvl: 2, type: "group",
+            items: [I("🐄","vaca"), I("🐷","porco"), I("🐔","galinha")],
+            answer: I("🐴","cavalo"), wrong: [I("🦁","leão"), I("🦈","tubarão"), I("🐧","pinguim")],
+            why: "Todos moram na fazenda!",
+            hint: "Vaca, porco e galinha moram na fazenda. Quem mais mora lá?" },
+          { lvl: 2, type: "group",
+            items: [I("🎸","violão"), I("🎹","piano"), I("🥁","tambor")],
+            answer: I("🎺","trompete"), wrong: [I("⚽","bola"), I("📕","livro"), I("🍎","maçã")],
+            why: "Tudo faz música!",
+            hint: "Violão, piano e tambor fazem som de música." },
+          { lvl: 2, type: "group",
+            items: [I("⛄","boneco de neve"), I("❄️","floco de neve"), I("🧤","luva")],
+            answer: I("🧣","cachecol"), wrong: [I("☀️","sol"), I("🍦","sorvete"), I("🏖️","praia")],
+            why: "Tudo é de frio e neve!",
+            hint: "Boneco de neve, floco e luva são de quando está bem frio." },
+          { lvl: 2, type: "pattern",
+            items: [I("🔴","vermelho"), I("🟠","laranja"), I("🟡","amarelo"), I("🟢","verde")],
+            answer: I("🔵","azul"), wrong: [I("🔴","vermelho"), I("🟣","roxo"), I("⚫","preto")],
+            why: "São as cores do arco-íris: depois do verde vem o azul!",
+            hint: "Pensa no arco-íris: vermelho, laranja, amarelo, verde...?" },
+          { lvl: 2, type: "pattern",
+            items: [I("🐘","elefante"), I("🦁","leão"), I("🐶","cachorro")],
+            answer: I("🐭","ratinho"), wrong: [I("🐘","elefante"), I("🦒","girafa"), I("🐳","baleia")],
+            why: "Do maior pro menor: elefante, leão, cachorro... ratinho!",
+            hint: "Olha o tamanho: cada um é menor que o outro." },
+          { lvl: 2, type: "pattern",
+            items: [I("🍦","sorvete"), I("🍦","sorvete"), I("🍩","rosquinha"), I("🍦","sorvete"), I("🍦","sorvete")],
+            answer: I("🍩","rosquinha"), wrong: [I("🍦","sorvete"), I("🍭","pirulito"), I("🍰","bolo")],
+            why: "Dois sorvetes, uma rosquinha, dois sorvetes... agora é rosquinha!",
+            hint: "Sorvete, sorvete, rosquinha. Sorvete, sorvete...?" },
+          { lvl: 2, type: "odd",
+            items: [I("🍎","maçã"), I("🍌","banana"), I("🍇","uva"), I("🚗","carro")],
+            answer: I("🚗","carro"), wrong: [],
+            why: "O carro não é fruta!",
+            hint: "Três são frutas. Um deles não dá pra comer..." },
+          { lvl: 2, type: "odd",
+            items: [I("⚽","bola"), I("🏀","bola de basquete"), I("🎾","bola de tênis"), I("📕","livro")],
+            answer: I("📕","livro"), wrong: [],
+            why: "O livro não é bola nem é redondo!",
+            hint: "Três são bolas redondinhas. Um não é..." },
+          { lvl: 2, type: "odd",
+            items: [I("🔴","círculo vermelho"), I("🔵","círculo azul"), I("🟢","círculo verde"), I("🟥","quadrado")],
+            answer: I("🟥","quadrado"), wrong: [],
+            why: "O quadrado é o único que não é círculo!",
+            hint: "Olha o formato de cada um." },
+          { lvl: 2, type: "odd",
+            items: [I("✈️","avião"), I("🚁","helicóptero"), I("🎈","balão"), I("🐟","peixe")],
+            answer: I("🐟","peixe"), wrong: [],
+            why: "O peixe não voa, ele nada!",
+            hint: "Três voam no céu. Um fica na água..." },
+          { lvl: 2, type: "odd",
+            items: [I("🌸","flor rosa"), I("🌻","girassol"), I("🌷","tulipa"), I("🐠","peixe")],
+            answer: I("🐠","peixe"), wrong: [],
+            why: "O peixe não é flor!",
+            hint: "Três são flores do jardim. Um não é..." }
+        ];
+
+        var LEVEL_NAMES = ["Combinar", "Próximo", "Desafio"];
+        var LEVEL_COLORS = ["var(--teal)", "var(--purple)", "var(--pink-dark)"];
+        var ROUNDS = 8;
+        var PRAISE = ["Isso aí, Zoe!", "Muito bem!", "Você acertou!", "Que esperta!", "Perfeito!"];
+        var PROMPTS = {
+          group: "O que combina com eles?",
+          pattern: "Qual é o próximo?",
+          odd: "Qual não combina?"
+        };
+
+        var level = 0;
+        var deck = [];
+        var round = 0;
+        var stars = 0;
+        var current = null;
+        var mistakes = 0;
+        var solved = false;
+        var soundOn = true;
+        var audioCtx = null;
+
+        var bubble = document.getElementById("bubble");
+        var sequenceEl = document.getElementById("sequence");
+        var optionsEl = document.getElementById("options");
+        var optionsLabel = document.getElementById("optionsLabel");
+        var nextBtn = document.getElementById("nextBtn");
+        var hintBtn = document.getElementById("hintBtn");
+        var uni = document.getElementById("uni");
+
+        function shuffle(a) {
+          var arr = a.slice();
+          for (var i = arr.length - 1; i > 0; i--) {
+            var j = Math.floor(Math.random() * (i + 1));
+            var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+          }
+          return arr;
+        }
+
+        function tone(freq, at, dur, type) {
+          if (!soundOn) return;
+          try {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (audioCtx.state === "suspended") audioCtx.resume();
+            var o = audioCtx.createOscillator();
+            var g = audioCtx.createGain();
+            o.type = type || "sine";
+            o.frequency.value = freq;
+            var t = audioCtx.currentTime + at;
+            g.gain.setValueAtTime(0.0001, t);
+            g.gain.exponentialRampToValueAtTime(0.16, t + 0.02);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+            o.connect(g); g.connect(audioCtx.destination);
+            o.start(t); o.stop(t + dur + 0.05);
+          } catch (e) { /* sem som, sem problema */ }
+        }
+        function soundGood() { tone(659, 0, .18); tone(880, .1, .22); tone(1318, .2, .3); }
+        function soundBad() { tone(220, 0, .2, "triangle"); }
+        function soundFanfare() {
+          [523, 659, 784, 1046, 784, 1046].forEach(function (f, i) { tone(f, i * .13, .3); });
+        }
+
+        function say(main, why, good) {
+          bubble.className = "bubble" + (good ? " good" : "");
+          bubble.innerHTML = "";
+          bubble.appendChild(document.createTextNode(main));
+          if (why) {
+            var s = document.createElement("span");
+            s.className = "why";
+            s.textContent = why;
+            bubble.appendChild(s);
+          }
+        }
+
+        function sparkles(anchor) {
+          if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+          var card = document.getElementById("card");
+          var cr = card.getBoundingClientRect();
+          var ar = anchor.getBoundingClientRect();
+          var cx = ar.left - cr.left + ar.width / 2;
+          var cy = ar.top - cr.top + ar.height / 2;
+          ["⭐", "✨", "💖", "⭐", "✨", "💖"].forEach(function (ch, i) {
+            var s = document.createElement("span");
+            s.className = "sparkle";
+            s.textContent = ch;
+            var ang = (i / 6) * Math.PI * 2;
+            s.style.left = cx + "px";
+            s.style.top = cy + "px";
+            s.style.setProperty("--dx", Math.cos(ang) * 90 + "px");
+            s.style.setProperty("--dy", Math.sin(ang) * 70 - 30 + "px");
+            card.appendChild(s);
+            setTimeout(function () { s.remove(); }, 1050);
+          });
+        }
+
+        function renderScore() {
+          document.getElementById("roundLabel").textContent =
+            "Rodada " + Math.min(round + 1, ROUNDS) + " de " + ROUNDS;
+          document.getElementById("starCount").textContent = stars;
+          var dots = document.getElementById("dots");
+          dots.innerHTML = "";
+          for (var i = 0; i < ROUNDS; i++) {
+            var d = document.createElement("span");
+            d.className = "dot" + (i < round ? " done" : i === round ? " now" : "");
+            dots.appendChild(d);
+          }
+        }
+
+        function tileEl(item, missing) {
+          var t = document.createElement("div");
+          t.className = "tile" + (missing ? " missing" : "");
+          var pic = document.createElement("span");
+          pic.className = "pic";
+          pic.textContent = missing ? "?" : item.e;
+          pic.setAttribute("aria-hidden", "true");
+          t.appendChild(pic);
+          if (!missing) {
+            var name = document.createElement("span");
+            name.className = "name";
+            name.textContent = item.n;
+            t.appendChild(name);
+          }
+          return t;
+        }
+
+        function startLevel(lv) {
+          level = lv;
+          document.querySelectorAll(".level-btn").forEach(function (b) {
+            b.setAttribute("aria-pressed", String(Number(b.dataset.level) === lv));
+          });
+          var cycle = document.getElementById("levelCycle");
+          cycle.textContent = LEVEL_NAMES[lv];
+          cycle.style.background = LEVEL_COLORS[lv];
+          var pool = PUZZLES.filter(function (p) { return p.lvl === lv; });
+          var firsts = pool.filter(function (p) { return p.first; });
+          var rest = shuffle(pool.filter(function (p) { return !p.first; }));
+          deck = firsts.concat(rest).slice(0, ROUNDS);
+          round = 0;
+          stars = 0;
+          document.getElementById("celebrate").classList.add("hidden");
+          showPuzzle();
+        }
+
+        function showPuzzle() {
+          current = deck[round];
+          mistakes = 0;
+          solved = false;
+          renderScore();
+          nextBtn.classList.add("hidden");
+          hintBtn.classList.remove("hidden");
+          uni.classList.remove("happy");
+          say(PROMPTS[current.type]);
+
+          sequenceEl.innerHTML = "";
+          optionsEl.innerHTML = "";
+
+          if (current.type === "odd") {
+            sequenceEl.className = "sequence odd";
+            optionsEl.className = "options hidden";
+            optionsLabel.classList.add("hidden");
+            shuffle(current.items).forEach(function (item) {
+              var b = document.createElement("button");
+              b.type = "button";
+              b.className = "tile";
+              b.setAttribute("aria-label", item.n);
+              var pic = document.createElement("span");
+              pic.className = "pic"; pic.textContent = item.e;
+              pic.setAttribute("aria-hidden", "true");
+              var name = document.createElement("span");
+              name.className = "name"; name.textContent = item.n;
+              b.appendChild(pic); b.appendChild(name);
+              b.addEventListener("click", function () { pick(item, b); });
+              sequenceEl.appendChild(b);
+            });
+            return;
+          }
+
+          sequenceEl.className = "sequence";
+          current.items.forEach(function (item) {
+            sequenceEl.appendChild(tileEl(item, false));
+          });
+          var missing = tileEl(null, true);
+          missing.id = "missingTile";
+          sequenceEl.appendChild(missing);
+
+          var wrongs = current.wrong.slice();
+          if (isCharm) wrongs = wrongs.slice(0, 2);
+          var opts = shuffle([current.answer].concat(wrongs));
+          optionsEl.className = "options" + (opts.length === 4 ? " four" : "");
+          optionsLabel.classList.remove("hidden");
+          opts.forEach(function (item) {
+            var b = document.createElement("button");
+            b.type = "button";
+            b.className = "option";
+            b.setAttribute("aria-label", item.n);
+            var pic = document.createElement("span");
+            pic.className = "pic"; pic.textContent = item.e;
+            pic.setAttribute("aria-hidden", "true");
+            var name = document.createElement("span");
+            name.className = "name"; name.textContent = item.n;
+            b.appendChild(pic); b.appendChild(name);
+            b.addEventListener("click", function () { pick(item, b); });
+            optionsEl.appendChild(b);
+          });
+        }
+
+        function pick(item, btn) {
+          if (solved || btn.disabled) return;
+          if (item.e === current.answer.e && item.n === current.answer.n) {
+            solved = true;
+            if (mistakes === 0) stars++;
+            btn.disabled = true;
+            btn.classList.add(current.type === "odd" ? "picked-right" : "right");
+            optionsEl.querySelectorAll("button").forEach(function (b) { b.disabled = true; });
+            sequenceEl.querySelectorAll("button").forEach(function (b) { b.disabled = true; });
+            var missing = document.getElementById("missingTile");
+            if (missing) {
+              missing.className = "tile filled";
+              missing.innerHTML = "";
+              var pic = document.createElement("span");
+              pic.className = "pic"; pic.textContent = current.answer.e;
+              pic.setAttribute("aria-hidden", "true");
+              var name = document.createElement("span");
+              name.className = "name"; name.textContent = current.answer.n;
+              missing.appendChild(pic); missing.appendChild(name);
+            }
+            say(PRAISE[Math.floor(Math.random() * PRAISE.length)], current.why, true);
+            uni.classList.remove("happy");
+            void uni.offsetWidth;
+            uni.classList.add("happy");
+            sparkles(missing || btn);
+            soundGood();
+            hintBtn.classList.add("hidden");
+            nextBtn.textContent = round === ROUNDS - 1 ? "Terminar ⭐" : "Próximo ▶";
+            nextBtn.classList.remove("hidden");
+            renderScore();
+          } else {
+            mistakes++;
+            btn.disabled = true;
+            btn.classList.add(current.type === "odd" ? "picked-wrong" : "wrong");
+            say("Quase! Olha de novo 👀", current.hint);
+            soundBad();
+          }
+        }
+
+        nextBtn.addEventListener("click", function () {
+          round++;
+          if (round >= ROUNDS) {
+            renderScore();
+            var msg = stars === ROUNDS
+              ? "Você acertou tudo de primeira! Que cabeça boa pra lógica!"
+              : stars >= 5
+                ? "Você completou o nível " + LEVEL_NAMES[level] + "!"
+                : "Você completou! Jogar de novo ajuda a ficar ainda melhor.";
+            document.getElementById("celebrateText").textContent = msg;
+            var row = "";
+            for (var i = 0; i < ROUNDS; i++) row += i < stars ? "★" : "☆";
+            document.getElementById("celebrateStars").textContent = row;
+            document.getElementById("nextLevelBtn").textContent =
+              level < 2 ? "Ir pro nível " + LEVEL_NAMES[level + 1] : "Voltar pro Combinar";
+            document.getElementById("celebrate").classList.remove("hidden");
+            soundFanfare();
+          } else {
+            showPuzzle();
+          }
+        });
+
+        hintBtn.addEventListener("click", function () {
+          if (!solved) say(PROMPTS[current.type], "💡 " + current.hint);
+        });
+
+        document.getElementById("soundBtn").addEventListener("click", function () {
+          soundOn = !soundOn;
+          this.textContent = soundOn ? "🔊 Som" : "🔇 Sem som";
+          this.setAttribute("aria-pressed", String(soundOn));
+          if (soundOn) tone(880, 0, .15);
+        });
+
+        document.querySelectorAll(".level-btn").forEach(function (b) {
+          b.addEventListener("click", function () { startLevel(Number(b.dataset.level)); });
+        });
+        document.getElementById("levelCycle").addEventListener("click", function () {
+          startLevel((level + 1) % 3);
+        });
+        document.getElementById("againBtn").addEventListener("click", function () { startLevel(level); });
+        document.getElementById("nextLevelBtn").addEventListener("click", function () {
+          startLevel((level + 1) % 3);
+        });
+
+        startLevel(0);
+      })();
+    </script>
+  </body>
+</html>
