@@ -208,3 +208,15 @@ Little ants come from every side after Uni's sugar, sitting in the middle of the
 
 Feito com 💜 pelo Miguel, pela Zoe e pela Uni.
 Made with 💜 by Miguel, Zoe and Uni.
+
+---
+
+### 🎲 Dados da Uni e da Zoe
+
+**PT:** Escolha 1 ou 2 dados e **balance o Charm** para jogar — o jogo sente o balanço pelo giroscópio! Os dados são 3D de verdade: chacoalham no copo, giram no ar e quicam sobre a mesa de feltro, com bastante som. Tem botão **JOGAR** bem grandão para quando não der para balançar. No modo **Com o papai**, Zoe ♥ e Papai ★ revezam e quem tirar o maior número ganha a rodada, com placar e confete. (Psst: a sorte fica um pouquinho do lado da Zoe!)
+
+**EN:** Pick 1 or 2 dice and **shake the Charm** to roll — the game feels the shake with the gyroscope! The dice are real 3D cubes that rattle in the cup, spin through the air and bounce on the felt table, with lots of sound. There's a big **JOGAR** button for when you can't shake. In **Com o papai** (With Dad) mode, Zoe ♥ and Dad ★ take turns and the highest number wins the round, with a scoreboard and confetti. (Psst: luck leans a little to Zoe's side!)
+
+![Dados](images/dados.png)
+
+▶ **[Jogar / Play](https://migueltarga.github.io/my-muse-charm/jogos/dados/)**
