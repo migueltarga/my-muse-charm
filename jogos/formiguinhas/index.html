@@ -193,18 +193,37 @@
       }
       .mini-cube.lost { opacity: .22; filter: grayscale(1); transform: rotate(14deg) scale(.8); }
 
-      .round-btn {
-        position: absolute; bottom: 16px; z-index: 10;
-        width: 60px; height: 60px; border-radius: 50%;
-        background: rgba(255,255,255,.94);
-        box-shadow: 0 6px 16px rgba(46,90,30,.30);
+      /* Tiny pause, tucked into the HUD row at the very top, far from the
+         middle of the arena so little fingers don't hit it by accident. */
+      #pauseBtn {
+        position: absolute; top: 20px; left: 50%; z-index: 10;
+        transform: translateX(-50%);
+        width: 40px; height: 40px; border-radius: 50%;
+        background: rgba(255,255,255,.72);
+        box-shadow: 0 3px 8px rgba(46,90,30,.22);
+        display: none; align-items: center; justify-content: center;
+        transition: transform .12s, background .12s;
+      }
+      #pauseBtn:active { transform: translateX(-50%) scale(.9); background: rgba(255,255,255,.95); }
+      #pauseBtn svg { width: 17px; height: 17px; fill: var(--pink-dark); opacity: .85; }
+
+      /* Sound lives only on the menu / pause / game-over cards, never over the arena. */
+      .sound-toggle {
+        position: absolute; top: 14px; right: 14px; z-index: 2;
+        width: 46px; height: 46px; border-radius: 50%;
+        background: #ffe3f0;
         display: flex; align-items: center; justify-content: center;
         transition: transform .12s;
       }
-      .round-btn:active { transform: scale(.9); }
-      .round-btn svg { width: 30px; height: 30px; fill: var(--pink-dark); }
-      #pauseBtn { left: 16px; display: none; }
-      #soundBtn { right: 16px; }
+      .sound-toggle:active { transform: scale(.92); }
+      .sound-toggle svg { width: 25px; height: 25px; fill: var(--pink-dark); }
+
+      @media (max-width: 600px) {
+        /* narrower sugar pill so the tiny pause fits between the HUD pills */
+        #sugarPill { padding: 10px 12px; gap: 4px; }
+        .mini-cube { width: 19px; height: 19px; border-width: 2.5px; border-radius: 5px; }
+        #pauseBtn { width: 38px; height: 38px; top: 21px; }
+      }
 
       #toast {
         position: absolute; top: 80px; left: 50%; z-index: 11;
@@ -239,8 +258,8 @@
         filter: drop-shadow(0 8px 10px rgba(120,50,90,.3));
       }
       .card h1 {
-        font-size: clamp(34px, 8.5vw, 46px); font-weight: 800; line-height: 1.04;
-        color: var(--pink-dark); margin-bottom: 10px;
+        font-size: clamp(30px, 7.6vw, 42px); font-weight: 800; line-height: 1.04;
+        color: var(--pink-dark); margin-bottom: 10px; padding: 0 26px;
       }
       .card h1 .alt { color: var(--purple); }
       .card p { font-size: clamp(17px, 4.4vw, 20px); font-weight: 600; line-height: 1.35; color: #6b3a52; }
@@ -275,15 +294,14 @@
       html[data-hatch-target="charm"] #scorePill { left: 48px; }
       html[data-hatch-target="charm"] #sugarPill { right: 48px; padding: 8px 12px; gap: 4px; }
       html[data-hatch-target="charm"] .mini-cube { width: 20px; height: 20px; }
-      html[data-hatch-target="charm"] .round-btn { width: 72px; height: 72px; bottom: 48px; }
-      html[data-hatch-target="charm"] .round-btn svg { width: 36px; height: 36px; }
-      html[data-hatch-target="charm"] #pauseBtn { left: 48px; }
-      html[data-hatch-target="charm"] #soundBtn { right: 48px; }
+      html[data-hatch-target="charm"] #pauseBtn { top: 62px; width: 46px; height: 46px; }
+      html[data-hatch-target="charm"] #pauseBtn svg { width: 20px; height: 20px; }
+      html[data-hatch-target="charm"] .sound-toggle { top: 12px; right: 12px; width: 48px; height: 48px; }
       html[data-hatch-target="charm"] #toast { top: 118px; font-size: 23px; max-width: 330px; }
       html[data-hatch-target="charm"] .overlay { padding: 64px 30px 24px; }
       html[data-hatch-target="charm"] .card { width: 356px; padding: 24px 26px 20px; border-radius: 32px; }
       html[data-hatch-target="charm"] .card .uni { width: 92px; top: -40px; left: -18px; }
-      html[data-hatch-target="charm"] .card h1 { font-size: 37px; margin-bottom: 7px; }
+      html[data-hatch-target="charm"] .card h1 { font-size: 32px; margin-bottom: 7px; padding: 0 30px; }
       html[data-hatch-target="charm"] .card p { font-size: 17.5px; }
       html[data-hatch-target="charm"] .btn-col { gap: 10px; margin-top: 15px; }
       html[data-hatch-target="charm"] .big-btn { min-height: 64px; font-size: 23px; }
@@ -334,10 +352,9 @@
       </div>
       <div class="hud-pill hud-hidden" id="sugarPill" aria-label="Açúcar restante"></div>
 
-      <button class="round-btn" id="pauseBtn" aria-label="Pausar o jogo">
+      <button id="pauseBtn" aria-label="Pausar o jogo">
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="5" height="16" rx="2"/><rect x="14" y="4" width="5" height="16" rx="2"/></svg>
       </button>
-      <button class="round-btn hud-hidden" id="soundBtn" aria-label="Desligar o som"></button>
 
       <div id="toast" aria-live="polite"></div>
 
@@ -345,6 +362,7 @@
       <div class="overlay" id="menuOverlay">
         <div class="card">
           <div class="uni" data-uni></div>
+          <button class="sound-toggle" aria-label="Desligar o som" aria-pressed="true"></button>
           <h1>Formiguinhas<br /><span class="alt">e o Açúcar</span></h1>
           <p>As formiguinhas querem comer o açúcar da Uni!<br />Toque nelas para <strong>espantar</strong> antes que cheguem no meio da tela.</p>
           <div class="btn-col">
@@ -358,6 +376,7 @@
       <div class="overlay hidden" id="pauseOverlay">
         <div class="card">
           <div class="uni" data-uni></div>
+          <button class="sound-toggle" aria-label="Desligar o som" aria-pressed="true"></button>
           <h1>Pausa</h1>
           <p>O açúcar está esperando, Zoe.</p>
           <div class="btn-col">
@@ -372,6 +391,7 @@
       <div class="overlay hidden" id="overOverlay">
         <div class="card">
           <div class="uni" data-uni></div>
+          <button class="sound-toggle" aria-label="Desligar o som" aria-pressed="true"></button>
           <h1 id="overTitle">Fim de jogo!</h1>
           <p id="overMsg">As formiguinhas comeram o açúcar.</p>
           <div class="big-score">
@@ -400,7 +420,7 @@
         var sugarPill = document.getElementById("sugarPill");
         var toast = document.getElementById("toast");
         var pauseBtn = document.getElementById("pauseBtn");
-        var soundBtn = document.getElementById("soundBtn");
+        var soundBtns = document.querySelectorAll(".sound-toggle");
         var isCharm = document.documentElement.dataset.hatchTarget === "charm";
         var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -515,14 +535,19 @@
 
         var ICON_SOUND_ON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4.5v-15L8 9H4Z"/><path d="M16 8.8a4.6 4.6 0 0 1 0 6.4M18.4 6a8.2 8.2 0 0 1 0 12" stroke="#e83e84" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>';
         var ICON_SOUND_OFF = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4.5v-15L8 9H4Z"/><path d="M16.5 9.5l5 5M21.5 9.5l-5 5" stroke="#e83e84" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>';
-        function renderSoundBtn() {
-          soundBtn.innerHTML = soundOn ? ICON_SOUND_ON : ICON_SOUND_OFF;
-          soundBtn.setAttribute("aria-label", soundOn ? "Desligar o som" : "Ligar o som");
+        function renderSoundBtns() {
+          soundBtns.forEach(function (btn) {
+            btn.innerHTML = soundOn ? ICON_SOUND_ON : ICON_SOUND_OFF;
+            btn.setAttribute("aria-label", soundOn ? "Desligar o som" : "Ligar o som");
+            btn.setAttribute("aria-pressed", soundOn ? "true" : "false");
+          });
         }
-        renderSoundBtn();
-        soundBtn.addEventListener("click", function () {
-          soundOn = !soundOn; renderSoundBtn();
-          if (soundOn) { ensureAudio(); sndPop(2); }
+        renderSoundBtns();
+        soundBtns.forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            soundOn = !soundOn; renderSoundBtns();
+            if (soundOn) { ensureAudio(); sndPop(2); }
+          });
         });
 
         /* ---------- Game state ---------- */
@@ -776,7 +801,7 @@
 
         /* ---------- Flow ---------- */
         function setHudVisible(visible) {
-          [document.getElementById("scorePill"), sugarPill, soundBtn].forEach(function (el) {
+          [document.getElementById("scorePill"), sugarPill].forEach(function (el) {
             el.classList.toggle("hud-hidden", !visible);
           });
         }
@@ -803,12 +828,14 @@
         function pauseGame() {
           if (state !== "playing") return;
           state = "paused";
+          pauseBtn.style.display = "none";
           document.getElementById("pauseOverlay").classList.remove("hidden");
         }
         function resumeGame() {
           if (state !== "paused") return;
           ensureAudio();
           document.getElementById("pauseOverlay").classList.add("hidden");
+          pauseBtn.style.display = "flex";
           state = "playing";
         }
         function toMenu() {
