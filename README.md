@@ -78,6 +78,14 @@ O clássico Connect Four em versão fofa, otimizado para a telinha do Charm: tab
 
 ▶️ [Jogar Liga 4](https://migueltarga.github.io/my-muse-charm/jogos/liga-4/)
 
+### 🕐 Que Horas São? da Uni e da Zoe
+
+Aprendendo a ver as horas no relógio de ponteiros! Um relógio analógico grandão e colorido — ponteiro curtinho rosa da hora e compridão azul dos minutos — e a Zoe adivinha que horas são tocando numa de três respostas grandes. São 4 níveis de 10 rodadas: Horas certinhas, E meia, Quartinhos e De 5 em 5. A Ajuda da Uni destaca cada ponteiro, cada acerto vem com explicação e confete de corações. Também tem um relógio livre pra arrastar o ponteiro e ouvir a Uni falar a hora.
+
+![Que Horas São? da Uni e da Zoe](images/que-horas-sao.png)
+
+▶️ [Jogar Que Horas São?](https://migueltarga.github.io/my-muse-charm/jogos/que-horas-sao/)
+
 ---
 
 ## 🇺🇸 In English
@@ -133,6 +141,12 @@ For Zoe, who loves math! Real addition and subtraction sums written big on scree
 The classic Connect Four in a cute version, optimized for the little Charm screen: a big 7×6 board, whole columns as tap targets, and pieces that drop with a little bounce — Zoe's pink hearts versus golden stars. Get four in a row (across, up or diagonal) to win! Two modes: "Play with Uni" (she plays gently so Zoe can win) and "Play with dad" (two players on the same device), with a scoreboard and heart-and-star confetti.
 
 ▶️ [Play Connect Four](https://migueltarga.github.io/my-muse-charm/jogos/liga-4/)
+
+### 🕐 What Time Is It? with Uni and Zoe
+
+Learning to tell time on an analog clock! A big, colorful clock — short pink hour hand and long blue minute hand — and Zoe guesses the time by tapping one of three big answers. Four levels of 10 rounds: O'clock, Half past, Quarter hours and Five-minute steps. Uni's help highlights each hand, every correct answer comes with an explanation and heart confetti. There's also a free clock to drag the hands and hear Uni say the time.
+
+▶️ [Play What Time Is It?](https://migueltarga.github.io/my-muse-charm/jogos/que-horas-sao/)
 
 ---
 

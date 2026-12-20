@@ -1,0 +1,971 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light only" />
+    <link rel="icon" href="data:," />
+    <title>Que Horas São? da Uni e da Zoe</title>
+    <script id="hatch-space-target">
+      (() => {
+        const params = new URLSearchParams(location.hash.slice(1));
+        const root = document.documentElement;
+        const target = params.get("hatch_target");
+        if (target === "tv" || target === "charm" || target === "display_glasses") root.dataset.hatchTarget = target;
+        const widget = params.get("hatch_view") === "widget";
+        root.dataset.hatchView = widget ? "widget" : "app";
+        if (widget) {
+          root.dataset.hatchWidget = params.get("hatch_widget") || "default";
+          root.dataset.hatchInstance = params.get("hatch_instance") || "";
+          const sizes = ["small", "medium", "large", "watch", "watch_round"];
+          root.dataset.hatchSize = sizes.includes(params.get("hatch_size")) ? params.get("hatch_size") : "small";
+          const style = document.createElement("style");
+          style.textContent = 'html[data-hatch-view="widget"], html[data-hatch-view="widget"] body { background: transparent; }';
+          document.head.prepend(style);
+        }
+      })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet" />
+    <style>
+      * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+      :root {
+        --pink: #e84393;
+        --pink-dark: #c2185b;
+        --purple: #7c4dff;
+        --teal: #0097b8;
+        --gold: #f5a623;
+        --ink: #4a235a;
+        --ink-soft: #7a5a8c;
+        --card: rgba(255, 255, 255, 0.88);
+        --green: #1faa59;
+        --red: #e05252;
+      }
+      html, body { margin: 0; padding: 0; }
+      body {
+        font-family: "Nunito", system-ui, sans-serif;
+        color: var(--ink);
+        min-height: 100dvh;
+        background: linear-gradient(160deg, #ffd6ec 0%, #e3d4ff 52%, #bfe9ff 100%);
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+        overflow-x: hidden;
+      }
+      button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+      button:focus-visible { outline: 4px solid var(--purple); outline-offset: 2px; }
+      [hidden] { display: none !important; }
+
+      .decor { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+      .decor span { position: absolute; opacity: 0.35; animation: floaty 7s ease-in-out infinite; }
+      @keyframes floaty { 0%, 100% { transform: translateY(0) rotate(-6deg); } 50% { transform: translateY(-16px) rotate(8deg); } }
+
+      #app {
+        position: relative; z-index: 1;
+        max-width: 760px; margin: 0 auto;
+        padding: 20px 18px 28px;
+        min-height: 100dvh;
+        display: flex; flex-direction: column;
+      }
+      section { display: flex; flex-direction: column; align-items: center; flex: 1; width: 100%; }
+
+      /* ---------- Home ---------- */
+      .home-top { width: 100%; display: flex; justify-content: flex-end; }
+      .round-btn {
+        width: 52px; height: 52px; border-radius: 50%;
+        background: var(--card); box-shadow: 0 4px 14px rgba(124, 77, 255, 0.25);
+        display: grid; place-items: center; font-family: "Baloo 2", sans-serif;
+        font-size: 26px; font-weight: 800; color: var(--purple);
+        transition: transform 0.12s ease;
+      }
+      .round-btn:active { transform: scale(0.92); }
+      .round-btn svg { width: 26px; height: 26px; fill: var(--purple); }
+      .round-btn.off svg { fill: #b9a8c9; }
+      .round-btn.off .slash { opacity: 1; }
+      .round-btn .slash { opacity: 0; stroke: var(--red); stroke-width: 3; stroke-linecap: round; }
+
+      .hero { display: flex; align-items: center; gap: 14px; margin-top: 2px; }
+      .hero .uni { width: 128px; height: 128px; flex: none; filter: drop-shadow(0 8px 16px rgba(232, 67, 147, 0.3)); }
+      .bubble {
+        background: #fff; border-radius: 22px; padding: 14px 18px; position: relative;
+        font-family: "Baloo 2", sans-serif; font-size: 21px; font-weight: 700; line-height: 1.25;
+        box-shadow: 0 6px 18px rgba(124, 77, 255, 0.18); max-width: 340px;
+      }
+      .bubble::before {
+        content: ""; position: absolute; left: -10px; top: 50%; transform: translateY(-50%);
+        border: 11px solid transparent; border-right-color: #fff; border-left: 0;
+      }
+      h1 {
+        font-family: "Baloo 2", sans-serif; font-weight: 800; text-align: center;
+        font-size: clamp(42px, 9vw, 64px); line-height: 1.05; margin: 14px 0 4px;
+        color: var(--pink-dark); text-shadow: 0 3px 0 #fff, 0 6px 18px rgba(232, 67, 147, 0.35);
+      }
+      .subtitle { font-size: 18px; font-weight: 800; color: var(--ink-soft); margin: 0 0 20px; text-align: center; }
+
+      .levels { display: grid; grid-template-columns: 1fr; gap: 14px; width: 100%; }
+      @media (min-width: 620px) { .levels { grid-template-columns: 1fr 1fr; } }
+      .level-btn {
+        display: flex; align-items: center; gap: 16px; text-align: left;
+        background: var(--card); border-radius: 26px; padding: 14px 18px; min-height: 104px;
+        box-shadow: 0 8px 22px rgba(124, 77, 255, 0.2);
+        border: 3px solid transparent;
+        transition: transform 0.12s ease, border-color 0.12s ease;
+      }
+      .level-btn:hover { border-color: #ffb3d9; }
+      .level-btn:active { transform: scale(0.97); }
+      .level-btn .mini { width: 76px; height: 76px; flex: none; }
+      .level-btn .mini svg { width: 100%; height: 100%; display: block; }
+      .level-btn .lvl { font-size: 13px; font-weight: 900; letter-spacing: 0.12em; text-transform: uppercase; color: var(--teal); }
+      .level-btn .name { font-family: "Baloo 2", sans-serif; font-size: 26px; font-weight: 800; line-height: 1.1; }
+      .level-btn .desc { font-size: 15px; font-weight: 700; color: var(--ink-soft); line-height: 1.3; margin-top: 2px; }
+
+      .free-btn {
+        margin-top: 16px; width: 100%; min-height: 76px; border-radius: 26px;
+        background: linear-gradient(90deg, var(--purple), var(--pink));
+        color: #fff; font-family: "Baloo 2", sans-serif; font-size: 25px; font-weight: 800;
+        box-shadow: 0 10px 24px rgba(194, 24, 91, 0.35);
+        display: flex; align-items: center; justify-content: center; gap: 12px;
+        transition: transform 0.12s ease;
+      }
+      .free-btn:active { transform: scale(0.97); }
+      .free-btn svg { width: 30px; height: 30px; fill: #fff; }
+
+      /* ---------- Game / free shared ---------- */
+      .topbar { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+      .progress { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+      .dots { display: flex; gap: 6px; }
+      .dots i {
+        width: 15px; height: 15px; border-radius: 50%;
+        background: rgba(255, 255, 255, 0.65); border: 2px solid #d9b8ec;
+        display: grid; place-items: center; font-style: normal; font-size: 11px; color: var(--gold);
+      }
+      .dots i.done { background: #ffe9a8; border-color: var(--gold); }
+      .dots i.now { border-color: var(--pink); background: #ffd6ec; animation: pulse-dot 0.9s ease-in-out infinite; }
+      @keyframes pulse-dot { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.3); } }
+      .round-label { font-weight: 900; font-size: 15px; color: var(--ink-soft); }
+
+      h2.question {
+        font-family: "Baloo 2", sans-serif; font-size: clamp(32px, 7vw, 44px); font-weight: 800;
+        margin: 10px 0 2px; color: var(--pink-dark); text-align: center; line-height: 1.1;
+      }
+      .clock-wrap { width: min(82vw, 400px); aspect-ratio: 1; margin: 6px 0 2px; filter: drop-shadow(0 14px 28px rgba(124, 77, 255, 0.3)); }
+      .clock-wrap svg { width: 100%; height: 100%; display: block; }
+      .hand { transform-box: view-box; transform-origin: 150px 150px; }
+      .hand.animate { transition: transform 0.7s cubic-bezier(0.34, 1.25, 0.64, 1); }
+      .hand.dim { opacity: 0.18; }
+      .hand.glow-hour { filter: drop-shadow(0 0 7px rgba(232, 67, 147, 0.95)); }
+      .hand.glow-minute { filter: drop-shadow(0 0 7px rgba(0, 151, 184, 0.95)); }
+
+      .legend { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 8px; }
+      .chip {
+        display: flex; align-items: center; gap: 8px; background: var(--card);
+        border-radius: 999px; padding: 7px 14px; font-weight: 900; font-size: 15px;
+        box-shadow: 0 3px 10px rgba(124, 77, 255, 0.15);
+      }
+      .chip .bar { width: 26px; border-radius: 99px; }
+      .chip .bar.hour { height: 11px; background: var(--pink); }
+      .chip .bar.minute { height: 7px; background: var(--teal); }
+
+      .message {
+        min-height: 62px; display: flex; align-items: center; justify-content: center;
+        text-align: center; font-family: "Baloo 2", sans-serif; font-size: 22px; font-weight: 700;
+        line-height: 1.25; padding: 8px 10px 2px; max-width: 560px;
+      }
+      .message.good { color: var(--green); }
+      .message.try { color: var(--pink-dark); }
+
+      .answers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; width: 100%; max-width: 600px; margin-top: 8px; }
+      .answer-btn {
+        background: #fff; border-radius: 24px; min-height: 96px; padding: 10px 4px;
+        box-shadow: 0 8px 20px rgba(124, 77, 255, 0.22);
+        border: 4px solid transparent;
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+        transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+      }
+      .answer-btn:active { transform: scale(0.95); }
+      .answer-btn .digital { font-family: "Baloo 2", sans-serif; font-size: 38px; font-weight: 800; line-height: 1; }
+      .answer-btn .words { font-size: 16px; font-weight: 900; color: var(--ink-soft); }
+      .answer-btn.correct { background: #d9f7e3; border-color: var(--green); }
+      .answer-btn.correct .words { color: var(--green); }
+      .answer-btn.wrong { background: #f3e4ee; opacity: 0.45; }
+      .answer-btn:disabled { cursor: default; }
+      .shake { animation: shake 0.45s ease; }
+      @keyframes shake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-8px); } 40% { transform: translateX(8px); } 60% { transform: translateX(-6px); } 80% { transform: translateX(6px); } }
+      .pop { animation: pop 0.5s cubic-bezier(0.34, 1.6, 0.64, 1); }
+      @keyframes pop { 0% { transform: scale(1); } 45% { transform: scale(1.14); } 100% { transform: scale(1); } }
+
+      .next-wrap { width: 100%; max-width: 600px; margin-top: 8px; }
+      .next-btn {
+        width: 100%; min-height: 96px; border-radius: 24px;
+        background: linear-gradient(90deg, #1faa59, #35c759); color: #fff;
+        font-family: "Baloo 2", sans-serif; font-size: 32px; font-weight: 800;
+        box-shadow: 0 10px 24px rgba(31, 170, 89, 0.4);
+        transition: transform 0.12s ease;
+      }
+      .next-btn:active { transform: scale(0.97); }
+
+      /* ---------- Free clock ---------- */
+      .readout { text-align: center; margin-top: 4px; }
+      .readout .digital { font-family: "Baloo 2", sans-serif; font-size: 58px; font-weight: 800; line-height: 1; color: var(--purple); }
+      .readout .phrase { font-family: "Baloo 2", sans-serif; font-size: 24px; font-weight: 700; color: var(--pink-dark); min-height: 32px; }
+      .free-hint { font-weight: 800; color: var(--ink-soft); font-size: 16px; text-align: center; margin: 4px 0 12px; }
+      .free-controls { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; width: 100%; max-width: 600px; }
+      .free-controls button {
+        background: #fff; border-radius: 20px; min-height: 76px; padding: 8px 2px;
+        font-family: "Baloo 2", sans-serif; font-size: 19px; font-weight: 800; color: var(--purple);
+        box-shadow: 0 6px 16px rgba(124, 77, 255, 0.2);
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+        transition: transform 0.12s ease;
+      }
+      .free-controls button:active { transform: scale(0.94); }
+      .free-controls button svg { width: 24px; height: 24px; fill: var(--pink); }
+      .free-controls button small { font-family: "Nunito", sans-serif; font-size: 12px; font-weight: 900; color: var(--ink-soft); }
+      #free-clock { touch-action: none; cursor: grab; }
+      #free-clock:active { cursor: grabbing; }
+
+      /* ---------- End ---------- */
+      .end-uni { width: 150px; height: 150px; margin-top: 18px; filter: drop-shadow(0 10px 20px rgba(232, 67, 147, 0.3)); }
+      .end-stars { display: flex; gap: 5px; margin: 12px 0 4px; flex-wrap: wrap; justify-content: center; }
+      .end-stars svg { width: 38px; height: 38px; fill: #e6d5f2; }
+      .end-stars svg.on { fill: var(--gold); filter: drop-shadow(0 3px 6px rgba(245, 166, 35, 0.55)); }
+      .end-score { font-family: "Baloo 2", sans-serif; font-size: 30px; font-weight: 800; }
+      .end-praise { font-size: 20px; font-weight: 800; color: var(--ink-soft); text-align: center; margin: 6px 0 22px; max-width: 440px; }
+      .end-btns { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 440px; }
+      .end-btns .next-btn { min-height: 84px; font-size: 28px; }
+      .ghost-btn {
+        min-height: 72px; border-radius: 24px; background: var(--card);
+        font-family: "Baloo 2", sans-serif; font-size: 24px; font-weight: 800; color: var(--purple);
+        box-shadow: 0 6px 16px rgba(124, 77, 255, 0.2); transition: transform 0.12s ease;
+      }
+      .ghost-btn:active { transform: scale(0.97); }
+
+      #confetti { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 50; }
+      #confetti span { position: absolute; top: -48px; animation-name: fall; animation-timing-function: ease-in; animation-fill-mode: forwards; }
+      @keyframes fall { to { transform: translateY(112vh) rotate(560deg); } }
+
+      /* ---------- Charm: fill the whole 480x480 screen ---------- */
+      html[data-hatch-target="charm"] body { overflow: hidden; padding-bottom: 0; }
+      html[data-hatch-target="charm"] #app {
+        position: fixed; left: 50%; top: 50%; width: 480px; height: 480px;
+        max-width: none; min-height: 0; margin: 0; padding: 18px 30px;
+        transform: translate(-50%, -50%) scale(var(--charm-scale, 1));
+        transform-origin: center center;
+        touch-action: manipulation; user-select: none; -webkit-user-select: none;
+      }
+      html[data-hatch-target="charm"] .decor { display: none; }
+      html[data-hatch-target="charm"] #screen-home { justify-content: flex-start; }
+      html[data-hatch-target="charm"] .hero { order: 2; margin-top: 2px; gap: 10px; }
+      html[data-hatch-target="charm"] .hero .uni { width: 52px; height: 52px; }
+      html[data-hatch-target="charm"] .bubble { font-size: 15.5px; padding: 7px 13px; max-width: 300px; }
+      html[data-hatch-target="charm"] h1 { order: 1; font-size: 40px; margin: 42px 0 0; }
+      html[data-hatch-target="charm"] .subtitle { display: none; }
+      html[data-hatch-target="charm"] .levels { order: 3; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+      html[data-hatch-target="charm"] .level-btn { min-height: 84px; padding: 7px 10px; gap: 8px; border-radius: 22px; }
+      html[data-hatch-target="charm"] .level-btn .mini { width: 46px; height: 46px; }
+      html[data-hatch-target="charm"] .level-btn .lvl { font-size: 12px; }
+      html[data-hatch-target="charm"] .level-btn .name { font-size: 18.5px; line-height: 1.05; }
+      html[data-hatch-target="charm"] .level-btn .desc { font-size: 12px; line-height: 1.25; }
+      html[data-hatch-target="charm"] .free-btn { order: 4; min-height: 56px; font-size: 22px; margin-top: 10px; border-radius: 22px; width: calc(100% - 44px); align-self: center; }
+      html[data-hatch-target="charm"] .home-top { display: none; }
+      html[data-hatch-target="charm"] .round-btn { width: 64px; height: 64px; font-size: 30px; }
+      html[data-hatch-target="charm"] section { justify-content: flex-start; }
+      html[data-hatch-target="charm"] .topbar { position: absolute; top: 44px; left: 44px; right: 44px; width: auto; z-index: 3; }
+      html[data-hatch-target="charm"] .progress { margin-top: 22px; }
+      html[data-hatch-target="charm"] .round-label { display: none; }
+      html[data-hatch-target="charm"] h2.question { display: none; }
+      html[data-hatch-target="charm"] .clock-wrap { width: 204px; margin-top: 68px; }
+      html[data-hatch-target="charm"] .legend { display: none; }
+      html[data-hatch-target="charm"] .message { min-height: 56px; font-size: 18px; padding-top: 4px; }
+      html[data-hatch-target="charm"] .answers { gap: 10px; margin-top: 2px; width: calc(100% - 64px); }
+      html[data-hatch-target="charm"] .next-wrap { width: calc(100% - 64px); }
+      html[data-hatch-target="charm"] .answer-btn { min-height: 88px; border-radius: 20px; }
+      html[data-hatch-target="charm"] .answer-btn .digital { font-size: 34px; }
+      html[data-hatch-target="charm"] .answer-btn .words { font-size: 14px; }
+      html[data-hatch-target="charm"] .next-btn { min-height: 88px; }
+      html[data-hatch-target="charm"] .readout .digital { font-size: 40px; }
+      html[data-hatch-target="charm"] .readout .phrase { font-size: 20px; min-height: 25px; }
+      html[data-hatch-target="charm"] .free-hint { display: none; }
+      html[data-hatch-target="charm"] .free-controls { margin-top: 6px; width: calc(100% - 44px); }
+      html[data-hatch-target="charm"] .end-btns { width: calc(100% - 44px); }
+      html[data-hatch-target="charm"] .free-controls button { min-height: 64px; font-size: 16px; padding: 6px 2px; }
+      html[data-hatch-target="charm"] .free-controls button svg { width: 20px; height: 20px; }
+      html[data-hatch-target="charm"] #screen-free .progress { display: none; }
+      html[data-hatch-target="charm"] #screen-free .clock-wrap { width: 210px; margin-top: 52px; }
+      html[data-hatch-target="charm"] .end-uni { width: 88px; height: 88px; margin-top: 40px; }
+      html[data-hatch-target="charm"] #screen-end h2.question { display: block; font-size: 34px; margin-top: 4px; }
+      html[data-hatch-target="charm"] .end-stars { margin-top: 8px; }
+      html[data-hatch-target="charm"] .end-stars svg { width: 30px; height: 30px; }
+      html[data-hatch-target="charm"] .end-score { font-size: 26px; }
+      html[data-hatch-target="charm"] .end-praise { font-size: 18px; margin-bottom: 12px; }
+      html[data-hatch-target="charm"] .end-btns .next-btn { min-height: 72px; }
+      html[data-hatch-target="charm"] .ghost-btn { min-height: 60px; }
+
+      @media (prefers-reduced-motion: reduce) {
+        .decor span, .dots i.now { animation: none; }
+        .hand.animate { transition: none; }
+        .shake, .pop { animation: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Icon + Uni symbols -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <defs>
+        <symbol id="icon-star" viewBox="0 0 24 24">
+          <path d="M12 2.2l2.95 6.28 6.9.8-5.1 4.72 1.36 6.8L12 17.5l-6.11 3.3 1.36-6.8-5.1-4.72 6.9-.8z"/>
+        </symbol>
+        <symbol id="icon-heart" viewBox="0 0 24 24">
+          <path d="M12 21s-8.2-5.3-10.6-10C-.2 7.4 1.9 3.6 5.7 3.6c2.4 0 4.2 1.4 6.3 3.9 2.1-2.5 3.9-3.9 6.3-3.9 3.8 0 5.9 3.8 4.3 7.4C20.2 15.7 12 21 12 21z"/>
+        </symbol>
+        <symbol id="icon-speaker" viewBox="0 0 24 24">
+          <path d="M4 9.5v5h3.6L13 19V5L7.6 9.5H4z"/>
+          <path d="M15.8 9.2a4 4 0 010 5.6M18.2 6.8a7.4 7.4 0 010 10.4" fill="none" stroke-width="2" stroke-linecap="round" style="stroke:currentColor"/>
+        </symbol>
+        <symbol id="icon-clock" viewBox="0 0 24 24">
+          <path d="M12 2a10 10 0 110 20 10 10 0 010-20zm1 5h-2v6l5.2 3.1 1-1.7-4.2-2.5z"/>
+        </symbol>
+        <symbol id="uni-face" viewBox="0 0 200 200">
+          <!-- mane behind -->
+          <ellipse cx="34" cy="112" rx="26" ry="58" fill="#ff8fc7"/>
+          <ellipse cx="166" cy="112" rx="26" ry="58" fill="#ff8fc7"/>
+          <circle cx="30" cy="162" r="17" fill="#b388ff"/>
+          <circle cx="170" cy="162" r="17" fill="#b388ff"/>
+          <!-- ears -->
+          <path d="M52 62 L40 22 L76 44 Z" fill="#fff" stroke="#f3c6dd" stroke-width="4" stroke-linejoin="round"/>
+          <path d="M148 62 L160 22 L124 44 Z" fill="#fff" stroke="#f3c6dd" stroke-width="4" stroke-linejoin="round"/>
+          <path d="M54 54 L48 34 L68 46 Z" fill="#ffc2dd"/>
+          <path d="M146 54 L152 34 L132 46 Z" fill="#ffc2dd"/>
+          <!-- horn -->
+          <path d="M100 4 L82 62 L118 62 Z" fill="#ffd54f" stroke="#f5a623" stroke-width="4" stroke-linejoin="round"/>
+          <path d="M90 38 L112 30 M86 52 L116 43" stroke="#f5a623" stroke-width="4" stroke-linecap="round"/>
+          <!-- face -->
+          <ellipse cx="100" cy="112" rx="62" ry="66" fill="#fff" stroke="#f3c6dd" stroke-width="4"/>
+          <!-- forelock -->
+          <path d="M46 84 Q52 44 100 42 Q148 44 154 84 Q132 62 116 76 Q104 58 88 74 Q64 60 46 84Z" fill="#ff8fc7"/>
+          <!-- eyeshadow -->
+          <path d="M58 104 Q72 88 88 102 Q72 96 58 104Z" fill="#ce93d8"/>
+          <path d="M142 104 Q128 88 112 102 Q128 96 142 104Z" fill="#90caf9"/>
+          <!-- eyes -->
+          <ellipse cx="73" cy="112" rx="8" ry="11" fill="#3b2145"/>
+          <ellipse cx="127" cy="112" rx="8" ry="11" fill="#3b2145"/>
+          <circle cx="76" cy="107" r="3" fill="#fff"/>
+          <circle cx="130" cy="107" r="3" fill="#fff"/>
+          <path d="M62 104 l-7-5 M138 104 l7-5" stroke="#3b2145" stroke-width="4" stroke-linecap="round"/>
+          <!-- blush -->
+          <ellipse cx="58" cy="134" rx="12" ry="8" fill="#ffb3d9" opacity="0.85"/>
+          <ellipse cx="142" cy="134" rx="12" ry="8" fill="#ffb3d9" opacity="0.85"/>
+          <!-- muzzle -->
+          <ellipse cx="100" cy="150" rx="27" ry="20" fill="#ffe4f1"/>
+          <circle cx="90" cy="146" r="3.2" fill="#e84393"/>
+          <circle cx="110" cy="146" r="3.2" fill="#e84393"/>
+          <path d="M88 156 Q100 166 112 156" fill="none" stroke="#c2185b" stroke-width="4" stroke-linecap="round"/>
+        </symbol>
+      </defs>
+    </svg>
+
+    <div class="decor" aria-hidden="true" id="decor"></div>
+    <div id="confetti" aria-hidden="true"></div>
+
+    <main id="app">
+      <!-- HOME -->
+      <section id="screen-home">
+        <div class="home-top">
+          <button class="round-btn" id="sound-toggle" aria-label="Ligar ou desligar o som">
+            <svg viewBox="0 0 24 24"><use href="#icon-speaker"/><line class="slash" x1="4" y1="20" x2="20" y2="4"/></svg>
+          </button>
+        </div>
+        <div class="hero">
+          <svg class="uni" role="img" aria-label="Uni, a unicórnio"><use href="#uni-face"/></svg>
+          <div class="bubble">Oi, Zoe! Olha o relógio e adivinha a hora!</div>
+        </div>
+        <h1>Que horas são?</h1>
+        <p class="subtitle">Escolhe um nível pra começar</p>
+        <div class="levels" id="levels"></div>
+        <button class="free-btn" id="free-open">
+          <svg><use href="#icon-clock"/></svg>
+          Relógio livre pra mexer
+        </button>
+      </section>
+
+      <!-- GAME -->
+      <section id="screen-game" hidden>
+        <div class="topbar">
+          <button class="round-btn" id="game-back" aria-label="Voltar">←</button>
+          <div class="progress">
+            <div class="dots" id="dots"></div>
+            <div class="round-label" id="round-label"></div>
+          </div>
+          <button class="round-btn" id="help-btn" aria-label="Ajuda da Uni">?</button>
+        </div>
+        <h2 class="question">Que horas são, Zoe?</h2>
+        <div class="clock-wrap" id="game-clock" role="img" aria-label="Relógio analógico"></div>
+        <div class="legend" aria-hidden="true">
+          <span class="chip"><span class="bar hour"></span> curtinho rosa = hora</span>
+          <span class="chip"><span class="bar minute"></span> compridão azul = minutos</span>
+        </div>
+        <div class="message" id="message" aria-live="polite"></div>
+        <div class="answers" id="answers"></div>
+        <div class="next-wrap" id="next-wrap" hidden>
+          <button class="next-btn" id="next-btn">Próxima →</button>
+        </div>
+      </section>
+
+      <!-- FREE CLOCK -->
+      <section id="screen-free" hidden>
+        <div class="topbar">
+          <button class="round-btn" id="free-back" aria-label="Voltar">←</button>
+          <div class="progress"><div class="round-label">Relógio livre</div></div>
+          <span style="width:52px"></span>
+        </div>
+        <div class="clock-wrap" id="free-clock" role="img" aria-label="Relógio livre: arrasta pra mudar a hora"></div>
+        <div class="readout">
+          <div class="digital" id="free-digital">12:00</div>
+          <div class="phrase" id="free-phrase"></div>
+        </div>
+        <p class="free-hint">Arrasta o ponteiro compridão azul em volta do relógio!</p>
+        <div class="free-controls">
+          <button id="free-now"><svg><use href="#icon-clock"/></svg>Agora<small>de verdade</small></button>
+          <button id="free-plus5">+5<small>minutos</small></button>
+          <button id="free-plus1h">+1<small>hora</small></button>
+          <button id="free-speak"><svg><use href="#icon-speaker"/></svg>Ouvir<small>a Uni fala</small></button>
+        </div>
+      </section>
+
+      <!-- END -->
+      <section id="screen-end" hidden>
+        <svg class="end-uni" role="img" aria-label="Uni, a unicórnio"><use href="#uni-face"/></svg>
+        <h2 class="question" id="end-title">Muito bem, Zoe!</h2>
+        <div class="end-stars" id="end-stars"></div>
+        <div class="end-score" id="end-score"></div>
+        <p class="end-praise" id="end-praise"></p>
+        <div class="end-btns">
+          <button class="next-btn" id="again-btn">Jogar de novo</button>
+          <button class="ghost-btn" id="levels-btn">Escolher outro nível</button>
+        </div>
+      </section>
+    </main>
+    <script>
+      "use strict";
+
+      /* ---------- Charm scaling ---------- */
+      function fitCharm() {
+        if (document.documentElement.dataset.hatchTarget !== "charm") return;
+        var s = Math.min(window.innerWidth, window.innerHeight) / 480;
+        document.documentElement.style.setProperty("--charm-scale", s);
+      }
+      window.addEventListener("resize", fitCharm);
+      fitCharm();
+      if (document.documentElement.dataset.hatchTarget === "charm") {
+        document.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+      }
+
+      /* ---------- Decorative background ---------- */
+      (function decor() {
+        var box = document.getElementById("decor");
+        var glyphs = ["★", "♥", "●", "★", "♥"];
+        var colors = ["#e84393", "#7c4dff", "#0097b8", "#f5a623", "#ff8fc7"];
+        for (var i = 0; i < 22; i++) {
+          var s = document.createElement("span");
+          s.textContent = glyphs[i % glyphs.length];
+          s.style.left = (3 + Math.random() * 88) + "%";
+          s.style.top = (3 + Math.random() * 88) + "%";
+          s.style.fontSize = (14 + Math.random() * 26) + "px";
+          s.style.color = colors[i % colors.length];
+          s.style.animationDelay = (Math.random() * 6) + "s";
+          box.appendChild(s);
+        }
+      })();
+
+      /* ---------- Sound (gentle chimes) ---------- */
+      var audioCtx = null, masterGain = null, soundOn = true;
+      function ensureAudio() {
+        if (audioCtx) { if (audioCtx.state === "suspended") audioCtx.resume(); return; }
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        audioCtx = new AC();
+        masterGain = audioCtx.createGain();
+        masterGain.gain.value = 0.4;
+        masterGain.connect(audioCtx.destination);
+      }
+      document.addEventListener("pointerdown", ensureAudio);
+      function tone(freq, delay, dur, vol) {
+        if (!soundOn || !audioCtx) return;
+        var t = audioCtx.currentTime + (delay || 0);
+        var osc = audioCtx.createOscillator();
+        var g = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = freq;
+        g.gain.setValueAtTime(0, t);
+        g.gain.linearRampToValueAtTime(vol || 0.5, t + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        osc.connect(g); g.connect(masterGain);
+        osc.start(t); osc.stop(t + dur + 0.05);
+      }
+      function sndCorrect() { tone(659, 0, 0.35); tone(784, 0.12, 0.35); tone(1047, 0.24, 0.55); }
+      function sndWrong() { tone(262, 0, 0.3, 0.35); tone(220, 0.16, 0.4, 0.35); }
+      function sndClick() { tone(740, 0, 0.12, 0.3); }
+      function sndFanfare() { [523, 659, 784, 1047, 784, 1047].forEach(function (f, i) { tone(f, i * 0.16, 0.5); }); }
+
+      document.getElementById("sound-toggle").addEventListener("click", function () {
+        soundOn = !soundOn;
+        this.classList.toggle("off", !soundOn);
+        this.setAttribute("aria-label", soundOn ? "Desligar o som" : "Ligar o som");
+        if (soundOn) { ensureAudio(); sndClick(); }
+      });
+
+      /* ---------- Confetti ---------- */
+      var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      function confetti(n) {
+        if (reducedMotion) return;
+        var box = document.getElementById("confetti");
+        var glyphs = ["♥", "★", "●", "♥", "★"];
+        var colors = ["#e84393", "#7c4dff", "#0097b8", "#f5a623", "#1faa59", "#ff8fc7"];
+        for (var i = 0; i < n; i++) {
+          var s = document.createElement("span");
+          s.textContent = glyphs[Math.floor(Math.random() * glyphs.length)];
+          s.style.left = (Math.random() * 98) + "%";
+          s.style.fontSize = (16 + Math.random() * 24) + "px";
+          s.style.color = colors[Math.floor(Math.random() * colors.length)];
+          s.style.animationDuration = (1.6 + Math.random() * 1.6) + "s";
+          s.style.animationDelay = (Math.random() * 0.5) + "s";
+          box.appendChild(s);
+          (function (el) { setTimeout(function () { el.remove(); }, 4200); })(s);
+        }
+      }
+
+      /* ---------- Time words (Portuguese) ---------- */
+      var HOUR_WORDS = ["doze", "uma", "duas", "três", "quatro", "cinco", "seis", "sete", "oito", "nove", "dez", "onze"];
+      var MIN_WORDS = { 5: "cinco", 10: "dez", 15: "quinze", 20: "vinte", 25: "vinte e cinco", 30: "meia", 35: "trinta e cinco", 40: "quarenta", 45: "quarenta e cinco", 50: "cinquenta", 55: "cinquenta e cinco" };
+      function digital(h, m) { return h + ":" + (m < 10 ? "0" + m : m); }
+      function shortWords(h, m) {
+        if (m === 0) return h === 1 ? "1 hora" : h + " horas";
+        if (m === 30) return h + " e meia";
+        return h + " e " + m;
+      }
+      function phrase(h, m) {
+        var base = h === 1 ? "É uma hora" : "São " + HOUR_WORDS[h % 12] + " horas";
+        if (m === 0) return base + " certinho";
+        if (m === 30) return base + " e meia";
+        var w = MIN_WORDS[m];
+        if (w) return base + " e " + w;
+        return base + " e " + m + " minutos";
+      }
+
+      /* ---------- Clock builder (SVG) ---------- */
+      var NS = "http://www.w3.org/2000/svg";
+      var NUM_COLORS = ["#e84393", "#7c4dff", "#0097b8", "#f07f13", "#1faa59", "#d6336c"];
+      var clockSeq = 0;
+      function el(tag, attrs) {
+        var e = document.createElementNS(NS, tag);
+        for (var k in attrs) e.setAttribute(k, attrs[k]);
+        return e;
+      }
+      function buildClock(container, opts) {
+        opts = opts || {};
+        var id = "rim" + (++clockSeq);
+        var svg = el("svg", { viewBox: "0 0 300 300", "aria-hidden": "true" });
+        var defs = el("defs", {});
+        var grad = el("linearGradient", { id: id, x1: "0", y1: "0", x2: "1", y2: "1" });
+        [["0%", "#ff8fc7"], ["55%", "#b388ff"], ["100%", "#64c8e8"]].forEach(function (stop) {
+          grad.appendChild(el("stop", { offset: stop[0], "stop-color": stop[1] }));
+        });
+        defs.appendChild(grad);
+        svg.appendChild(defs);
+        svg.appendChild(el("circle", { cx: 150, cy: 150, r: 147, fill: "url(#" + id + ")" }));
+        svg.appendChild(el("circle", { cx: 150, cy: 150, r: 131, fill: "#ffffff" }));
+        svg.appendChild(el("circle", { cx: 150, cy: 150, r: 131, fill: "none", stroke: "#f6dff0", "stroke-width": 3 }));
+
+        for (var i = 0; i < 60; i++) {
+          var a = (i * 6 - 90) * Math.PI / 180;
+          var hourTick = i % 5 === 0;
+          var r1 = hourTick ? 116 : 122, r2 = 128;
+          svg.appendChild(el("line", {
+            x1: 150 + r1 * Math.cos(a), y1: 150 + r1 * Math.sin(a),
+            x2: 150 + r2 * Math.cos(a), y2: 150 + r2 * Math.sin(a),
+            stroke: hourTick ? "#c9a6dd" : "#ecd9f5",
+            "stroke-width": hourTick ? 5 : 2.5, "stroke-linecap": "round"
+          }));
+        }
+        for (var n = 1; n <= 12; n++) {
+          var na = (n * 30 - 90) * Math.PI / 180;
+          var nx = 150 + 98 * Math.cos(na), ny = 150 + 98 * Math.sin(na);
+          if (opts.numbers === false) {
+            svg.appendChild(el("circle", { cx: nx, cy: ny, r: 9, fill: NUM_COLORS[(n - 1) % NUM_COLORS.length] }));
+          } else {
+            var t = el("text", {
+              x: nx, y: ny, "text-anchor": "middle", "dominant-baseline": "central",
+              "font-family": "'Baloo 2', sans-serif", "font-size": 37, "font-weight": 800,
+              fill: NUM_COLORS[(n - 1) % NUM_COLORS.length]
+            });
+            t.textContent = n;
+            svg.appendChild(t);
+          }
+        }
+
+        function handPath(len, w, color) {
+          var g = el("g", { "class": "hand" });
+          g.appendChild(el("path", {
+            d: "M " + (150 - w) + " 170 L " + (150 - w * 0.55) + " " + (164 - len) + " Q 150 " + (146 - len) + " " + (150 + w * 0.55) + " " + (164 - len) + " L " + (150 + w) + " 170 Q 150 180 " + (150 - w) + " 170 Z",
+            fill: color, stroke: "#ffffff", "stroke-width": 3, "stroke-linejoin": "round"
+          }));
+          return g;
+        }
+        var hourG = handPath(76, 13, "#e84393");
+        var heart = el("path", {
+          d: "M0 6 C -8 -3 -16 2 -12 9 C -9 14 0 19 0 19 C 0 19 9 14 12 9 C 16 2 8 -3 0 6 Z",
+          fill: "#ffffff", transform: "translate(150,88) scale(0.85)"
+        });
+        hourG.appendChild(heart);
+        var minuteG = handPath(112, 9, "#0097b8");
+        var star = el("path", {
+          d: "M0 -11 L3 -3.5 L11 -3 L4.8 2 L6.8 10 L0 5.6 L-6.8 10 L-4.8 2 L-11 -3 L-3 -3.5 Z",
+          fill: "#ffffff", transform: "translate(150,58)"
+        });
+        minuteG.appendChild(star);
+        svg.appendChild(hourG);
+        svg.appendChild(minuteG);
+        svg.appendChild(el("circle", { cx: 150, cy: 150, r: 13, fill: "#ffd54f", stroke: "#ffffff", "stroke-width": 4 }));
+        svg.appendChild(el("circle", { cx: 150, cy: 150, r: 4.5, fill: "#c2185b" }));
+        container.appendChild(svg);
+
+        var curH = 0, curM = 0;
+        function rotate(g, cur, target, animate) {
+          var next = target;
+          if (animate) {
+            var delta = ((target - cur) % 360 + 360) % 360;
+            next = cur + delta;
+          }
+          g.classList.toggle("animate", !!animate);
+          g.style.transform = "rotate(" + next + "deg)";
+          return next;
+        }
+        return {
+          svg: svg, hourG: hourG, minuteG: minuteG,
+          setTime: function (h, m, animate) {
+            curH = rotate(hourG, curH, ((h % 12) + m / 60) * 30, animate);
+            curM = rotate(minuteG, curM, m * 6, animate);
+          },
+          highlight: function (which) {
+            hourG.classList.toggle("dim", which === "minute");
+            minuteG.classList.toggle("dim", which === "hour");
+            hourG.classList.toggle("glow-hour", which === "hour");
+            minuteG.classList.toggle("glow-minute", which === "minute");
+          },
+          clearHighlight: function () {
+            hourG.classList.remove("dim", "glow-hour");
+            minuteG.classList.remove("dim", "glow-minute");
+          }
+        };
+      }
+
+      /* ---------- Screens ---------- */
+      var screens = {
+        home: document.getElementById("screen-home"),
+        game: document.getElementById("screen-game"),
+        free: document.getElementById("screen-free"),
+        end: document.getElementById("screen-end")
+      };
+      function show(name) {
+        for (var k in screens) screens[k].hidden = k !== name;
+        window.scrollTo(0, 0);
+      }
+
+      /* ---------- Levels & home ---------- */
+      var LEVELS = [
+        { name: "Horas certinhas", desc: "O compridão fica no 12", minutes: [0], example: [3, 0] },
+        { name: "E meia", desc: "Hora certinha e meia hora", minutes: [0, 30], example: [3, 30] },
+        { name: "Quartinhos", desc: "E quinze, meia e 45", minutes: [0, 15, 30, 45], example: [3, 15] },
+        { name: "De 5 em 5", desc: "Desafio dos minutinhos", minutes: [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55], example: [3, 25] }
+      ];
+      var levelsBox = document.getElementById("levels");
+      LEVELS.forEach(function (lv, i) {
+        var btn = document.createElement("button");
+        btn.className = "level-btn";
+        btn.setAttribute("aria-label", "Nível " + (i + 1) + ": " + lv.name);
+        var mini = document.createElement("span");
+        mini.className = "mini";
+        var text = document.createElement("span");
+        text.innerHTML = '<span class="lvl">Nível ' + (i + 1) + '</span>' +
+          '<span class="name" style="display:block">' + lv.name + '</span>' +
+          '<span class="desc" style="display:block">' + lv.desc + '</span>';
+        btn.appendChild(mini);
+        btn.appendChild(text);
+        levelsBox.appendChild(btn);
+        buildClock(mini, { numbers: false }).setTime(lv.example[0], lv.example[1], false);
+        btn.addEventListener("click", function () { ensureAudio(); sndClick(); startGame(i); });
+      });
+
+      /* ---------- Game ---------- */
+      var gameClock = buildClock(document.getElementById("game-clock"));
+      var messageEl = document.getElementById("message");
+      var answersEl = document.getElementById("answers");
+      var nextWrap = document.getElementById("next-wrap");
+      var dotsEl = document.getElementById("dots");
+      var roundLabel = document.getElementById("round-label");
+      var ROUNDS = 10;
+      var PRAISE = ["Muito bem, Zoe!", "Isso aí!", "Acertou!", "Que esperta!", "Perfeito!", "Uhuuul!"];
+
+      var levelIdx = 0, rounds = [], roundIdx = 0, stars = 0;
+      var attempts = 0, hintStep = 0, locked = false;
+
+      function shuffle(arr) {
+        for (var i = arr.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+        }
+        return arr;
+      }
+      function normTime(h, m) {
+        while (m >= 60) { m -= 60; h += 1; }
+        while (m < 0) { m += 60; h -= 1; }
+        h = ((h - 1) % 12 + 12) % 12 + 1;
+        return { h: h, m: m };
+      }
+      function makeOptions(t, lv) {
+        var step = lv.minutes.length > 1 ? lv.minutes[1] - lv.minutes[0] : 0;
+        var hourOff = [normTime(t.h + 1, t.m), normTime(t.h - 1, t.m), normTime(t.h + 2, t.m), normTime(t.h - 2, t.m)];
+        var minOff = step ? [normTime(t.h, t.m + step), normTime(t.h, t.m - step), normTime(t.h + 1, t.m + step), normTime(t.h - 1, t.m - step)] : [];
+        shuffle(hourOff); shuffle(minOff);
+        var picks = [];
+        if (minOff.length && Math.random() < 0.75) { picks.push(minOff[0]); picks.push(hourOff[0]); }
+        else { picks.push(hourOff[0]); picks.push(hourOff[1]); }
+        var seen = {};
+        seen[t.h + ":" + t.m] = true;
+        picks = picks.filter(function (p) {
+          var k = p.h + ":" + p.m;
+          if (seen[k]) return false;
+          seen[k] = true;
+          return true;
+        });
+        var pool = shuffle(hourOff.concat(minOff));
+        while (picks.length < 2 && pool.length) {
+          var p = pool.pop(), k = p.h + ":" + p.m;
+          if (!seen[k]) { seen[k] = true; picks.push(p); }
+        }
+        return shuffle(picks.concat([t]));
+      }
+
+      function startGame(idx) {
+        levelIdx = idx;
+        var lv = LEVELS[idx];
+        var pool = [];
+        for (var h = 1; h <= 12; h++) lv.minutes.forEach(function (m) { pool.push({ h: h, m: m }); });
+        rounds = shuffle(pool).slice(0, ROUNDS);
+        roundIdx = 0; stars = 0;
+        show("game");
+        renderRound(true);
+      }
+
+      function renderDots() {
+        dotsEl.innerHTML = "";
+        for (var i = 0; i < ROUNDS; i++) {
+          var d = document.createElement("i");
+          if (i < roundIdx || (i === roundIdx && locked)) { d.className = "done"; d.textContent = "★"; }
+          else if (i === roundIdx) d.className = "now";
+          dotsEl.appendChild(d);
+        }
+        roundLabel.textContent = "Rodada " + (roundIdx + 1) + " de " + ROUNDS + "  ·  ★ " + stars;
+      }
+
+      function setMessage(text, kind) {
+        messageEl.textContent = text;
+        messageEl.className = "message" + (kind ? " " + kind : "");
+      }
+
+      function explain(t) {
+        var minNum = t.m === 0 ? 12 : t.m / 5;
+        var nextH = t.h === 12 ? 1 : t.h + 1;
+        if (t.m === 0) return "O curtinho está no " + t.h + " e o compridão está no 12: " + phrase(t.h, t.m).toLowerCase() + "!";
+        return "O curtinho já passou do " + t.h + " (indo pro " + nextH + ") e o compridão está no " + minNum + ": " + phrase(t.h, t.m).toLowerCase() + "!";
+      }
+
+      function renderRound(first) {
+        attempts = 0; hintStep = 0; locked = false;
+        gameClock.clearHighlight();
+        var t = rounds[roundIdx];
+        gameClock.setTime(t.h, t.m, !first);
+        if (first) gameClock.setTime(t.h, t.m, true);
+        setMessage(document.documentElement.dataset.hatchTarget === "charm" ? "Que horas são, Zoe?" : "Toca na hora certa!");
+        nextWrap.hidden = true;
+        answersEl.hidden = false;
+        answersEl.innerHTML = "";
+        makeOptions(t, LEVELS[levelIdx]).forEach(function (opt) {
+          var btn = document.createElement("button");
+          btn.className = "answer-btn";
+          btn.innerHTML = '<span class="digital">' + digital(opt.h, opt.m) + '</span>' +
+                          '<span class="words">' + shortWords(opt.h, opt.m) + '</span>';
+          btn.setAttribute("aria-label", digital(opt.h, opt.m) + ", " + shortWords(opt.h, opt.m));
+          btn.addEventListener("click", function () { choose(btn, opt); });
+          answersEl.appendChild(btn);
+        });
+        renderDots();
+      }
+
+      function choose(btn, opt) {
+        if (locked || btn.disabled) return;
+        var t = rounds[roundIdx];
+        if (opt.h === t.h && opt.m === t.m) {
+          locked = true;
+          if (attempts === 0) stars++;
+          gameClock.clearHighlight();
+          btn.classList.add("correct", "pop");
+          Array.prototype.forEach.call(answersEl.children, function (b) { b.disabled = true; });
+          sndCorrect();
+          confetti(attempts === 0 ? 34 : 18);
+          setMessage(PRAISE[Math.floor(Math.random() * PRAISE.length)] + " " + explain(t), "good");
+          renderDots();
+          setTimeout(function () {
+            if (!locked) return;
+            answersEl.hidden = true;
+            nextWrap.hidden = false;
+            document.getElementById("next-btn").textContent = roundIdx === ROUNDS - 1 ? "Ver as estrelas ★" : "Próxima →";
+          }, 900);
+        } else {
+          attempts++;
+          btn.disabled = true;
+          btn.classList.add("wrong", "shake");
+          sndWrong();
+          if (opt.h !== t.h && opt.m === t.m) {
+            gameClock.highlight("hour");
+            setMessage("Quase! Olha o ponteiro curtinho rosa: perto de qual número ele está?", "try");
+          } else if (opt.h === t.h && opt.m !== t.m) {
+            gameClock.highlight("minute");
+            setMessage("A hora você acertou! Agora olha o compridão azul: em qual número ele está?", "try");
+          } else {
+            setMessage("Quase! Olha primeiro o curtinho rosa, depois o compridão azul.", "try");
+          }
+        }
+      }
+
+      document.getElementById("next-btn").addEventListener("click", function () {
+        sndClick();
+        roundIdx++;
+        if (roundIdx >= ROUNDS) showEnd();
+        else renderRound(false);
+      });
+      document.getElementById("game-back").addEventListener("click", function () { sndClick(); show("home"); });
+
+      document.getElementById("help-btn").addEventListener("click", function () {
+        if (locked) return;
+        sndClick();
+        var t = rounds[roundIdx];
+        hintStep++;
+        if (hintStep === 1) {
+          gameClock.highlight("hour");
+          setMessage("Ajuda da Uni: o curtinho rosa mostra a hora. Perto de qual número ele está?");
+        } else {
+          gameClock.highlight("minute");
+          var minNum = t.m === 0 ? 12 : t.m / 5;
+          var minPart = t.m === 0 ? "no 12 é hora certinha" :
+                        t.m === 30 ? "no 6 é e meia" :
+                        t.m === 15 ? "no 3 é e quinze" :
+                        t.m === 45 ? "no 9 é e quarenta e cinco" :
+                        "no " + minNum + " é e " + t.m + " minutos";
+          setMessage("E o compridão azul mostra os minutos: " + minPart + ". Agora tenta!");
+          hintStep = 0;
+        }
+      });
+
+      function showEnd() {
+        show("end");
+        var title = stars >= 9 ? "Você é uma estrela do relógio!" :
+                    stars >= 7 ? "Muito bem, Zoe!" :
+                    stars >= 4 ? "Bom trabalho, Zoe!" : "Boa tentativa, Zoe!";
+        document.getElementById("end-title").textContent = title;
+        var starsBox = document.getElementById("end-stars");
+        starsBox.innerHTML = "";
+        for (var i = 0; i < ROUNDS; i++) {
+          var s = document.createElementNS(NS, "svg");
+          if (i < stars) s.setAttribute("class", "on");
+          var use = document.createElementNS(NS, "use");
+          use.setAttribute("href", "#icon-star");
+          s.appendChild(use);
+          starsBox.appendChild(s);
+        }
+        document.getElementById("end-score").textContent = stars + " de " + ROUNDS + " estrelas";
+        document.getElementById("end-praise").textContent =
+          stars >= 9 ? "Você já sabe ler as horas quase sem ajuda. A Uni está orgulhosa!" :
+          stars >= 7 ? "Quase todas de primeira! Quer tentar o próximo nível?" :
+          stars >= 4 ? "Você está aprendendo rapidinho. Joga de novo pra pegar mais estrelas!" :
+          "Ler o relógio é difícil mesmo. Brinca no relógio livre e tenta de novo!";
+        sndFanfare();
+        confetti(80);
+      }
+      document.getElementById("again-btn").addEventListener("click", function () { sndClick(); startGame(levelIdx); });
+      document.getElementById("levels-btn").addEventListener("click", function () { sndClick(); show("home"); });
+
+      /* ---------- Free clock ---------- */
+      var freeClock = buildClock(document.getElementById("free-clock"));
+      var freeDigital = document.getElementById("free-digital");
+      var freePhrase = document.getElementById("free-phrase");
+      var freeH = 12, freeM = 0;
+      function updateFree(animate) {
+        freeClock.setTime(freeH, freeM, !!animate);
+        freeDigital.textContent = digital(freeH, freeM);
+        freePhrase.textContent = phrase(freeH, freeM) + "!";
+      }
+      function setFreeNow() {
+        var now = new Date();
+        freeH = now.getHours() % 12; if (freeH === 0) freeH = 12;
+        freeM = now.getMinutes();
+        updateFree(true);
+      }
+      document.getElementById("free-open").addEventListener("click", function () {
+        ensureAudio(); sndClick(); show("free"); setFreeNow();
+      });
+      document.getElementById("free-back").addEventListener("click", function () { sndClick(); show("home"); });
+      document.getElementById("free-now").addEventListener("click", function () { sndClick(); setFreeNow(); });
+      document.getElementById("free-plus5").addEventListener("click", function () {
+        sndClick();
+        var t = normTime(freeH, Math.round(freeM / 5) * 5 + 5);
+        freeH = t.h; freeM = t.m; updateFree(true);
+      });
+      document.getElementById("free-plus1h").addEventListener("click", function () {
+        sndClick();
+        freeH = normTime(freeH + 1, freeM).h; updateFree(true);
+      });
+      document.getElementById("free-speak").addEventListener("click", function () {
+        sndClick();
+        if (!("speechSynthesis" in window)) return;
+        window.speechSynthesis.cancel();
+        var u = new SpeechSynthesisUtterance(phrase(freeH, freeM));
+        u.lang = "pt-BR";
+        u.rate = 0.92;
+        window.speechSynthesis.speak(u);
+      });
+
+      /* Drag the minute hand around the free clock */
+      (function dragFree() {
+        var wrap = document.getElementById("free-clock");
+        var dragging = false, prevM = null;
+        function minuteFromEvent(e) {
+          var r = wrap.getBoundingClientRect();
+          var dx = e.clientX - (r.left + r.width / 2);
+          var dy = e.clientY - (r.top + r.height / 2);
+          var deg = Math.atan2(dx, -dy) * 180 / Math.PI;
+          if (deg < 0) deg += 360;
+          return (Math.round(deg / 30) * 5) % 60;
+        }
+        wrap.addEventListener("pointerdown", function (e) {
+          dragging = true; prevM = freeM;
+          wrap.setPointerCapture(e.pointerId);
+          move(e);
+        });
+        wrap.addEventListener("pointermove", function (e) { if (dragging) move(e); });
+        wrap.addEventListener("pointerup", function () { dragging = false; prevM = null; });
+        wrap.addEventListener("pointercancel", function () { dragging = false; prevM = null; });
+        function move(e) {
+          var m = minuteFromEvent(e);
+          if (prevM !== null) {
+            if (prevM >= 50 && m <= 10) freeH = normTime(freeH + 1, 0).h;
+            else if (prevM <= 10 && m >= 50) freeH = normTime(freeH - 1, 0).h;
+          }
+          if (m !== freeM) { freeM = m; tone(880, 0, 0.06, 0.12); }
+          prevM = m;
+          updateFree(false);
+        }
+      })();
+
+      updateFree(false);
+    </script>
+  </body>
+</html>
