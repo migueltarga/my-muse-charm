@@ -111,45 +111,69 @@
       }
       .pill.stars { color: #d98a00; min-width: 92px; text-align: center; }
 
-      .clue-row { display: flex; align-items: center; justify-content: center; gap: 18px; margin-top: 14px; }
-      .clue-pic {
-        width: 96px; height: 96px; flex: none; border-radius: 50%;
-        background: #fff; display: flex; align-items: center; justify-content: center;
-        font-size: 58px; line-height: 1;
-        box-shadow: 0 6px 0 rgba(190, 90, 160, .22), inset 0 0 0 4px #ffd9ec;
+      /* Hidden words as dashes */
+      .hidden-words {
+        display: flex; flex-wrap: wrap; justify-content: center; align-content: flex-start;
+        gap: 10px; margin-top: 16px; padding-top: 7px;
       }
-      .clue-txt { text-align: left; }
-      .clue-pt { font-family: "Fredoka", sans-serif; font-size: clamp(34px, 9vw, 44px); font-weight: 600; color: #4a2b6b; line-height: 1.05; }
-      .clue-ask { font-size: 17px; font-weight: 800; color: #8a6bb5; }
-
-      .slots { display: flex; justify-content: center; gap: 8px; margin-top: 18px; padding: 0 2px; }
-      .slot {
-        flex: 1; max-width: 70px; aspect-ratio: .86; border-radius: 16px;
-        border: 4px dashed #b79ce0; background: rgba(255,255,255,.55);
-        display: flex; align-items: center; justify-content: center;
-        font-family: "Fredoka", sans-serif; font-weight: 700;
-        font-size: clamp(34px, 9vw, 46px); color: #4a2b6b;
+      .hw-chip {
+        position: relative; display: flex; align-items: center; gap: 5px;
+        min-height: 50px; padding: 6px 15px; border-radius: 16px;
+        background: rgba(255,255,255,.75); border: 3px dashed #b79ce0;
+        font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 22px; color: #4a2b6b;
+        white-space: nowrap;
       }
-      .slot.filled { border-style: solid; border-color: rgba(74,43,107,.18); animation: pop .18s ease; }
-      .slot.next { border-color: #e84393; background: #fff0f7; }
-      .slots.shake { animation: shake .45s ease; }
-      .slots.good .slot { background: #c9f5d4 !important; border-color: #37b24d; color: #1e7a34; animation: bounce .5s ease; }
+      .hw-dash { width: 17px; height: 24px; border-bottom: 4px solid #b79ce0; border-radius: 2px; }
+      .hw-count {
+        position: absolute; top: -10px; right: -8px; min-width: 20px; height: 20px; padding: 0 5px;
+        border-radius: 999px; background: #6c4bd8; color: #fff;
+        font-family: "Nunito", sans-serif; font-weight: 900; font-size: 12.5px; line-height: 20px; text-align: center;
+        box-shadow: 0 2px 0 rgba(74,43,107,.25);
+      }
+      .hw-chip.found {
+        background: #c9f5d4; border: 3px solid #37b24d; color: #1e7a34;
+        animation: pop .35s ease;
+      }
       @keyframes pop { 0% { transform: scale(.7); } 60% { transform: scale(1.12); } 100% { transform: scale(1); } }
       @keyframes shake { 0%,100% { transform: translateX(0); } 20% { transform: translateX(-9px); } 40% { transform: translateX(9px); } 60% { transform: translateX(-6px); } 80% { transform: translateX(6px); } }
-      @keyframes bounce { 0% { transform: translateY(0); } 40% { transform: translateY(-14px); } 100% { transform: translateY(0); } }
+
+      /* Word builder */
+      .builder {
+        margin-top: 16px; min-height: 80px; padding: 10px 12px;
+        border: 4px dashed #e8a9cd; border-radius: 24px; background: rgba(255,255,255,.55);
+        display: flex; align-items: center; justify-content: center; gap: 8px;
+      }
+      .builder.shake { animation: shake .45s ease; }
+      .builder-empty {
+        font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 30px;
+        color: #c9a8e0; letter-spacing: 6px; line-height: 1;
+      }
+      .built-tile {
+        flex: 1 1 0; min-width: 0; max-width: 58px; height: 58px; padding: 0; border-radius: 16px;
+        font-family: "Fredoka", sans-serif; font-weight: 700; font-size: 36px; color: #4a2b6b;
+        box-shadow: 0 5px 0 rgba(74,43,107,.20); animation: pop .18s ease;
+        transition: transform .08s ease, box-shadow .08s ease;
+      }
+      .built-tile:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(74,43,107,.20); }
+      .built-next {
+        flex: 0 0 42px; height: 58px; border-radius: 16px; border: 3px dashed #d8b7e8;
+        display: flex; align-items: flex-end; justify-content: center; padding-bottom: 7px;
+        color: #b79ce0; font-size: 26px; font-weight: 900; line-height: 1;
+      }
 
       .message {
         min-height: 34px; margin-top: 10px; text-align: center;
         font-size: clamp(19px, 5.2vw, 23px); font-weight: 900; color: #b0307a; line-height: 1.25;
       }
 
+      /* Letter tray */
       .tiles {
         flex: 1; min-height: 0; display: flex; flex-wrap: wrap;
-        gap: 14px; align-content: center; justify-content: center; margin-top: 6px;
+        gap: 14px; align-content: center; justify-content: center; margin-top: 4px;
       }
       .tile {
         width: calc((100% - 28px) / 3);
-        height: clamp(80px, 14.5dvh, 124px); border-radius: 24px;
+        height: clamp(78px, 14dvh, 122px); border-radius: 24px;
         font-family: "Fredoka", sans-serif; font-weight: 700;
         font-size: clamp(46px, 12vw, 62px); color: #4a2b6b;
         box-shadow: 0 7px 0 rgba(74,43,107,.20);
@@ -163,17 +187,41 @@
         to   { box-shadow: 0 7px 0 rgba(74,43,107,.20), 0 0 0 9px rgba(255,183,3,.75); transform: scale(1.07); }
       }
 
-      .actions { display: flex; gap: 12px; margin-top: 14px; }
+      .actions { display: flex; gap: 10px; margin-top: 14px; }
       .action-btn {
-        flex: 1; min-height: 68px; border-radius: 20px; background: #fff;
-        font-size: clamp(18px, 5vw, 21px); font-weight: 900; color: #6c4bd8;
+        flex: 1; min-width: 0; min-height: 72px; border-radius: 20px; background: #fff;
+        font-size: 16.5px; font-weight: 900; color: #6c4bd8;
         box-shadow: 0 6px 0 rgba(140, 100, 200, .28);
-        display: flex; align-items: center; justify-content: center; gap: 7px; padding: 6px 4px;
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 6px 2px;
         transition: transform .08s ease, box-shadow .08s ease;
       }
       .action-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(140,100,200,.28); }
-      .action-btn .ic { font-size: 24px; line-height: 1; }
+      .action-btn .ic { font-size: 25px; line-height: 1.1; }
       .action-btn.help { color: #b0307a; }
+      .action-btn.check {
+        flex: 1.3; color: #fff; font-size: 19px;
+        background: linear-gradient(135deg, #51cf66, #2b8a3e);
+        box-shadow: 0 6px 0 rgba(43, 138, 62, .45);
+      }
+      .action-btn.check:active { box-shadow: 0 2px 0 rgba(43,138,62,.45); }
+
+      /* Found-word celebration */
+      .celebrate {
+        position: absolute; inset: 0; z-index: 40; display: none;
+        align-items: center; justify-content: center; pointer-events: none;
+        background: rgba(74, 43, 107, .14);
+      }
+      .celebrate.show { display: flex; }
+      .celebrate-card {
+        background: #fff; border-radius: 32px; padding: 20px 42px 26px; text-align: center;
+        box-shadow: 0 18px 44px rgba(122, 63, 160, .35);
+        animation: celPop .38s cubic-bezier(.2, 1.6, .4, 1);
+      }
+      @keyframes celPop { from { transform: scale(.5) rotate(-4deg); opacity: 0; } to { transform: scale(1) rotate(0); opacity: 1; } }
+      .cel-tag { font-weight: 900; color: #d98a00; font-size: 20px; }
+      .cel-pic { font-size: 92px; line-height: 1.18; }
+      .cel-word { font-family: "Fredoka", sans-serif; font-weight: 700; font-size: 54px; color: #e84393; letter-spacing: 2px; line-height: 1; }
+      .cel-pt { font-size: 27px; font-weight: 900; color: #5b3a86; margin-top: 5px; }
 
       /* ---------- End ---------- */
       #endScreen { justify-content: center; align-items: center; text-align: center; gap: 14px; }
@@ -182,12 +230,13 @@
       .end-stars { font-size: 40px; letter-spacing: 6px; line-height: 1.1; }
       .end-stars span { display: inline-block; animation: starIn .5s ease backwards; }
       @keyframes starIn { from { transform: scale(0) rotate(-40deg); } to { transform: scale(1) rotate(0); } }
-      .end-words { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; max-width: 460px; }
+      .end-words { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; max-width: 480px; }
       .word-chip {
         background: #fff; border-radius: 999px; padding: 8px 18px;
         font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 22px; color: #4a2b6b;
         box-shadow: 0 4px 0 rgba(140,100,200,.22);
       }
+      .word-chip.bonus { background: #fff3bf; }
       .end-btns { display: flex; gap: 14px; width: 100%; margin-top: 8px; }
       .end-btn {
         flex: 1; min-height: 92px; border-radius: 26px; color: #fff; padding: 12px 10px;
@@ -209,7 +258,7 @@
         position: fixed; left: 50%; top: 50%;
         width: 480px; height: 480px; max-width: none; margin: 0; border-radius: 0;
         box-shadow: none;
-        padding: 32px 48px 16px;
+        padding: 30px 48px 14px;
         transform: translate(-50%, -50%) scale(var(--charm-scale, 1));
       }
       html[data-hatch-target="charm"] #menuScreen { gap: 11px; }
@@ -222,26 +271,33 @@
       html[data-hatch-target="charm"] .mode-btn .mode-name { font-size: 26px; }
       html[data-hatch-target="charm"] .mode-btn .mode-desc { font-size: 15px; }
 
-      html[data-hatch-target="charm"] .pill { font-size: 17px; padding: 5px 15px; }
-      html[data-hatch-target="charm"] .clue-row { margin-top: 5px; gap: 14px; }
-      html[data-hatch-target="charm"] .clue-pic { width: 66px; height: 66px; font-size: 42px; }
-      html[data-hatch-target="charm"] .clue-pt { font-size: 35px; }
-      html[data-hatch-target="charm"] .clue-ask { font-size: 15px; }
-      html[data-hatch-target="charm"] .slots { margin-top: 9px; }
-      html[data-hatch-target="charm"] .slot { max-width: 52px; aspect-ratio: .92; font-size: 35px; border-radius: 13px; border-width: 3px; }
-      html[data-hatch-target="charm"] .slots[data-n="3"] .slot { max-width: 66px; font-size: 42px; }
-      html[data-hatch-target="charm"] .slots[data-n="4"] .slot { max-width: 60px; font-size: 40px; }
-      html[data-hatch-target="charm"] .slots[data-n="5"] .slot { max-width: 56px; font-size: 38px; }
-      html[data-hatch-target="charm"] .message { min-height: 26px; margin-top: 5px; font-size: 18px; white-space: nowrap; }
+      html[data-hatch-target="charm"] .pill { font-size: 16.5px; padding: 5px 15px; }
+      html[data-hatch-target="charm"] .pill.stars { min-width: 78px; }
+      html[data-hatch-target="charm"] .hidden-words { gap: 8px; margin-top: 9px; padding-top: 6px; }
+      html[data-hatch-target="charm"] .hw-chip { min-height: 39px; padding: 4px 12px; border-radius: 13px; font-size: 18px; gap: 4px; }
+      html[data-hatch-target="charm"] .hw-dash { width: 13.5px; height: 19px; border-bottom-width: 3.5px; }
+      html[data-hatch-target="charm"] .hw-count { top: -8px; right: -6px; min-width: 17px; height: 17px; font-size: 11px; line-height: 17px; }
+      html[data-hatch-target="charm"] .builder { margin-top: 10px; min-height: 62px; padding: 7px 10px; border-width: 3px; border-radius: 20px; gap: 7px; }
+      html[data-hatch-target="charm"] .builder-empty { font-size: 25px; }
+      html[data-hatch-target="charm"] .built-tile { max-width: 52px; height: 48px; font-size: 31px; border-radius: 13px; }
+      html[data-hatch-target="charm"] .built-next { flex-basis: 36px; height: 48px; border-radius: 13px; font-size: 22px; padding-bottom: 5px; }
+      html[data-hatch-target="charm"] .message { min-height: 26px; margin-top: 6px; font-size: 17.5px; }
       html[data-hatch-target="charm"] .tiles { gap: 11px; margin-top: 2px; }
-      html[data-hatch-target="charm"] .tile { width: calc((100% - 22px) / 3); height: 72px; font-size: 47px; border-radius: 20px; }
-      html[data-hatch-target="charm"] .actions { margin: 8px 26px 0; gap: 10px; }
-      html[data-hatch-target="charm"] .action-btn { min-height: 57px; font-size: 18px; border-radius: 17px; }
+      html[data-hatch-target="charm"] .tile { width: calc((100% - 22px) / 3); height: 66px; font-size: 46px; border-radius: 20px; }
+      html[data-hatch-target="charm"] .actions { margin-top: 9px; gap: 9px; }
+      html[data-hatch-target="charm"] .action-btn { min-height: 59px; font-size: 15px; border-radius: 17px; }
+      html[data-hatch-target="charm"] .action-btn .ic { font-size: 21px; }
+      html[data-hatch-target="charm"] .action-btn.check { font-size: 17.5px; }
+      html[data-hatch-target="charm"] .celebrate-card { border-radius: 26px; padding: 15px 34px 20px; }
+      html[data-hatch-target="charm"] .cel-tag { font-size: 17px; }
+      html[data-hatch-target="charm"] .cel-pic { font-size: 72px; }
+      html[data-hatch-target="charm"] .cel-word { font-size: 45px; }
+      html[data-hatch-target="charm"] .cel-pt { font-size: 23px; }
 
       html[data-hatch-target="charm"] #endScreen { gap: 8px; }
-      html[data-hatch-target="charm"] .end-uni { width: 98px; height: 98px; }
+      html[data-hatch-target="charm"] .end-uni { width: 94px; height: 94px; }
       html[data-hatch-target="charm"] .end-title { font-size: 42px; }
-      html[data-hatch-target="charm"] .end-stars { font-size: 30px; }
+      html[data-hatch-target="charm"] .end-stars { font-size: 29px; letter-spacing: 4px; }
       html[data-hatch-target="charm"] .word-chip { font-size: 18px; padding: 5px 13px; }
       html[data-hatch-target="charm"] .end-words { gap: 8px; }
       html[data-hatch-target="charm"] .end-btns { padding: 0 18px; }
@@ -255,7 +311,7 @@
       }
 
       @media (prefers-reduced-motion: reduce) {
-        .tile.hint, .slots.good .slot, .end-stars span { animation: none; }
+        .tile.hint, .hw-chip.found, .built-tile, .celebrate-card, .end-stars span { animation: none; }
         .confetti { display: none; }
       }
     </style>
@@ -291,12 +347,12 @@
             <span class="menu-sub">da Uni e da Zoe</span>
           </div>
         </div>
-        <p class="menu-how">Toque nas letras misturadas na ordem certa para montar a <b>palavra em inglês</b>!</p>
+        <p class="menu-how">Com as <b>mesmas letras</b>, monte várias <b>palavras em inglês</b>!</p>
         <button class="mode-btn mode-3" id="btn3" type="button">
           <span class="big-num">3</span>
           <span class="mode-txt">
             <span class="mode-name">3 palavras</span><br />
-            <span class="mode-desc">rapidinho, pra aquecer</span>
+            <span class="mode-desc">mesmas letras, 3 escondidas</span>
           </span>
           <span class="mode-stars" aria-hidden="true">⭐⭐⭐</span>
         </button>
@@ -304,7 +360,7 @@
           <span class="big-num">5</span>
           <span class="mode-txt">
             <span class="mode-name">5 palavras</span><br />
-            <span class="mode-desc">desafio maior, até palavra comprida</span>
+            <span class="mode-desc">mesmas letras, 5 escondidas</span>
           </span>
           <span class="mode-stars" aria-hidden="true">⭐⭐⭐⭐⭐</span>
         </button>
@@ -313,23 +369,18 @@
       <!-- Game -->
       <section class="screen" id="gameScreen" aria-label="Jogo">
         <div class="top-row">
-          <span class="pill" id="progressPill">Palavra 1 de 3</span>
+          <span class="pill" id="progressPill">Palavras 0/3</span>
           <span class="pill stars" id="starsPill" aria-label="Estrelas">⭐ 0</span>
         </div>
-        <div class="clue-row">
-          <div class="clue-pic" id="cluePic" aria-hidden="true">🐱</div>
-          <div class="clue-txt">
-            <div class="clue-pt" id="cluePt">gato</div>
-            <div class="clue-ask">Como escreve em inglês?</div>
-          </div>
-        </div>
-        <div class="slots" id="slots" aria-label="Palavra montada"></div>
-        <div class="message" id="message" role="status" aria-live="polite">Toque nas letras na ordem certa!</div>
-        <div class="tiles" id="tiles" aria-label="Letras embaralhadas"></div>
+        <div class="hidden-words" id="hiddenWords" aria-label="Palavras escondidas"></div>
+        <div class="builder" id="builder" aria-label="Palavra que você está montando"></div>
+        <div class="message" id="message" role="status" aria-live="polite">Monte uma palavra com as letras! 👇</div>
+        <div class="tiles" id="tiles" aria-label="Bandeja de letras"></div>
         <div class="actions">
-          <button class="action-btn help" id="btnHelp" type="button"><span class="ic" aria-hidden="true">🦄</span>Ajuda</button>
-          <button class="action-btn" id="btnErase" type="button"><span class="ic" aria-hidden="true">⌫</span>Apagar</button>
-          <button class="action-btn" id="btnShuffle" type="button"><span class="ic" aria-hidden="true">⇄</span>Misturar</button>
+          <button class="action-btn help" id="btnHelp" type="button"><span class="ic" aria-hidden="true">🦄</span><span>Ajuda</span></button>
+          <button class="action-btn" id="btnErase" type="button"><span class="ic" aria-hidden="true">⌫</span><span>Apagar</span></button>
+          <button class="action-btn" id="btnShuffle" type="button"><span class="ic" aria-hidden="true">⇄</span><span>Misturar</span></button>
+          <button class="action-btn check" id="btnCheck" type="button"><span class="ic" aria-hidden="true">✓</span><span>Conferir</span></button>
         </div>
       </section>
 
@@ -355,10 +406,20 @@
         <div class="end-stars" id="endStars" aria-label="Estrelas ganhas"></div>
         <div class="end-words" id="endWords"></div>
         <div class="end-btns">
-          <button class="end-btn end-again" id="btnAgain" type="button">Jogar de novo<small id="againSub">mais 3 palavras</small></button>
+          <button class="end-btn end-again" id="btnAgain" type="button">Jogar de novo<small id="againSub">novas letras, 3 palavras</small></button>
           <button class="end-btn end-menu" id="btnMenu" type="button">Trocar<small>3 ou 5 palavras</small></button>
         </div>
       </section>
+
+      <!-- Found-word celebration -->
+      <div class="celebrate" id="celebrate" aria-hidden="true">
+        <div class="celebrate-card" id="celebrateCard">
+          <div class="cel-tag" id="celTag">⭐ Você achou!</div>
+          <div class="cel-pic" id="celPic">🐱</div>
+          <div class="cel-word" id="celWord">CAT</div>
+          <div class="cel-pt" id="celPt">gato</div>
+        </div>
+      </div>
     </main>
 
     <script>
@@ -375,46 +436,121 @@
         fitCharm();
         document.addEventListener("contextmenu", function (e) { e.preventDefault(); });
 
-        /* Word bank: English word, picture, Portuguese meaning */
-        var BANK = {
-          3: [
-            ["CAT","🐱","gato"],["DOG","🐶","cachorro"],["SUN","☀️","sol"],["PIG","🐷","porco"],
-            ["BEE","🐝","abelha"],["EGG","🥚","ovo"],["BUS","🚌","ônibus"],["HAT","🎩","chapéu"],
-            ["COW","🐄","vaca"],["FOX","🦊","raposa"],["ANT","🐜","formiga"],["CUP","🥤","copo"]
+        /* Letter sets: one tray of letters, several hidden words made from the
+           SAME letters, plus bonus words that also count when found.
+           Each word: [English, picture, Portuguese]. */
+        var SETS = {
+          "easy": [
+            {"tray":"HEART","words":[["HAT","🎩","chapéu"],["TEA","🍵","chá"],["HEART","❤️","coração"]],"bonus":[["EAR","👂","orelha"],["EAT","🍴","comer"],["ART","🎨","arte"],["RAT","🐀","rato"]]},
+            {"tray":"BREAD","words":[["BED","🛏️","cama"],["BEAR","🐻","urso"],["BREAD","🍞","pão"]],"bonus":[["RED","🔴","vermelho"],["EAR","👂","orelha"],["DEAR","💌","querido"]]},
+            {"tray":"BEACH","words":[["CAB","🚕","táxi"],["EACH","👉","cada um"],["BEACH","🏖️","praia"]],"bonus":[["ACE","🂡","ás"]]},
+            {"tray":"LEMON","words":[["ONE","1️⃣","um"],["LEMON","🍋","limão"],["MELON","🍈","melão"]],"bonus":[["MEN","👬","homens"]]},
+            {"tray":"PEACH","words":[["CAP","🧢","boné"],["PEA","🫛","ervilha"],["PEACH","🍑","pêssego"]],"bonus":[["APE","🦧","macaco"]]},
+            {"tray":"GRAPE","words":[["EAR","👂","orelha"],["PEAR","🍐","pera"],["GRAPE","🍇","uva"]],"bonus":[["AGE","🎂","idade"]]},
+            {"tray":"HONEY","words":[["HEN","🐔","galinha"],["ONE","1️⃣","um"],["HONEY","🍯","mel"]],"bonus":[]},
+            {"tray":"SUGAR","words":[["RUG","🧶","tapete"],["GAS","⛽","gasolina"],["SUGAR","🍬","açúcar"]],"bonus":[]},
+            {"tray":"CHAIR","words":[["CAR","🚗","carro"],["HAIR","💇","cabelo"],["CHAIR","🪑","cadeira"]],"bonus":[["AIR","🌬️","ar"]]},
+            {"tray":"CLOCKS","words":[["SOCK","🧦","meia"],["LOCK","🔒","cadeado"],["CLOCK","🕐","relógio"]],"bonus":[]},
+            {"tray":"STORY","words":[["TOY","🧸","brinquedo"],["TRY","💪","tentar"],["STORY","📖","história"]],"bonus":[]},
+            {"tray":"FAIRY","words":[["AIR","🌬️","ar"],["RAY","☀️","raio de sol"],["FAIRY","🧚","fada"]],"bonus":[["FAR","🔭","longe"]]},
+            {"tray":"CLOWN","words":[["COW","🐄","vaca"],["OWL","🦉","coruja"],["CLOWN","🤡","palhaço"]],"bonus":[["LOW","⬇️","baixo"]]},
+            {"tray":"GHOST","words":[["HOT","🔥","quente"],["GOT","✋","pegou"],["GHOST","👻","fantasma"]],"bonus":[]},
+            {"tray":"TABLE","words":[["BAT","🦇","morcego"],["EAT","🍴","comer"],["TABLE","🍽️","mesa"]],"bonus":[["TEA","🍵","chá"],["BELT","👖","cinto"],["LATE","⏰","atrasado"]]},
+            {"tray":"OCEAN","words":[["CAN","🥫","lata"],["OCEAN","🌊","oceano"],["CANOE","🛶","canoa"]],"bonus":[["ONE","1️⃣","um"]]},
+            {"tray":"ROBOT","words":[["BOOT","🥾","bota"],["ROOT","🌳","raiz"],["ROBOT","🤖","robô"]],"bonus":[["TOO","➕","também"]]},
+            {"tray":"BERRY","words":[["BYE","👋","tchau"],["RYE","🌾","centeio"],["BERRY","🫐","frutinha"]],"bonus":[]},
+            {"tray":"SKATE","words":[["SEA","🌊","mar"],["EAT","🍴","comer"],["SKATE","⛸️","patins"]],"bonus":[["TEA","🍵","chá"],["ASK","❓","perguntar"],["TAKE","✋","pegar"]]},
+            {"tray":"HORSE","words":[["SHOE","👟","sapato"],["ROSE","🌹","rosa"],["HORSE","🐴","cavalo"]],"bonus":[["HERO","🦸","herói"],["SHE","👧","ela"]]},
+            {"tray":"ZEBRA","words":[["BAR","🍫","barra"],["BEAR","🐻","urso"],["ZEBRA","🦓","zebra"]],"bonus":[["EAR","👂","orelha"]]},
+            {"tray":"PANDA","words":[["PAN","🍳","panela"],["AND","➕","e"],["PANDA","🐼","panda"]],"bonus":[["NAP","😴","soneca"]]},
+            {"tray":"APPLE","words":[["PEA","🫛","ervilha"],["APE","🦧","macaco"],["APPLE","🍎","maçã"]],"bonus":[["PAL","🧑‍🤝‍🧑","amigo"]]},
+            {"tray":"TRAIN","words":[["ANT","🐜","formiga"],["RAIN","🌧️","chuva"],["TRAIN","🚂","trem"]],"bonus":[["RAT","🐀","rato"],["ART","🎨","arte"],["AIR","🌬️","ar"]]},
+            {"tray":"PLANE","words":[["PEN","🖊️","caneta"],["PAN","🍳","panela"],["PLANE","✈️","avião"]],"bonus":[["PEA","🫛","ervilha"],["NAP","😴","soneca"],["APE","🦧","macaco"]]},
+            {"tray":"WATER","words":[["TEA","🍵","chá"],["EAR","👂","orelha"],["WATER","💧","água"]],"bonus":[["EAT","🍴","comer"],["RAT","🐀","rato"],["ART","🎨","arte"],["WET","💦","molhado"]]},
+            {"tray":"SANTA","words":[["ANT","🐜","formiga"],["SAT","🪑","sentou"],["SANTA","🎅","Papai Noel"]],"bonus":[]},
+            {"tray":"CAKES","words":[["SEA","🌊","mar"],["ASK","❓","perguntar"],["CAKE","🎂","bolo"]],"bonus":[["ACE","🂡","ás"]]},
+            {"tray":"LIONS","words":[["OIL","🫗","óleo"],["SON","👦","filho"],["LION","🦁","leão"]],"bonus":[]},
+            {"tray":"BALLS","words":[["ALL","👥","todos"],["LAB","🧪","laboratório"],["BALL","⚽","bola"]],"bonus":[]},
+            {"tray":"TREES","words":[["SEE","👀","ver"],["REST","😌","descansar"],["TREE","🌳","árvore"]],"bonus":[]},
+            {"tray":"SNOWS","words":[["NOW","⏰","agora"],["SON","👦","filho"],["SNOW","❄️","neve"]],"bonus":[]},
+            {"tray":"HANDS","words":[["AND","➕","e"],["HAND","✋","mão"],["SAND","🏖️","areia"]],"bonus":[["SAD","😢","triste"]]},
+            {"tray":"MOONS","words":[["SON","👦","filho"],["MOON","🌙","lua"],["SOON","🔜","logo"]],"bonus":[]},
+            {"tray":"STARS","words":[["ART","🎨","arte"],["RAT","🐀","rato"],["STAR","🌟","estrela"]],"bonus":[["SAT","🪑","sentou"]]},
+            {"tray":"BEARS","words":[["EAR","👂","orelha"],["SEA","🌊","mar"],["BEAR","🐻","urso"]],"bonus":[["BAR","🍫","barra"]]},
+            {"tray":"SNAKE","words":[["SEA","🌊","mar"],["ASK","❓","perguntar"],["SNAKE","🐍","cobra"]],"bonus":[]},
+            {"tray":"MOUSE","words":[["USE","🛠️","usar"],["SOME","🍰","um pouco"],["MOUSE","🐭","rato"]],"bonus":[["EMU","🦤","ema"]]},
+            {"tray":"HOUSE","words":[["SHE","👧","ela"],["SHOE","👟","sapato"],["HOUSE","🏠","casa"]],"bonus":[["USE","🛠️","usar"]]},
+            {"tray":"WATCH","words":[["CAT","🐱","gato"],["HAT","🎩","chapéu"],["WATCH","⌚","relógio"]],"bonus":[["CHAT","💬","conversar"],["ACT","🎭","atuar"]]},
+            {"tray":"PHONE","words":[["HEN","🐔","galinha"],["OPEN","🔓","aberto"],["PHONE","📱","telefone"]],"bonus":[["ONE","1️⃣","um"],["HOPE","🌈","esperança"]]},
+            {"tray":"PIANO","words":[["PIN","📌","alfinete"],["PAN","🍳","panela"],["PIANO","🎹","piano"]],"bonus":[["NAP","😴","soneca"],["PAIN","🤕","dor"]]},
+            {"tray":"PARTY","words":[["ART","🎨","arte"],["TRY","💪","tentar"],["PARTY","🎉","festa"]],"bonus":[["RAT","🐀","rato"],["TRAY","🍱","bandeja"]]},
+            {"tray":"TOWER","words":[["TWO","2️⃣","dois"],["WET","💦","molhado"],["TOWER","🗼","torre"]],"bonus":[["TOE","🦶","dedo do pé"],["ROW","🚣","remar"]]}
           ],
-          4: [
-            ["FISH","🐟","peixe"],["BIRD","🐦","pássaro"],["CAKE","🎂","bolo"],["STAR","🌟","estrela"],
-            ["MOON","🌙","lua"],["BEAR","🐻","urso"],["LION","🦁","leão"],["FROG","🐸","sapo"],
-            ["DUCK","🦆","pato"],["MILK","🥛","leite"],["BOOK","📖","livro"],["BALL","⚽","bola"],
-            ["TREE","🌳","árvore"],["RAIN","🌧️","chuva"],["SNOW","❄️","neve"],["HAND","✋","mão"]
-          ],
-          5: [
-            ["APPLE","🍎","maçã"],["HOUSE","🏠","casa"],["HORSE","🐴","cavalo"],["TIGER","🐯","tigre"],
-            ["PANDA","🐼","panda"],["ZEBRA","🦓","zebra"],["SNAKE","🐍","cobra"],["HEART","❤️","coração"],
-            ["WATER","💧","água"],["BREAD","🍞","pão"],["SHEEP","🐑","ovelha"],["MOUSE","🐭","rato"],
-            ["TRAIN","🚂","trem"],["PLANE","✈️","avião"],["GRAPE","🍇","uva"]
-          ],
-          6: [
-            ["BANANA","🍌","banana"],["ORANGE","🍊","laranja"],["RABBIT","🐰","coelho"],["TURTLE","🐢","tartaruga"],
-            ["MONKEY","🐵","macaco"],["FLOWER","🌸","flor"],["CASTLE","🏰","castelo"],["ROCKET","🚀","foguete"]
+          "hard": [
+            {"tray":"BREAD","words":[["BED","🛏️","cama"],["RED","🔴","vermelho"],["EAR","👂","orelha"],["BEAR","🐻","urso"],["BREAD","🍞","pão"]],"bonus":[["DEAR","💌","querido"]]},
+            {"tray":"HEART","words":[["HAT","🎩","chapéu"],["RAT","🐀","rato"],["TEA","🍵","chá"],["EAR","👂","orelha"],["HEART","❤️","coração"]],"bonus":[["EAT","🍴","comer"],["ART","🎨","arte"],["EARTH","🌍","Terra"]]},
+            {"tray":"CASTLE","words":[["CAT","🐱","gato"],["TEA","🍵","chá"],["SEA","🌊","mar"],["EAT","🍴","comer"],["CASTLE","🏰","castelo"]],"bonus":[["LAST","🏁","último"],["SALE","🏷️","venda"],["ACT","🎭","atuar"],["LATE","⏰","atrasado"],["TALE","📖","conto"]]},
+            {"tray":"TRAINS","words":[["ANT","🐜","formiga"],["ART","🎨","arte"],["STAR","🌟","estrela"],["RAIN","🌧️","chuva"],["TRAIN","🚂","trem"]],"bonus":[["RAT","🐀","rato"],["SIT","🪑","sentar"],["AIR","🌬️","ar"],["STAIR","🪜","escada"]]},
+            {"tray":"PLANET","words":[["PEN","🖊️","caneta"],["ANT","🐜","formiga"],["TEN","🔟","dez"],["PLANE","✈️","avião"],["PLANET","🪐","planeta"]],"bonus":[["PAN","🍳","panela"],["PEA","🫛","ervilha"],["NET","🥅","rede"],["PET","🐾","bichinho"],["EAT","🍴","comer"],["TEA","🍵","chá"],["NAP","😴","soneca"],["PLANT","🌱","planta"],["TALE","📖","conto"],["LATE","⏰","atrasado"]]},
+            {"tray":"WINTER","words":[["TEN","🔟","dez"],["NET","🥅","rede"],["WIN","🏆","ganhar"],["TIRE","🛞","pneu"],["WINTER","❄️","inverno"]],"bonus":[["TWIN","👯","gêmeos"],["WIRE","🔌","fio"],["WENT","🚶","foi"]]},
+            {"tray":"SPRING","words":[["PIN","📌","alfinete"],["PIG","🐷","porco"],["RING","💍","anel"],["SING","🎤","cantar"],["SPRING","🌸","primavera"]],"bonus":[["GRIN","😁","sorrisão"],["SPIN","🌀","girar"]]},
+            {"tray":"FARMER","words":[["ARM","💪","braço"],["EAR","👂","orelha"],["RAM","🐏","carneiro"],["FARM","🚜","fazenda"],["FARMER","🧑‍🌾","fazendeiro"]],"bonus":[["FAR","🔭","longe"],["FEAR","😱","medo"],["FRAME","🖼️","moldura"]]},
+            {"tray":"DANCER","words":[["CAN","🥫","lata"],["CAR","🚗","carro"],["RED","🔴","vermelho"],["DANCE","💃","dançar"],["DANCER","🩰","dançarina"]],"bonus":[["AND","➕","e"],["EAR","👂","orelha"],["CARE","💗","cuidar"],["RACE","🏁","corrida"]]},
+            {"tray":"PIRATE","words":[["PIE","🥧","torta"],["RAT","🐀","rato"],["TEA","🍵","chá"],["TIE","👔","gravata"],["PIRATE","🏴‍☠️","pirata"]],"bonus":[["TRIP","🧳","viagem"],["PAIR","👯","par"],["RIPE","🍌","maduro"],["TIRE","🛞","pneu"],["ART","🎨","arte"],["EAT","🍴","comer"]]},
+            {"tray":"KITTEN","words":[["TEN","🔟","dez"],["NET","🥅","rede"],["INK","🖋️","tinta"],["KITE","🪁","pipa"],["KITTEN","🐱","gatinho"]],"bonus":[["TIN","🥫","latinha"],["TIE","👔","gravata"]]},
+            {"tray":"CARROT","words":[["CAR","🚗","carro"],["CAT","🐱","gato"],["RAT","🐀","rato"],["ART","🎨","arte"],["CARROT","🥕","cenoura"]],"bonus":[["OAT","🌾","aveia"]]},
+            {"tray":"ISLAND","words":[["SAD","😢","triste"],["SAND","🏖️","areia"],["LAND","🌍","terra"],["NAIL","💅","unha"],["ISLAND","🏝️","ilha"]],"bonus":[["AND","➕","e"],["SAID","💬","disse"],["SAIL","⛵","velejar"]]},
+            {"tray":"DESERT","words":[["RED","🔴","vermelho"],["TREE","🌳","árvore"],["DEER","🦌","cervo"],["SEED","🌱","semente"],["DESERT","🏜️","deserto"]],"bonus":[["REST","😌","descansar"]]},
+            {"tray":"FOREST","words":[["TOE","🦶","dedo do pé"],["REST","😌","descansar"],["SOFT","🧸","macio"],["FORT","🏰","forte"],["FOREST","🌲","floresta"]],"bonus":[["FOR","➡️","para"],["STORE","🏪","loja"],["FROST","🧊","geada"]]},
+            {"tray":"WINDOW","words":[["WIN","🏆","ganhar"],["NOW","⏰","agora"],["WIND","🌬️","vento"],["DOWN","⬇️","baixo"],["WINDOW","🪟","janela"]],"bonus":[["WON","🏆","ganhou"]]},
+            {"tray":"MARKET","words":[["TEA","🍵","chá"],["RAT","🐀","rato"],["TEAM","⚽","time"],["MEAT","🥩","carne"],["MARKET","🛒","mercado"]],"bonus":[["MAKE","🛠️","fazer"],["TAKE","✋","pegar"],["ART","🎨","arte"],["EAR","👂","orelha"],["MATE","🧑‍🤝‍🧑","amigo"]]},
+            {"tray":"CAMERA","words":[["CAR","🚗","carro"],["EAR","👂","orelha"],["ARM","💪","braço"],["CARE","💗","cuidar"],["CAMERA","📷","câmera"]],"bonus":[["CREAM","🍦","creme"],["RACE","🏁","corrida"]]},
+            {"tray":"CRAYON","words":[["CAR","🚗","carro"],["RAY","☀️","raio de sol"],["YARN","🧶","fio"],["ACORN","🌰","bolota"],["CRAYON","🖍️","giz de cera"]],"bonus":[["CORN","🌽","milho"],["CRY","😢","chorar"]]},
+            {"tray":"PENCIL","words":[["PEN","🖊️","caneta"],["PIN","📌","alfinete"],["ICE","🧊","gelo"],["CLIP","📎","clipe"],["PENCIL","✏️","lápis"]],"bonus":[["NICE","😊","legal"],["LINE","📏","linha"]]},
+            {"tray":"DRAGON","words":[["DOG","🐶","cachorro"],["AND","➕","e"],["ROAD","🛣️","estrada"],["ORGAN","🎹","órgão"],["DRAGON","🐉","dragão"]],"bonus":[]},
+            {"tray":"PRINCE","words":[["PIN","📌","alfinete"],["ICE","🧊","gelo"],["RICE","🍚","arroz"],["PRICE","🏷️","preço"],["PRINCE","🤴","príncipe"]],"bonus":[["NICE","😊","legal"]]},
+            {"tray":"FRIEND","words":[["RED","🔴","vermelho"],["FIRE","🔥","fogo"],["RIDE","🚲","passeio"],["FIND","🔍","achar"],["FRIEND","🧑‍🤝‍🧑","amigo"]],"bonus":[["FRIED","🍳","frito"],["DINE","🍽️","jantar"],["END","🏁","fim"]]},
+            {"tray":"MOTHER","words":[["HOT","🔥","quente"],["HER","👧","dela"],["HOME","🏠","casa"],["MOTH","🦋","mariposa"],["MOTHER","👩","mãe"]],"bonus":[["MORE","➕","mais"],["OTHER","🔀","outro"],["THEM","👥","eles"]]},
+            {"tray":"FATHER","words":[["HAT","🎩","chapéu"],["EAR","👂","orelha"],["TEA","🍵","chá"],["HEART","❤️","coração"],["FATHER","👨","pai"]],"bonus":[["EARTH","🌍","Terra"],["FEAR","😱","medo"],["RAT","🐀","rato"],["ART","🎨","arte"],["EAT","🍴","comer"]]},
+            {"tray":"WRITER","words":[["TIE","👔","gravata"],["WET","💦","molhado"],["TIRE","🛞","pneu"],["WRITE","✍️","escrever"],["WRITER","📝","escritor"]],"bonus":[["WIRE","🔌","fio"]]},
+            {"tray":"READER","words":[["EAR","👂","orelha"],["RED","🔴","vermelho"],["READ","📖","ler"],["DEER","🦌","cervo"],["READER","📚","leitor"]],"bonus":[["DEAR","💌","querido"],["DARE","💪","desafiar"]]},
+            {"tray":"PHONE","words":[["ONE","1️⃣","um"],["HEN","🐔","galinha"],["OPEN","🔓","aberto"],["HOPE","🌈","esperança"],["PHONE","📱","telefone"]],"bonus":[["NOPE","🙅","não"]]},
+            {"tray":"PIANO","words":[["PIN","📌","alfinete"],["PAN","🍳","panela"],["NAP","😴","soneca"],["PAIN","🤕","dor"],["PIANO","🎹","piano"]],"bonus":[]},
+            {"tray":"TABLE","words":[["BAT","🦇","morcego"],["TEA","🍵","chá"],["EAT","🍴","comer"],["BELT","👖","cinto"],["TABLE","🍽️","mesa"]],"bonus":[["LATE","⏰","atrasado"],["TALE","📖","conto"],["ABLE","💪","capaz"],["BEAT","🥁","batida"]]},
+            {"tray":"TOWER","words":[["TWO","2️⃣","dois"],["TOE","🦶","dedo do pé"],["WET","💦","molhado"],["ROW","🚣","remar"],["TOWER","🗼","torre"]],"bonus":[]},
+            {"tray":"WATCH","words":[["CAT","🐱","gato"],["HAT","🎩","chapéu"],["CHAT","💬","conversar"],["WHAT","❓","o quê"],["WATCH","⌚","relógio"]],"bonus":[["ACT","🎭","atuar"]]},
+            {"tray":"RIBBON","words":[["RIB","🦴","costela"],["IRON","🧲","ferro"],["BORN","👶","nasceu"],["ROBIN","🐦","passarinho"],["RIBBON","🎀","fita"]],"bonus":[["BIN","🗑️","lixeira"]]},
+            {"tray":"PARTY","words":[["ART","🎨","arte"],["RAT","🐀","rato"],["TRY","💪","tentar"],["TRAY","🍱","bandeja"],["PARTY","🎉","festa"]],"bonus":[["PRAY","🙏","rezar"]]},
+            {"tray":"HORSES","words":[["SHE","👧","ela"],["HERO","🦸","herói"],["SHOE","👟","sapato"],["ROSE","🌹","rosa"],["HORSES","🐴","cavalos"]],"bonus":[["HORSE","🐴","cavalo"],["SORE","🤕","dolorido"]]},
+            {"tray":"EASTER","words":[["EAT","🍴","comer"],["TEA","🍵","chá"],["TREE","🌳","árvore"],["SEAT","💺","assento"],["EASTER","🐰","Páscoa"]],"bonus":[["EAR","👂","orelha"],["ART","🎨","arte"]]},
+            {"tray":"BRIDGE","words":[["BIG","🐘","grande"],["DIG","⛏️","cavar"],["BIRD","🐦","pássaro"],["RIDE","🚲","passeio"],["BRIDGE","🌉","ponte"]],"bonus":[["RIB","🦴","costela"],["BRIDE","👰","noiva"]]},
+            {"tray":"GARDEN","words":[["EAR","👂","orelha"],["RED","🔴","vermelho"],["AND","➕","e"],["GRADE","📝","nota"],["GARDEN","🌻","jardim"]],"bonus":[["DANGER","⚠️","perigo"],["ANGER","😠","raiva"]]},
+            {"tray":"ORANGE","words":[["EAR","👂","orelha"],["ONE","1️⃣","um"],["AGE","🎂","idade"],["GEAR","⚙️","engrenagem"],["ORANGE","🍊","laranja"]],"bonus":[["RAN","🏃","correu"],["RAGE","😠","raiva"],["GONE","🚪","foi embora"]]},
+            {"tray":"ALIEN","words":[["LINE","📏","linha"],["LANE","🛣️","pista"],["NAIL","💅","unha"],["LEAN","🤸","inclinar"],["ALIEN","👽","alienígena"]],"bonus":[]}
           ]
         };
-        var PATTERNS = { 3: [3, 4, 5], 5: [3, 4, 4, 5, 6] };
+        /*SETS-END*/
         var TILE_COLORS = ["#ffd9ec", "#d9ecff", "#fff3bf", "#d3f9d8", "#e5dbff", "#ffe3d3"];
         var PRAISE = ["Isso aí, Zoe!", "Muito bem!", "Você conseguiu!", "Arrasou!", "Que linda palavra!"];
 
         var $ = function (id) { return document.getElementById(id); };
         var app = $("app"), menuScreen = $("menuScreen"), gameScreen = $("gameScreen"), endScreen = $("endScreen");
         var progressPill = $("progressPill"), starsPill = $("starsPill");
-        var cluePic = $("cluePic"), cluePt = $("cluePt");
-        var slotsEl = $("slots"), tilesEl = $("tiles"), messageEl = $("message");
+        var hiddenEl = $("hiddenWords"), builderEl = $("builder"), tilesEl = $("tiles"), messageEl = $("message");
+        var celebrateEl = $("celebrate"), celebrateCard = $("celebrateCard");
 
-        var mode = 3, queue = [], index = 0, stars = 0;
-        var current = null;      /* [word, pic, pt] */
-        var tiles = [];          /* {id, letter, color, used, el} in display order */
-        var placed = [];         /* tile ids, in slot order */
+        var mode = 3;              /* 3 = easy, 5 = hard */
+        var setData = null;        /* current letter set */
+        var targets = [];          /* {word, pic, pt, found} */
+        var bonusWords = [];       /* {word, pic, pt} */
+        var bonusFound = [];       /* bonus entries already found */
+        var foundSet = {};         /* every word already found this round */
+        var stars = 0;
+        var tiles = [];            /* {id, letter, color, used, el} in tray order */
+        var placed = [];           /* tile ids, in builder order */
         var locked = false;
         var tileSeq = 0;
+        var lastTray = "";
 
         /* ---------- Sound (gentle, created on tap) ---------- */
         var audioCtx = null, master = null;
@@ -472,60 +608,107 @@
             (function (el) { setTimeout(function () { el.remove(); }, 3600); })(p);
           }
         }
+        function tileById(id) {
+          return tiles.filter(function (t) { return t.id === id; })[0];
+        }
+        function builtWord() {
+          return placed.map(function (id) { return tileById(id).letter; }).join("");
+        }
+        function foundCount() {
+          return targets.filter(function (t) { return t.found; }).length;
+        }
 
         /* ---------- Game flow ---------- */
         function startGame(count) {
           ensureAudio();
           mode = count;
           stars = 0;
-          index = 0;
-          var usedWords = {};
-          queue = PATTERNS[count].map(function (len) {
-            var options = BANK[len].filter(function (w) { return !usedWords[w[0]]; });
-            var pick = options[Math.floor(Math.random() * options.length)];
-            usedWords[pick[0]] = true;
-            return pick;
-          });
-          show(gameScreen);
-          setupWord();
-        }
-
-        function setupWord() {
-          current = queue[index];
+          var pool = SETS[count === 3 ? "easy" : "hard"].filter(function (s) { return s.tray !== lastTray; });
+          setData = pool[Math.floor(Math.random() * pool.length)];
+          lastTray = setData.tray;
+          targets = setData.words.map(function (w) { return { word: w[0], pic: w[1], pt: w[2], found: false }; });
+          bonusWords = setData.bonus.map(function (w) { return { word: w[0], pic: w[1], pt: w[2] }; });
+          bonusFound = [];
+          foundSet = {};
           placed = [];
           locked = false;
-          var word = current[0];
-          progressPill.textContent = "Palavra " + (index + 1) + " de " + mode;
-          starsPill.textContent = "⭐ " + stars;
-          cluePic.textContent = current[1];
-          cluePt.textContent = current[2];
-          messageEl.textContent = "Toque nas letras na ordem certa!";
 
-          var letters = word.split("");
+          /* Shuffle the tray letters so the biggest word is not given away */
+          var letters = setData.tray.split("");
           var scrambled = shuffle(letters);
           var tries = 0;
-          while (scrambled.join("") === word && tries < 24) { scrambled = shuffle(letters); tries++; }
+          while ((scrambled.join("") === setData.tray ||
+                  targets.some(function (t) { return t.word === scrambled.join(""); })) && tries < 24) {
+            scrambled = shuffle(letters); tries++;
+          }
           tiles = scrambled.map(function (letter, i) {
             return { id: ++tileSeq, letter: letter, color: TILE_COLORS[i % TILE_COLORS.length], used: false, el: null };
           });
-          renderSlots();
+
+          messageEl.textContent = "Monte uma palavra com as letras! 👇";
+          show(gameScreen);
+          renderAll();
+        }
+
+        function renderAll() {
+          progressPill.textContent = "Palavras " + foundCount() + "/" + mode;
+          starsPill.textContent = "⭐ " + stars;
+          renderHidden();
+          renderBuilder();
           renderTiles();
         }
 
-        function renderSlots() {
-          slotsEl.className = "slots";
-          slotsEl.dataset.n = current[0].length;
-          slotsEl.innerHTML = "";
-          for (var i = 0; i < current[0].length; i++) {
-            var s = document.createElement("div");
-            s.className = "slot" + (i === placed.length ? " next" : "");
-            if (i < placed.length) {
-              var tile = tiles.filter(function (t) { return t.id === placed[i]; })[0];
-              s.classList.add("filled");
-              s.textContent = tile.letter;
-              s.style.background = tile.color;
+        function renderHidden() {
+          hiddenEl.innerHTML = "";
+          targets.forEach(function (t) {
+            var chip = document.createElement("div");
+            chip.className = "hw-chip" + (t.found ? " found" : "");
+            if (t.found) {
+              chip.textContent = t.pic + " " + t.word;
+              chip.setAttribute("aria-label", "Palavra encontrada: " + t.word + ", " + t.pt);
+            } else {
+              for (var i = 0; i < t.word.length; i++) {
+                var d = document.createElement("span");
+                d.className = "hw-dash";
+                chip.appendChild(d);
+              }
+              var badge = document.createElement("span");
+              badge.className = "hw-count";
+              badge.textContent = t.word.length;
+              chip.appendChild(badge);
+              chip.setAttribute("aria-label", "Palavra escondida de " + t.word.length + " letras");
             }
-            slotsEl.appendChild(s);
+            hiddenEl.appendChild(chip);
+          });
+        }
+
+        function renderBuilder() {
+          builderEl.className = "builder";
+          builderEl.innerHTML = "";
+          if (!placed.length) {
+            var empty = document.createElement("span");
+            empty.className = "builder-empty";
+            empty.textContent = "_ _ _";
+            builderEl.appendChild(empty);
+            return;
+          }
+          placed.forEach(function (id) {
+            var tile = tileById(id);
+            var b = document.createElement("button");
+            b.type = "button";
+            b.className = "built-tile";
+            b.textContent = tile.letter;
+            b.style.background = tile.color;
+            b.setAttribute("aria-label", "Tirar a letra " + tile.letter);
+            b.addEventListener("click", function () { removePlaced(id); });
+            builderEl.appendChild(b);
+          });
+          if (placed.length < tiles.length) {
+            var next = document.createElement("span");
+            next.className = "built-next";
+            next.textContent = "_";
+            next.setAttribute("aria-hidden", "true");
+            builderEl.appendChild(next);
           }
         }
 
@@ -548,49 +731,113 @@
           tiles.forEach(function (t) { if (t.el) t.el.classList.remove("hint"); });
         }
 
+        function guideMessage() {
+          messageEl.textContent = placed.length
+            ? "Quando terminar, toque em ✓ Conferir"
+            : "Monte uma palavra com as letras! 👇";
+        }
+
         function placeTile(tile) {
-          if (locked || tile.used || placed.length >= current[0].length) return;
+          if (locked || tile.used || placed.length >= tiles.length) return;
           ensureAudio();
           clearHints();
           tile.used = true;
           placed.push(tile.id);
           sndTap();
-          renderSlots();
+          renderBuilder();
           renderTiles();
-          if (placed.length === current[0].length) checkWord();
-          else messageEl.textContent = "Isso! Continua…";
+          if (placed.length === tiles.length) {
+            /* Every letter used: check by itself after a little pause */
+            locked = true;
+            setTimeout(function () { locked = false; checkWord(); }, 450);
+          } else {
+            guideMessage();
+          }
+        }
+
+        function removePlaced(id) {
+          if (locked) return;
+          ensureAudio();
+          clearHints();
+          placed = placed.filter(function (p) { return p !== id; });
+          tileById(id).used = false;
+          sndErase();
+          renderBuilder();
+          renderTiles();
+          guideMessage();
+        }
+
+        function returnLetters() {
+          tiles.forEach(function (t) { t.used = false; });
+          placed = [];
+          renderBuilder();
+          renderTiles();
+        }
+
+        function celebrate(entry, isBonus, done) {
+          $("celTag").textContent = isBonus ? "⭐ Palavra bônus!" : "⭐ " + PRAISE[Math.floor(Math.random() * PRAISE.length)];
+          $("celPic").textContent = entry.pic;
+          $("celWord").textContent = entry.word;
+          $("celPt").textContent = entry.pt;
+          celebrateEl.classList.add("show");
+          celebrateCard.style.animation = "none";
+          void celebrateCard.offsetWidth;
+          celebrateCard.style.animation = "";
+          messageEl.textContent = entry.word + " = " + entry.pt + " " + entry.pic;
+          setTimeout(function () {
+            celebrateEl.classList.remove("show");
+            done();
+          }, 1650);
         }
 
         function checkWord() {
-          locked = true;
-          var built = placed.map(function (id) {
-            return tiles.filter(function (t) { return t.id === id; })[0].letter;
-          }).join("");
-          if (built === current[0]) {
-            stars++;
-            starsPill.textContent = "⭐ " + stars;
-            slotsEl.classList.add("good");
-            messageEl.textContent = PRAISE[Math.floor(Math.random() * PRAISE.length)] +
-              " " + current[0] + " = " + current[2] + " " + current[1];
-            sndGood();
-            confetti(26);
-            setTimeout(function () {
-              index++;
-              if (index < queue.length) setupWord();
-              else finish();
-            }, 1700);
-          } else {
-            slotsEl.classList.add("shake");
-            messageEl.textContent = "Quase! Tenta de novo 💪";
-            sndWrong();
-            setTimeout(function () {
-              tiles.forEach(function (t) { t.used = false; });
-              placed = [];
-              locked = false;
-              renderSlots();
-              renderTiles();
-            }, 850);
+          if (locked) return;
+          ensureAudio();
+          clearHints();
+          var built = builtWord();
+          if (built.length < 3) {
+            messageEl.textContent = "Monta uma palavrinha de 3 letras ou mais! 👇";
+            builderEl.classList.remove("shake");
+            void builderEl.offsetWidth;
+            builderEl.classList.add("shake");
+            sndErase();
+            return;
           }
+          if (foundSet[built]) {
+            messageEl.textContent = "Você já achou " + built + "! Tenta outra 💡";
+            sndErase();
+            return;
+          }
+          var target = targets.filter(function (t) { return !t.found && t.word === built; })[0];
+          var bonus = !target && bonusWords.filter(function (b) { return b.word === built; })[0];
+          if (!target && !bonus) {
+            messageEl.textContent = "Não é uma das escondidas 🙈 Tenta outra!";
+            builderEl.classList.remove("shake");
+            void builderEl.offsetWidth;
+            builderEl.classList.add("shake");
+            sndWrong();
+            return;
+          }
+
+          locked = true;
+          foundSet[built] = true;
+          stars++;
+          if (target) target.found = true;
+          else bonusFound.push(bonus);
+          renderHidden();
+          progressPill.textContent = "Palavras " + foundCount() + "/" + mode;
+          starsPill.textContent = "⭐ " + stars;
+          sndGood();
+          confetti(bonus ? 18 : 28);
+          celebrate(target || bonus, !!bonus, function () {
+            returnLetters();
+            locked = false;
+            if (foundCount() === mode) { finish(); return; }
+            var left = mode - foundCount();
+            messageEl.textContent = bonus
+              ? "Bônus! Continua procurando 🔎"
+              : (left === 1 ? "Falta 1 palavrinha! 🔎" : "Faltam " + left + " palavrinhas 🔎");
+          });
         }
 
         function finish() {
@@ -604,13 +851,20 @@
           }
           var wordsEl = $("endWords");
           wordsEl.innerHTML = "";
-          queue.forEach(function (w) {
+          targets.forEach(function (t) {
             var chip = document.createElement("span");
             chip.className = "word-chip";
-            chip.textContent = w[1] + " " + w[0];
+            chip.textContent = t.pic + " " + t.word;
             wordsEl.appendChild(chip);
           });
-          $("againSub").textContent = "mais " + mode + " palavras";
+          bonusFound.forEach(function (b) {
+            var chip = document.createElement("span");
+            chip.className = "word-chip bonus";
+            chip.textContent = "⭐ " + b.pic + " " + b.word;
+            chip.title = "Palavra bônus";
+            wordsEl.appendChild(chip);
+          });
+          $("againSub").textContent = "novas letras, " + mode + " palavras";
           sndWin();
           confetti(70);
         }
@@ -620,17 +874,11 @@
         $("btn5").addEventListener("click", function () { startGame(5); });
         $("btnAgain").addEventListener("click", function () { startGame(mode); });
         $("btnMenu").addEventListener("click", function () { ensureAudio(); sndTap(); show(menuScreen); });
+        $("btnCheck").addEventListener("click", checkWord);
 
         $("btnErase").addEventListener("click", function () {
           if (locked || !placed.length) return;
-          ensureAudio();
-          clearHints();
-          var id = placed.pop();
-          tiles.forEach(function (t) { if (t.id === id) t.used = false; });
-          sndErase();
-          messageEl.textContent = "Toque nas letras na ordem certa!";
-          renderSlots();
-          renderTiles();
+          removePlaced(placed[placed.length - 1]);
         });
 
         $("btnShuffle").addEventListener("click", function () {
@@ -647,23 +895,41 @@
         });
 
         $("btnHelp").addEventListener("click", function () {
-          if (locked || placed.length >= current[0].length) return;
+          if (locked) return;
           ensureAudio();
           clearHints();
-          var nextLetter = current[0][placed.length];
-          var tile = tiles.filter(function (t) { return !t.used && t.letter === nextLetter; })[0];
-          if (tile && tile.el) {
-            tile.el.classList.add("hint");
-            messageEl.textContent = "A próxima letra é " + nextLetter + " 🦄";
-            tone(880, 0, 0.18, "sine", 0.4);
-            tone(1175, 0.1, 0.2, "sine", 0.35);
+          var built = builtWord();
+          var open = targets.filter(function (t) { return !t.found; });
+          if (!open.length) return;
+          /* Prefer a hidden word the current letters already start */
+          var hint = open.filter(function (t) {
+            return built.length > 0 && built.length < t.word.length && t.word.indexOf(built) === 0;
+          })[0] || open.slice().sort(function (a, b) { return a.word.length - b.word.length; })[0];
+
+          function highlight(letter) {
+            var tile = tiles.filter(function (t) { return !t.used && t.letter === letter; })[0];
+            if (tile && tile.el) tile.el.classList.add("hint");
           }
+          if (built.length > 0 && hint.word.indexOf(built) === 0 && built.length < hint.word.length) {
+            var nextLetter = hint.word[built.length];
+            highlight(nextLetter);
+            messageEl.textContent = "🦄 " + hint.pic + " " + hint.pt + ": a próxima letra é " + nextLetter;
+          } else if (!built.length) {
+            highlight(hint.word[0]);
+            messageEl.textContent = "🦄 Procura " + hint.pic + " " + hint.pt + "! Começa com " + hint.word[0];
+          } else {
+            highlight(hint.word[0]);
+            messageEl.textContent = "🦄 Apaga e procura " + hint.pic + " " + hint.pt + " (começa com " + hint.word[0] + ")";
+          }
+          tone(880, 0, 0.18, "sine", 0.4);
+          tone(1175, 0.1, 0.2, "sine", 0.35);
         });
 
-        /* Keyboard on desktop: type the letters, Backspace erases */
+        /* Keyboard on desktop: type the letters, Backspace erases, Enter checks */
         document.addEventListener("keydown", function (e) {
           if (!gameScreen.classList.contains("active") || locked) return;
           if (e.key === "Backspace") { $("btnErase").click(); return; }
+          if (e.key === "Enter") { checkWord(); return; }
           if (/^[a-zA-Z]$/.test(e.key)) {
             var letter = e.key.toUpperCase();
             var tile = tiles.filter(function (t) { return !t.used && t.letter === letter; })[0];

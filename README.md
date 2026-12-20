@@ -88,7 +88,7 @@ Aprendendo a ver as horas no relógio de ponteiros! Um relógio analógico grand
 
 ### 🔤 Embaralha-Palavras da Uni e da Zoe
 
-Um jogo de scramble: a Zoe escolhe jogar com 3 ou 5 palavras e, em cada rodada, vê a figurinha e o nome em português (ex.: 🐻 urso) e toca nas letras embaralhadas, bem grandes, na ordem certa para montar a palavra em inglês (BEAR). As palavras vão crescendo de tamanho (de 3 até 6 letras no modo de 5), com Ajuda da Uni que destaca a próxima letra, botões de Apagar e Misturar, estrela e confete a cada acerto, e tela de parabéns no fim mostrando as palavras aprendidas.
+Um jogo de scramble: em cada rodada a Zoe recebe UMA bandeja de letras (as letras de uma palavra maior, embaralhadas) e forma várias palavras diferentes com as MESMAS letras — 3 palavras escondidas no modo fácil e 5 no difícil. As escondidas aparecem como tracinhos; ela toca nas letras bem grandes, aperta Conferir e, ao acertar, vê a figurinha, a palavra em inglês e o nome em português, com estrela e confete — e as letras voltam para a bandeja para montar outra. Palavras reais fora da lista contam como bônus! Ajuda da Uni, Apagar e Misturar inclusos, e tela de parabéns no fim com todas as palavras encontradas. São 44 conjuntos de letras no fácil e 40 no difícil.
 
 ![Embaralha-Palavras da Uni e da Zoe](images/embaralha-palavras.png)
 
@@ -158,7 +158,7 @@ Learning to tell time on an analog clock! A big, colorful clock — short pink h
 
 ### 🔤 Word Scramble with Uni and Zoe
 
-A scramble game: Zoe picks 3 or 5 words per round, sees the picture and the Portuguese name (e.g. 🐻 urso) and taps the big shuffled letters in the right order to build the English word (BEAR). Words grow in size (3 to 6 letters in the 5-word mode), with Uni's help highlighting the next letter, Erase and Shuffle buttons, a star and confetti for each word, and a congratulations screen showing the words learned.
+A scramble game: each round Zoe gets ONE tray of letters (the letters of a bigger word, shuffled) and forms several different words with the SAME letters — 3 hidden words in easy mode and 5 in hard mode. The hidden words show as blanks; she taps the big letters, presses Check, and a correct word shows the picture, the English word and the Portuguese name, with a star and confetti — then the letters return to the tray to build another one. Real words outside the list count as a bonus! Uni's help, Erase and Shuffle included, plus a congratulations screen with every word found. 44 letter sets in easy mode and 40 in hard mode.
 
 ▶️ [Play Word Scramble](https://migueltarga.github.io/my-muse-charm/jogos/embaralha-palavras/)
 
