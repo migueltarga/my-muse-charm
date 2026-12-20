@@ -70,6 +70,14 @@ Pra Zoe, que ama matemática! Contas de verdade, de mais e menos, escritas bem g
 
 ▶️ [Jogar Matemática](https://migueltarga.github.io/my-muse-charm/jogos/matematica/)
 
+### 🔴 Liga 4 da Uni e da Zoe
+
+O clássico Connect Four em versão fofa, otimizado para a telinha do Charm: tabuleiro 7×6 bem grande, colunas inteiras como área de toque e pecinhas que caem com quicadinha — coração rosa da Zoe e estrela dourada da adversária. Quem juntar 4 em linha (na horizontal, vertical ou diagonal) ganha! Tem dois modos: "Jogar com a Uni" (ela joga de um jeito gentil, pra Zoe conseguir ganhar) e "Jogar com o papai" (dois jogadores no mesmo aparelho), com placar e confete de corações e estrelas.
+
+![Liga 4 da Uni e da Zoe](images/liga-4.png)
+
+▶️ [Jogar Liga 4](https://migueltarga.github.io/my-muse-charm/jogos/liga-4/)
+
 ---
 
 ## 🇺🇸 In English
@@ -119,6 +127,12 @@ A sliding-tile puzzle, just like the cardboard one in the photo: colorful frame 
 For Zoe, who loves math! Real addition and subtraction sums written big on screen (like 3 + 4 = ?), generated on the spot — no two games are ever the same. Three levels of 10 rounds: sums with 2 numbers, then 3 numbers, then 4 numbers, always from 0 to 10 with results up to 20. Uni's help solves one little step at a time, with stars and heart confetti at the end.
 
 ▶️ [Play Math](https://migueltarga.github.io/my-muse-charm/jogos/matematica/)
+
+### 🔴 Uni and Zoe's Connect Four
+
+The classic Connect Four in a cute version, optimized for the little Charm screen: a big 7×6 board, whole columns as tap targets, and pieces that drop with a little bounce — Zoe's pink hearts versus golden stars. Get four in a row (across, up or diagonal) to win! Two modes: "Play with Uni" (she plays gently so Zoe can win) and "Play with dad" (two players on the same device), with a scoreboard and heart-and-star confetti.
+
+▶️ [Play Connect Four](https://migueltarga.github.io/my-muse-charm/jogos/liga-4/)
 
 ---
 
