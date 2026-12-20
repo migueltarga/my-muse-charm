@@ -110,6 +110,14 @@ O clássico jogo dos pontinhos: Zoe ♥ e Miguel ★ revezam desenhando uma linh
 
 ▶️ [Jogar Pontinhos e Quadrados](https://migueltarga.github.io/my-muse-charm/jogos/pontinhos-e-quadrados/)
 
+### 🐜 Formiguinhas e o Açúcar da Uni e da Zoe
+
+As formiguinhas vêm de todos os lados querendo o açúcar da Uni, que fica no meio da tela sobre uma toalhinha de piquenique, e a Zoe toca nelas para espantar — elas saem correndo tontinhas com estrelinhas! Dois ritmos (Devagarinho e Rapidinho), placar de estrelas, 5 cubinhos de açúcar, formiguinha dourada que vale 3 e formigona de lacinho que precisa de 2 toques.
+
+![Formiguinhas e o Açúcar da Uni e da Zoe](images/formiguinhas.png)
+
+▶️ [Jogar Formiguinhas e o Açúcar](https://migueltarga.github.io/my-muse-charm/jogos/formiguinhas/)
+
 ---
 
 ## 🇺🇸 In English
@@ -189,6 +197,12 @@ A colorful road with Uni's pink little car at the bottom! Giant ◀ ▶ buttons 
 The classic dots game: Zoe ♥ and Miguel ★ take turns drawing a line between two neighboring dots, and whoever completes a little square wins it, paints it with their symbol and plays again. Most squares at the end wins! 3×3, 4×4 or 5×5 board, with scoreboard, Undo, Uni's help and confetti.
 
 ▶️ [Play Dots and Boxes](https://migueltarga.github.io/my-muse-charm/jogos/pontinhos-e-quadrados/)
+
+### 🐜 The Little Ants and Uni's Sugar
+
+Little ants come from every side after Uni's sugar, sitting in the middle of the screen on a picnic cloth, and Zoe taps them to shoo them away — they run off dizzy with little stars! Two speeds (Slow and Fast), star score, 5 sugar cubes, a golden ant worth 3 and a big bow-wearing ant that needs 2 taps.
+
+▶️ [Play The Little Ants and the Sugar](https://migueltarga.github.io/my-muse-charm/jogos/formiguinhas/)
 
 ---
 

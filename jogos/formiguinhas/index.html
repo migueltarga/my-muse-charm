@@ -1,0 +1,938 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light only" />
+    <link rel="icon" href="data:," />
+    <title>Formiguinhas e o Açúcar da Uni e da Zoe</title>
+    <script id="hatch-space-target">
+      (() => {
+        const params = new URLSearchParams(location.hash.slice(1));
+        const root = document.documentElement;
+        const target = params.get("hatch_target");
+        if (target === "tv" || target === "charm" || target === "display_glasses") root.dataset.hatchTarget = target;
+        const widget = params.get("hatch_view") === "widget";
+        root.dataset.hatchView = widget ? "widget" : "app";
+        if (widget) {
+          root.dataset.hatchWidget = params.get("hatch_widget") || "default";
+          root.dataset.hatchInstance = params.get("hatch_instance") || "";
+          const sizes = ["small", "medium", "large", "watch", "watch_round"];
+          root.dataset.hatchSize = sizes.includes(params.get("hatch_size")) ? params.get("hatch_size") : "small";
+          const style = document.createElement("style");
+          style.textContent = 'html[data-hatch-view="widget"], html[data-hatch-view="widget"] body { background: transparent; }';
+          document.head.prepend(style);
+        }
+      })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --bottomPad: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+        --pink: #ff5d9e;
+        --pink-dark: #e83e84;
+        --purple: #8b5cf6;
+        --ink: #4a2438;
+        --gold: #ffb703;
+      }
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      html, body { height: 100%; }
+      body {
+        font-family: "Baloo 2", "Comic Sans MS", system-ui, sans-serif;
+        background:
+          radial-gradient(circle at 18% 22%, rgba(255,255,255,.14) 0 6px, transparent 7px),
+          radial-gradient(circle at 82% 78%, rgba(255,255,255,.12) 0 8px, transparent 9px),
+          linear-gradient(160deg, #2e7d46, #1f5c33);
+        color: var(--ink);
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding-bottom: var(--bottomPad);
+        -webkit-tap-highlight-color: transparent;
+      }
+      button { font-family: inherit; cursor: pointer; border: none; }
+      button:focus-visible { outline: 4px solid var(--purple); outline-offset: 2px; }
+
+      /* ---------- Arena ---------- */
+      #stage {
+        position: relative;
+        width: min(100vw, 1180px);
+        height: min(calc(100dvh - var(--bottomPad)), 880px);
+        overflow: hidden;
+        touch-action: none;
+        user-select: none;
+        -webkit-user-select: none;
+        background:
+          radial-gradient(ellipse 90% 70% at 50% 42%, #a8e063 0%, #7ec850 45%, #57a83e 78%, #478f33 100%);
+      }
+      @media (min-width: 760px) and (min-height: 560px) {
+        #stage { border-radius: 30px; box-shadow: 0 24px 60px rgba(0,0,0,.35); }
+      }
+      .flower {
+        position: absolute; border-radius: 50%; pointer-events: none;
+        transform: translate(-50%, -50%);
+      }
+      .grass-dot {
+        position: absolute; border-radius: 50%; pointer-events: none;
+        background: rgba(38, 110, 48, .35);
+        transform: translate(-50%, -50%);
+      }
+
+      #blanket {
+        position: absolute; left: 50%; top: 50%;
+        transform: translate(-50%, -50%);
+        border-radius: 50%;
+        background:
+          repeating-linear-gradient(0deg, rgba(255,93,158,.30) 0 24px, rgba(255,255,255,0) 24px 48px),
+          repeating-linear-gradient(90deg, rgba(255,93,158,.30) 0 24px, rgba(255,255,255,0) 24px 48px),
+          #fff6fa;
+        box-shadow: 0 10px 28px rgba(46, 90, 30, .35), inset 0 0 0 6px rgba(255,255,255,.65);
+        pointer-events: none;
+      }
+      #blanket::after {
+        content: ""; position: absolute; inset: 12px; border-radius: 50%;
+        border: 4px dashed rgba(232,62,132,.45);
+      }
+
+      #sugar {
+        position: absolute; left: 50%; top: 50%;
+        pointer-events: none; z-index: 3;
+        filter: drop-shadow(0 8px 10px rgba(90,40,60,.25));
+      }
+      #sugar svg { display: block; width: 100%; height: auto; overflow: visible; }
+      .sugar-inner { animation: sugarBob 2.6s ease-in-out infinite; }
+      .sugar-inner.shake { animation: sugarShake .45s ease-in-out; }
+      .sugar-inner.wiggle { animation: sugarWiggle .5s ease-in-out; }
+      #sugar.empty svg { opacity: .45; filter: saturate(.35); }
+      @keyframes sugarBob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+      @keyframes sugarShake {
+        0%,100% { transform: translateX(0) rotate(0); }
+        20% { transform: translateX(-7px) rotate(-4deg); }
+        45% { transform: translateX(6px) rotate(3deg); }
+        70% { transform: translateX(-4px) rotate(-2deg); }
+      }
+      @keyframes sugarWiggle {
+        0%,100% { transform: rotate(0) scale(1); }
+        35% { transform: rotate(-5deg) scale(1.06); }
+        70% { transform: rotate(5deg) scale(1.06); }
+      }
+      .sparkle { transform-box: fill-box; transform-origin: center; animation: twinkle 1.6s ease-in-out infinite; }
+      .sparkle.s2 { animation-delay: .5s; } .sparkle.s3 { animation-delay: 1s; }
+      @keyframes twinkle { 0%,100% { transform: scale(.55) rotate(0deg); opacity: .55; } 50% { transform: scale(1.15) rotate(25deg); opacity: 1; } }
+
+      /* ---------- Ants ---------- */
+      #ants, #fx { position: absolute; inset: 0; pointer-events: none; }
+      #ants { z-index: 4; }
+      #fx { z-index: 8; }
+      .ant { position: absolute; left: 0; top: 0; will-change: transform; }
+      .ant svg { display: block; width: 100%; height: auto; overflow: visible;
+        filter: drop-shadow(0 4px 4px rgba(40,60,20,.35)); }
+      .ant .legs-a, .ant .legs-b { transform-box: fill-box; transform-origin: center; }
+      .ant .legs-a { animation: legWiggle .16s ease-in-out infinite alternate; }
+      .ant .legs-b { animation: legWiggle .16s ease-in-out infinite alternate-reverse; }
+      .ant.fleeing .legs-a, .ant.fleeing .legs-b { animation-duration: .08s; }
+      .ant.dizzy .legs-a, .ant.dizzy .legs-b { animation: none; }
+      @keyframes legWiggle { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } }
+      .ant .ant-stars {
+        position: absolute; left: 50%; top: -26%; transform: translateX(-50%);
+        color: var(--gold); font-size: 20px; font-weight: 800; letter-spacing: 3px;
+        text-shadow: 0 2px 0 rgba(146,90,0,.45); opacity: 0; white-space: nowrap;
+      }
+      .ant.fleeing .ant-stars, .ant.dizzy .ant-stars { opacity: 1; animation: starsSpin .5s ease-in-out infinite alternate; }
+      @keyframes starsSpin { from { transform: translateX(-50%) rotate(-10deg) scale(.9); } to { transform: translateX(-50%) rotate(10deg) scale(1.12); } }
+      .ant .crumb {
+        position: absolute; right: -4%; top: 34%; width: 22%; aspect-ratio: 1;
+        background: linear-gradient(135deg, #ffffff, #dbe7ff);
+        border: 2px solid #b9cdf2; border-radius: 22%; transform: rotate(18deg);
+        display: none;
+      }
+      .ant.has-crumb .crumb { display: block; }
+      .ant.golden svg { filter: drop-shadow(0 0 9px rgba(255,183,3,.95)) drop-shadow(0 4px 4px rgba(40,60,20,.3)); }
+
+      /* ---------- FX ---------- */
+      .float-text {
+        position: absolute; transform: translate(-50%, -50%);
+        font-weight: 800; color: #fff; pointer-events: none; white-space: nowrap;
+        text-shadow: 0 2px 0 var(--pink-dark), 0 4px 10px rgba(0,0,0,.25);
+      }
+      .particle { position: absolute; pointer-events: none; transform: translate(-50%, -50%); }
+      .particle.star {
+        background: var(--gold);
+        clip-path: polygon(50% 0%, 62% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 38% 35%);
+      }
+      .particle.crumb { background: #fff; border: 1.5px solid #b9cdf2; border-radius: 25%; }
+      .particle.confetti { border-radius: 3px; }
+      .ripple {
+        position: absolute; border: 4px solid rgba(255,255,255,.85); border-radius: 50%;
+        transform: translate(-50%, -50%); pointer-events: none;
+      }
+
+      /* ---------- HUD ---------- */
+      .hud-hidden { display: none !important; }
+      .hud-pill {
+        position: absolute; top: 14px; z-index: 10;
+        display: flex; align-items: center; gap: 8px;
+        background: rgba(255,255,255,.94); border-radius: 999px;
+        padding: 8px 18px 8px 14px; min-height: 52px;
+        box-shadow: 0 6px 16px rgba(46,90,30,.30);
+        font-weight: 800; font-size: 27px; line-height: 1; color: var(--ink);
+        pointer-events: none;
+      }
+      #scorePill { left: 14px; }
+      #scorePill svg { width: 30px; height: 30px; }
+      #sugarPill { right: 14px; padding: 10px 16px; gap: 5px; }
+      .mini-cube {
+        width: 24px; height: 24px; border-radius: 6px; transform: rotate(-7deg);
+        background: linear-gradient(135deg, #ffffff 30%, #bcd4ff);
+        border: 3px solid #6f9be0;
+        box-shadow: inset 0 -5px 0 rgba(111,155,224,.35), 0 2px 4px rgba(70,100,160,.3);
+        transition: opacity .3s, filter .3s, transform .3s;
+      }
+      .mini-cube.lost { opacity: .22; filter: grayscale(1); transform: rotate(14deg) scale(.8); }
+
+      .round-btn {
+        position: absolute; bottom: 16px; z-index: 10;
+        width: 60px; height: 60px; border-radius: 50%;
+        background: rgba(255,255,255,.94);
+        box-shadow: 0 6px 16px rgba(46,90,30,.30);
+        display: flex; align-items: center; justify-content: center;
+        transition: transform .12s;
+      }
+      .round-btn:active { transform: scale(.9); }
+      .round-btn svg { width: 30px; height: 30px; fill: var(--pink-dark); }
+      #pauseBtn { left: 16px; display: none; }
+      #soundBtn { right: 16px; }
+
+      #toast {
+        position: absolute; top: 80px; left: 50%; z-index: 11;
+        transform: translate(-50%, -16px) scale(.9);
+        background: var(--pink-dark); color: #fff;
+        font-weight: 800; font-size: clamp(19px, 4.6vw, 27px); line-height: 1.15;
+        text-align: center; padding: 10px 24px; border-radius: 999px;
+        box-shadow: 0 8px 20px rgba(150,30,80,.4);
+        opacity: 0; pointer-events: none; width: max-content; max-width: 92%;
+        transition: opacity .25s, transform .25s;
+      }
+      #toast.show { opacity: 1; transform: translate(-50%, 0) scale(1); }
+
+      /* ---------- Overlays / cards ---------- */
+      .overlay {
+        position: absolute; inset: 0; z-index: 20;
+        display: flex; align-items: center; justify-content: center;
+        background: rgba(31, 72, 38, .38);
+        padding: 18px;
+      }
+      .overlay.hidden { display: none; }
+      .card {
+        position: relative; text-align: center;
+        background: rgba(255, 252, 254, .97);
+        border-radius: 34px; padding: 30px 30px 26px;
+        width: min(92vw, 440px);
+        box-shadow: 0 22px 50px rgba(20,50,25,.4), inset 0 0 0 4px #ffd9ea;
+      }
+      .card .uni {
+        position: absolute; top: -52px; left: -26px; width: 118px;
+        transform: rotate(-9deg); pointer-events: none;
+        filter: drop-shadow(0 8px 10px rgba(120,50,90,.3));
+      }
+      .card h1 {
+        font-size: clamp(34px, 8.5vw, 46px); font-weight: 800; line-height: 1.04;
+        color: var(--pink-dark); margin-bottom: 10px;
+      }
+      .card h1 .alt { color: var(--purple); }
+      .card p { font-size: clamp(17px, 4.4vw, 20px); font-weight: 600; line-height: 1.35; color: #6b3a52; }
+      .card .big-score {
+        display: flex; align-items: center; justify-content: center; gap: 10px;
+        font-size: 58px; font-weight: 800; line-height: 1.1; color: var(--ink);
+        margin: 8px 0 2px;
+      }
+      .card .big-score svg { width: 52px; height: 52px; }
+      .card .best { font-size: 17px; font-weight: 700; color: #9a6a82; margin-bottom: 6px; }
+      .btn-col { display: flex; flex-direction: column; gap: 12px; margin-top: 20px; }
+      .big-btn {
+        min-height: 68px; border-radius: 999px; padding: 10px 22px;
+        font-size: 24px; font-weight: 800; color: #fff; line-height: 1.15;
+        box-shadow: 0 8px 0 rgba(0,0,0,.18), 0 14px 24px rgba(150,30,80,.28);
+        transition: transform .1s, box-shadow .1s;
+      }
+      .big-btn small { display: block; font-size: 15px; font-weight: 700; opacity: .92; }
+      .big-btn:active { transform: translateY(5px); box-shadow: 0 3px 0 rgba(0,0,0,.18); }
+      .big-btn.pink { background: linear-gradient(180deg, #ff7ab3, var(--pink-dark)); }
+      .big-btn.purple { background: linear-gradient(180deg, #a78bfa, #7c3aed); }
+      .big-btn.soft { background: #ffe3f0; color: var(--pink-dark); box-shadow: 0 6px 0 #f3b8d4; min-height: 58px; font-size: 20px; }
+
+      /* ---------- Charm (480×480, rounded corners, camera lens top-center) ---------- */
+      html[data-hatch-target="charm"] body { background: #2e7d46; padding-bottom: 0; }
+      html[data-hatch-target="charm"] #stage {
+        position: fixed; left: 50%; top: 50%;
+        width: 480px; height: 480px; border-radius: 0; box-shadow: none;
+        transform: translate(-50%, -50%);
+      }
+      html[data-hatch-target="charm"] .hud-pill { top: 58px; min-height: 48px; font-size: 26px; padding: 6px 16px 6px 12px; }
+      html[data-hatch-target="charm"] #scorePill { left: 48px; }
+      html[data-hatch-target="charm"] #sugarPill { right: 48px; padding: 8px 12px; gap: 4px; }
+      html[data-hatch-target="charm"] .mini-cube { width: 20px; height: 20px; }
+      html[data-hatch-target="charm"] .round-btn { width: 72px; height: 72px; bottom: 48px; }
+      html[data-hatch-target="charm"] .round-btn svg { width: 36px; height: 36px; }
+      html[data-hatch-target="charm"] #pauseBtn { left: 48px; }
+      html[data-hatch-target="charm"] #soundBtn { right: 48px; }
+      html[data-hatch-target="charm"] #toast { top: 118px; font-size: 23px; max-width: 330px; }
+      html[data-hatch-target="charm"] .overlay { padding: 64px 30px 24px; }
+      html[data-hatch-target="charm"] .card { width: 356px; padding: 24px 26px 20px; border-radius: 32px; }
+      html[data-hatch-target="charm"] .card .uni { width: 92px; top: -40px; left: -18px; }
+      html[data-hatch-target="charm"] .card h1 { font-size: 37px; margin-bottom: 7px; }
+      html[data-hatch-target="charm"] .card p { font-size: 17.5px; }
+      html[data-hatch-target="charm"] .btn-col { gap: 10px; margin-top: 15px; }
+      html[data-hatch-target="charm"] .big-btn { min-height: 64px; font-size: 23px; }
+      html[data-hatch-target="charm"] .big-btn.soft { min-height: 56px; font-size: 19px; }
+      html[data-hatch-target="charm"] .card .big-score { font-size: 52px; }
+
+      @media (prefers-reduced-motion: reduce) {
+        .sugar-inner, .sparkle, .ant .legs-a, .ant .legs-b, .ant .ant-stars { animation: none !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <main id="stage" aria-label="Jogo das formiguinhas e o açúcar">
+      <div id="decor"></div>
+      <div id="blanket"></div>
+
+      <div id="sugar" aria-hidden="true">
+        <div class="sugar-inner" id="sugarInner">
+          <svg viewBox="0 0 160 132">
+            <ellipse cx="80" cy="108" rx="74" ry="19" fill="#ff8fbe"/>
+            <ellipse cx="80" cy="104" rx="74" ry="19" fill="#ffb9d6"/>
+            <ellipse cx="80" cy="103" rx="56" ry="13" fill="#ffd9ea"/>
+            <!-- left cube -->
+            <polygon points="32,58 58,45 84,58 58,71" fill="#ffffff" stroke="#c3d4f5" stroke-width="2.5" stroke-linejoin="round"/>
+            <polygon points="32,58 58,71 58,98 32,85" fill="#e8f0ff" stroke="#c3d4f5" stroke-width="2.5" stroke-linejoin="round"/>
+            <polygon points="58,71 84,58 84,85 58,98" fill="#d3e2fc" stroke="#c3d4f5" stroke-width="2.5" stroke-linejoin="round"/>
+            <!-- right cube -->
+            <polygon points="78,64 101,53 124,64 101,75" fill="#ffffff" stroke="#c3d4f5" stroke-width="2.5" stroke-linejoin="round"/>
+            <polygon points="78,64 101,75 101,98 78,87" fill="#e8f0ff" stroke="#c3d4f5" stroke-width="2.5" stroke-linejoin="round"/>
+            <polygon points="101,75 124,64 124,87 101,98" fill="#d3e2fc" stroke="#c3d4f5" stroke-width="2.5" stroke-linejoin="round"/>
+            <!-- top cube -->
+            <polygon points="56,36 80,24 104,36 80,48" fill="#ffffff" stroke="#c3d4f5" stroke-width="2.5" stroke-linejoin="round"/>
+            <polygon points="56,36 80,48 80,68 56,56" fill="#eef4ff" stroke="#c3d4f5" stroke-width="2.5" stroke-linejoin="round"/>
+            <polygon points="80,48 104,36 104,56 80,68" fill="#dbe8fd" stroke="#c3d4f5" stroke-width="2.5" stroke-linejoin="round"/>
+            <path class="sparkle" d="M26 30 l3.2 8.5 L38 42 l-8.8 3.5 L26 54 l-3.2-8.5 L14 42 l8.8-3.5 Z" fill="#ffb703"/>
+            <path class="sparkle s2" d="M134 22 l2.6 7 L144 32 l-7.4 3 L134 42 l-2.6-7 L124 32 l7.4-3 Z" fill="#ff5d9e"/>
+            <path class="sparkle s3" d="M118 78 l2.2 5.8 L126 86 l-5.8 2.2 L118 94 l-2.2-5.8 L110 86 l5.8-2.2 Z" fill="#ffb703"/>
+          </svg>
+        </div>
+      </div>
+
+      <div id="ants"></div>
+      <div id="fx"></div>
+
+      <div class="hud-pill hud-hidden" id="scorePill" aria-label="Formiguinhas espantadas">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8l3.1 6.6 7.2.8-5.3 4.9 1.4 7.1L12 17.7l-6.4 3.5L7 14.1 1.7 9.2l7.2-.8Z" fill="#ffb703" stroke="#e08e00" stroke-width="1.4" stroke-linejoin="round"/></svg>
+        <span id="scoreNum">0</span>
+      </div>
+      <div class="hud-pill hud-hidden" id="sugarPill" aria-label="Açúcar restante"></div>
+
+      <button class="round-btn" id="pauseBtn" aria-label="Pausar o jogo">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="5" height="16" rx="2"/><rect x="14" y="4" width="5" height="16" rx="2"/></svg>
+      </button>
+      <button class="round-btn hud-hidden" id="soundBtn" aria-label="Desligar o som"></button>
+
+      <div id="toast" aria-live="polite"></div>
+
+      <!-- Menu -->
+      <div class="overlay" id="menuOverlay">
+        <div class="card">
+          <div class="uni" data-uni></div>
+          <h1>Formiguinhas<br /><span class="alt">e o Açúcar</span></h1>
+          <p>As formiguinhas querem comer o açúcar da Uni!<br />Toque nelas para <strong>espantar</strong> antes que cheguem no meio da tela.</p>
+          <div class="btn-col">
+            <button class="big-btn pink" id="playSlow">▶ Devagarinho<small>para começar, sem pressa</small></button>
+            <button class="big-btn purple" id="playFast">▶ Rapidinho<small>para quem já é craque</small></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pause -->
+      <div class="overlay hidden" id="pauseOverlay">
+        <div class="card">
+          <div class="uni" data-uni></div>
+          <h1>Pausa</h1>
+          <p>O açúcar está esperando, Zoe.</p>
+          <div class="btn-col">
+            <button class="big-btn pink" id="resumeBtn">▶ Continuar</button>
+            <button class="big-btn soft" id="restartBtn">Recomeçar</button>
+            <button class="big-btn soft" id="menuBtn">Voltar ao começo</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Game over -->
+      <div class="overlay hidden" id="overOverlay">
+        <div class="card">
+          <div class="uni" data-uni></div>
+          <h1 id="overTitle">Fim de jogo!</h1>
+          <p id="overMsg">As formiguinhas comeram o açúcar.</p>
+          <div class="big-score">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8l3.1 6.6 7.2.8-5.3 4.9 1.4 7.1L12 17.7l-6.4 3.5L7 14.1 1.7 9.2l7.2-.8Z" fill="#ffb703" stroke="#e08e00" stroke-width="1.4" stroke-linejoin="round"/></svg>
+            <span id="finalScore">0</span>
+          </div>
+          <p class="best" id="bestLine"></p>
+          <div class="btn-col">
+            <button class="big-btn pink" id="againBtn">▶ Jogar de novo</button>
+            <button class="big-btn soft" id="changeSpeedBtn">Trocar a velocidade</button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <script>
+      (function () {
+        "use strict";
+        var stage = document.getElementById("stage");
+        var antsLayer = document.getElementById("ants");
+        var fxLayer = document.getElementById("fx");
+        var sugarEl = document.getElementById("sugar");
+        var sugarInner = document.getElementById("sugarInner");
+        var blanket = document.getElementById("blanket");
+        var scoreNum = document.getElementById("scoreNum");
+        var sugarPill = document.getElementById("sugarPill");
+        var toast = document.getElementById("toast");
+        var pauseBtn = document.getElementById("pauseBtn");
+        var soundBtn = document.getElementById("soundBtn");
+        var isCharm = document.documentElement.dataset.hatchTarget === "charm";
+        var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+        /* ---------- Uni illustration ---------- */
+        var UNI_SVG =
+          '<svg viewBox="0 0 200 190" aria-hidden="true">' +
+          '<path d="M38 78 Q14 118 30 158 Q44 128 40 104 Q58 140 52 168 Q78 140 72 96 Z" fill="#c084fc"/>' +
+          '<path d="M162 78 Q186 118 170 158 Q156 128 160 104 Q142 140 148 168 Q122 140 128 96 Z" fill="#c084fc"/>' +
+          '<path d="M52 44 L40 10 Q64 18 72 40 Z" fill="#fff" stroke="#f3c6da" stroke-width="3" stroke-linejoin="round"/>' +
+          '<path d="M148 44 L160 10 Q136 18 128 40 Z" fill="#fff" stroke="#f3c6da" stroke-width="3" stroke-linejoin="round"/>' +
+          '<path d="M55 38 L49 20 Q61 25 65 37 Z" fill="#ffb9d6"/><path d="M145 38 L151 20 Q139 25 135 37 Z" fill="#ffb9d6"/>' +
+          '<ellipse cx="100" cy="104" rx="66" ry="62" fill="#ffffff" stroke="#f3c6da" stroke-width="3"/>' +
+          '<path d="M100 4 L116 58 Q100 68 84 58 Z" fill="#ffc93c" stroke="#e08e00" stroke-width="3" stroke-linejoin="round"/>' +
+          '<path d="M90 34 Q100 40 110 34 M94 20 Q100 25 106 20" stroke="#e08e00" stroke-width="3.5" fill="none" stroke-linecap="round"/>' +
+          '<path d="M44 74 Q52 38 100 36 Q148 38 156 74 Q138 52 122 66 Q112 48 100 62 Q88 48 78 66 Q62 52 44 74 Z" fill="#ff7ab3"/>' +
+          '<path d="M44 74 Q40 104 50 126 Q58 100 54 80 Z M156 74 Q160 104 150 126 Q142 100 146 80 Z" fill="#ff7ab3"/>' +
+          '<ellipse cx="74" cy="106" rx="10" ry="13" fill="#3a2432"/><ellipse cx="126" cy="106" rx="10" ry="13" fill="#3a2432"/>' +
+          '<circle cx="77.5" cy="101" r="3.6" fill="#fff"/><circle cx="129.5" cy="101" r="3.6" fill="#fff"/>' +
+          '<path d="M62 96 l-8-5 M65 91 l-6-7 M138 96 l8-5 M135 91 l6-7" stroke="#3a2432" stroke-width="4" stroke-linecap="round"/>' +
+          '<ellipse cx="58" cy="126" rx="11" ry="6.5" fill="#ffb9d6"/><ellipse cx="142" cy="126" rx="11" ry="6.5" fill="#ffb9d6"/>' +
+          '<ellipse cx="100" cy="140" rx="24" ry="17" fill="#fff0f6"/>' +
+          '<circle cx="91" cy="137" r="2.6" fill="#e88bb4"/><circle cx="109" cy="137" r="2.6" fill="#e88bb4"/>' +
+          '<path d="M90 147 Q100 155 110 147" stroke="#e83e84" stroke-width="4" fill="none" stroke-linecap="round"/>' +
+          '<g transform="translate(148 52) rotate(18)"><path d="M0 0 L-20-11 Q-24 0 -20 11 Z M0 0 L20-11 Q24 0 20 11 Z" fill="#ff5d9e"/><circle r="6.5" fill="#e83e84"/></g>' +
+          "</svg>";
+        document.querySelectorAll("[data-uni]").forEach(function (el) { el.innerHTML = UNI_SVG; });
+
+        /* ---------- Ant illustration (facing right) ---------- */
+        function antSVG(body, belly, dark, bow) {
+          return '<svg viewBox="0 0 110 84" aria-hidden="true">' +
+            '<g class="legs-a" stroke="' + dark + '" stroke-width="5" stroke-linecap="round" fill="none">' +
+            '<path d="M34 52 Q26 66 16 72"/><path d="M56 54 Q54 70 46 78"/><path d="M34 28 Q26 14 16 8"/>' +
+            "</g>" +
+            '<g class="legs-b" stroke="' + dark + '" stroke-width="5" stroke-linecap="round" fill="none">' +
+            '<path d="M44 54 Q40 68 32 76"/><path d="M64 50 Q66 66 60 76"/><path d="M46 26 Q42 12 34 5"/><path d="M62 30 Q66 16 74 10"/>' +
+            "</g>" +
+            '<ellipse cx="28" cy="42" rx="22" ry="18" fill="' + body + '"/>' +
+            '<ellipse cx="22" cy="48" rx="13" ry="10" fill="' + belly + '" opacity=".75"/>' +
+            '<path d="M36 27 Q42 42 36 57 M24 25 Q30 42 24 59" stroke="' + dark + '" stroke-width="3.5" fill="none" opacity=".45" stroke-linecap="round"/>' +
+            '<ellipse cx="58" cy="42" rx="14" ry="12" fill="' + body + '"/>' +
+            '<path d="M78 28 Q72 12 60 9 M88 27 Q90 11 100 6" stroke="' + dark + '" stroke-width="4" fill="none" stroke-linecap="round"/>' +
+            '<circle cx="59" cy="9" r="4.5" fill="' + dark + '"/><circle cx="101" cy="6" r="4.5" fill="' + dark + '"/>' +
+            '<circle cx="82" cy="40" r="16" fill="' + body + '"/>' +
+            '<circle cx="88" cy="35" r="6" fill="#fff"/><circle cx="90.5" cy="35" r="3.1" fill="#2c1a12"/>' +
+            '<circle cx="91.8" cy="33.6" r="1.1" fill="#fff"/>' +
+            '<path d="M86 47 Q92 51 97 46" stroke="' + dark + '" stroke-width="3.2" fill="none" stroke-linecap="round"/>' +
+            '<ellipse cx="78" cy="48" rx="4.6" ry="2.8" fill="#ff9ec4" opacity=".9"/>' +
+            (bow ? '<g transform="translate(72 22) rotate(-14)"><path d="M0 0 L-13-7 Q-16 0 -13 7 Z M0 0 L13-7 Q16 0 13 7 Z" fill="#ff5d9e"/><circle r="4.2" fill="#e83e84"/></g>' : "") +
+            "</svg>";
+        }
+        var ANT_COLORS = [
+          { body: "#8a5a33", belly: "#c08a52", dark: "#5d3a1e" },
+          { body: "#a34a2e", belly: "#cd7a52", dark: "#6e2f1a" },
+          { body: "#6d4a7a", belly: "#9a76ab", dark: "#46304f" },
+          { body: "#7a4a21", belly: "#a97a45", dark: "#4f2d12" }
+        ];
+        var GOLD = { body: "#f5b301", belly: "#ffd34d", dark: "#a87400" };
+
+        /* ---------- Decor ---------- */
+        (function decor() {
+          var wrap = document.getElementById("decor");
+          var petal = ["#ff8fbe", "#ffd34d", "#ffffff", "#c084fc", "#ff9e7a"];
+          var html = "";
+          for (var i = 0; i < 46; i++) {
+            var x = Math.random() * 100, y = Math.random() * 100;
+            var dx = x - 50, dy = y - 50;
+            if (Math.sqrt(dx * dx + dy * dy) < 27) continue; // keep the blanket clear
+            if (i % 2 === 0) {
+              var s = 9 + Math.random() * 9, c = petal[i % petal.length];
+              html += '<span class="flower" style="left:' + x + "%;top:" + y + "%;width:" + s + "px;height:" + s +
+                "px;background:radial-gradient(circle,#fff3b0 0 26%," + c + ' 30% 100%);opacity:.9"></span>';
+            } else {
+              var g = 14 + Math.random() * 26;
+              html += '<span class="grass-dot" style="left:' + x + "%;top:" + y + "%;width:" + g + "px;height:" + (g * 0.55) + 'px"></span>';
+            }
+          }
+          wrap.innerHTML = html;
+        })();
+
+        /* ---------- Sound (synthesized, starts on first tap) ---------- */
+        var audioCtx = null, masterGain = null, soundOn = true;
+        function ensureAudio() {
+          if (!audioCtx) {
+            var AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return;
+            audioCtx = new AC();
+            masterGain = audioCtx.createGain();
+            masterGain.gain.value = 0.42;
+            masterGain.connect(audioCtx.destination);
+          }
+          if (audioCtx.state === "suspended") audioCtx.resume();
+        }
+        function tone(freqA, freqB, dur, type, vol, delay) {
+          if (!soundOn || !audioCtx) return;
+          var t = audioCtx.currentTime + (delay || 0);
+          var osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+          osc.type = type || "sine";
+          osc.frequency.setValueAtTime(freqA, t);
+          osc.frequency.exponentialRampToValueAtTime(Math.max(40, freqB), t + dur);
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.exponentialRampToValueAtTime(vol || 0.5, t + 0.015);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+          osc.connect(g); g.connect(masterGain);
+          osc.start(t); osc.stop(t + dur + 0.05);
+        }
+        function sndPop(combo) { var f = 620 + Math.min(combo, 8) * 55; tone(f, f * 0.45, 0.16, "sine", 0.55); tone(f * 1.8, f * 1.2, 0.1, "triangle", 0.25); }
+        function sndBoing() { tone(300, 520, 0.22, "triangle", 0.5); tone(520, 340, 0.18, "triangle", 0.35, 0.14); }
+        function sndGolden() { [880, 1174, 1568].forEach(function (f, i) { tone(f, f, 0.22, "triangle", 0.4, i * 0.09); }); }
+        function sndNibble() { tone(190, 90, 0.18, "square", 0.16); tone(150, 80, 0.16, "square", 0.14, 0.13); }
+        function sndMilestone() { [659, 784, 1046].forEach(function (f, i) { tone(f, f, 0.3, "triangle", 0.42, i * 0.11); }); }
+        function sndOver() { [784, 659, 523, 659].forEach(function (f, i) { tone(f, f, 0.34, "triangle", 0.4, i * 0.17); }); }
+
+        var ICON_SOUND_ON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4.5v-15L8 9H4Z"/><path d="M16 8.8a4.6 4.6 0 0 1 0 6.4M18.4 6a8.2 8.2 0 0 1 0 12" stroke="#e83e84" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>';
+        var ICON_SOUND_OFF = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4.5v-15L8 9H4Z"/><path d="M16.5 9.5l5 5M21.5 9.5l-5 5" stroke="#e83e84" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>';
+        function renderSoundBtn() {
+          soundBtn.innerHTML = soundOn ? ICON_SOUND_ON : ICON_SOUND_OFF;
+          soundBtn.setAttribute("aria-label", soundOn ? "Desligar o som" : "Ligar o som");
+        }
+        renderSoundBtn();
+        soundBtn.addEventListener("click", function () {
+          soundOn = !soundOn; renderSoundBtn();
+          if (soundOn) { ensureAudio(); sndPop(2); }
+        });
+
+        /* ---------- Game state ---------- */
+        var MODES = {
+          slow: { speed: 27, interval: 2050, minInterval: 1020, maxAnts: 7 },
+          fast: { speed: 48, interval: 1250, minInterval: 640, maxAnts: 11 }
+        };
+        var state = "menu"; // menu | playing | paused | over
+        var mode = MODES.slow, modeName = "slow";
+        var ants = [], score = 0, best = 0, health = 5, elapsed = 0;
+        var spawnTimer = 0, combo = 0, comboTimer = 0, milestoneAt = 10, bigHintShown = false;
+        var W = 480, H = 480, minDim = 480, scaleF = 1, antSize = 82, sugarSize = 125;
+
+        function layout() {
+          W = stage.clientWidth; H = stage.clientHeight;
+          minDim = Math.min(W, H);
+          scaleF = minDim / 480;
+          antSize = Math.max(62, Math.min(98, minDim * 0.17));
+          sugarSize = Math.max(110, Math.min(180, minDim * 0.33));
+          blanket.style.width = blanket.style.height = Math.round(minDim * 0.54) + "px";
+          sugarEl.style.width = Math.round(sugarSize) + "px";
+          renderSugarScale();
+        }
+        function renderSugarScale() {
+          var s = health <= 0 ? 0.42 : 0.58 + 0.42 * (health / 5);
+          sugarEl.style.transform = "translate(-50%, -54%) scale(" + s + ")";
+          sugarEl.classList.toggle("empty", health <= 0);
+        }
+        function renderHealth() {
+          var html = "";
+          for (var i = 0; i < 5; i++) html += '<span class="mini-cube' + (i < health ? "" : " lost") + '"></span>';
+          sugarPill.innerHTML = html;
+          renderSugarScale();
+        }
+        function renderScore() { scoreNum.textContent = score; }
+
+        var toastTimer = null;
+        function showToast(msg, ms) {
+          toast.textContent = msg;
+          toast.classList.add("show");
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(function () { toast.classList.remove("show"); }, ms || 2200);
+        }
+
+        /* ---------- FX helpers ---------- */
+        function floatText(x, y, text, size, color) {
+          var el = document.createElement("div");
+          el.className = "float-text";
+          el.textContent = text;
+          el.style.left = x + "px"; el.style.top = y + "px";
+          el.style.fontSize = (size || 30) + "px";
+          if (color) el.style.color = color;
+          fxLayer.appendChild(el);
+          el.animate([
+            { transform: "translate(-50%,-50%) scale(.6)", opacity: 0 },
+            { transform: "translate(-50%,-90%) scale(1.15)", opacity: 1, offset: 0.3 },
+            { transform: "translate(-50%,-190%) scale(1)", opacity: 0 }
+          ], { duration: 950, easing: "ease-out" }).onfinish = function () { el.remove(); };
+        }
+        function burst(x, y, kind, count, colors) {
+          if (reducedMotion) count = Math.min(count, 3);
+          for (var i = 0; i < count; i++) {
+            var el = document.createElement("div");
+            el.className = "particle " + kind;
+            var s = kind === "star" ? 13 + Math.random() * 13 : 8 + Math.random() * 9;
+            el.style.width = s + "px"; el.style.height = s + "px";
+            el.style.left = x + "px"; el.style.top = y + "px";
+            if (colors) el.style.background = colors[i % colors.length];
+            fxLayer.appendChild(el);
+            var ang = Math.random() * Math.PI * 2;
+            var dist = (46 + Math.random() * 70) * Math.max(0.7, scaleF);
+            var dx = Math.cos(ang) * dist, dy = Math.sin(ang) * dist - 34;
+            (function (node) {
+              node.animate([
+                { transform: "translate(-50%,-50%) rotate(0deg) scale(1)", opacity: 1 },
+                { transform: "translate(calc(-50% + " + dx + "px), calc(-50% + " + (dy + 56) + "px)) rotate(" +
+                    (Math.random() * 320 - 160) + "deg) scale(.35)", opacity: 0 }
+              ], { duration: 620 + Math.random() * 380, easing: "cubic-bezier(.17,.67,.35,1)" })
+                .onfinish = function () { node.remove(); };
+            })(el);
+          }
+        }
+        function confetti(count) {
+          if (reducedMotion) return;
+          var colors = ["#ff5d9e", "#ffb703", "#8b5cf6", "#4cc9f0", "#7ec850"];
+          for (var i = 0; i < count; i++) {
+            var el = document.createElement("div");
+            el.className = "particle confetti";
+            el.style.width = 9 + Math.random() * 7 + "px";
+            el.style.height = 13 + Math.random() * 9 + "px";
+            el.style.left = (W * (0.18 + Math.random() * 0.64)) + "px";
+            el.style.top = "-24px";
+            el.style.background = colors[i % colors.length];
+            fxLayer.appendChild(el);
+            (function (node) {
+              node.animate([
+                { transform: "translate(-50%,0) rotate(0deg)", opacity: 1 },
+                { transform: "translate(calc(-50% + " + (Math.random() * 160 - 80) + "px), " + (H * 0.78) +
+                    "px) rotate(" + (540 + Math.random() * 540) + "deg)", opacity: 0.9 }
+              ], { duration: 1900 + Math.random() * 1300, delay: Math.random() * 450, easing: "cubic-bezier(.25,.6,.45,1)" })
+                .onfinish = function () { node.remove(); };
+            })(el);
+          }
+        }
+        function ripple(x, y) {
+          var el = document.createElement("div");
+          el.className = "ripple";
+          el.style.left = x + "px"; el.style.top = y + "px";
+          el.style.width = el.style.height = "18px";
+          fxLayer.appendChild(el);
+          el.animate([
+            { width: "18px", height: "18px", opacity: 0.9 },
+            { width: "74px", height: "74px", opacity: 0 }
+          ], { duration: 420, easing: "ease-out" }).onfinish = function () { el.remove(); };
+        }
+
+        /* ---------- Ants ---------- */
+        function spawnAnt() {
+          var roll = Math.random();
+          var kind = "normal";
+          if (roll < 0.08 && elapsed > 6) kind = "golden";
+          else if (roll < 0.23 && elapsed > 18) kind = "big";
+
+          // pick a point on the perimeter
+          var per = 2 * (W + H), p = Math.random() * per, x, y;
+          if (p < W) { x = p; y = -antSize * 0.35; }
+          else if (p < W + H) { x = W + antSize * 0.35; y = p - W; }
+          else if (p < 2 * W + H) { x = W - (p - W - H); y = H + antSize * 0.35; }
+          else { x = -antSize * 0.35; y = H - (p - 2 * W - H); }
+          // keep the Charm camera lens clear
+          if (isCharm && y < 0 && x > 140 && x < 340) x = x < 240 ? 128 : 352;
+
+          var size = antSize * (kind === "golden" ? 0.78 : kind === "big" ? 1.38 : 0.92 + Math.random() * 0.18);
+          var colors = kind === "golden" ? GOLD : ANT_COLORS[Math.floor(Math.random() * ANT_COLORS.length)];
+          var el = document.createElement("div");
+          el.className = "ant" + (kind === "golden" ? " golden" : "");
+          el.style.width = size + "px";
+          el.innerHTML = '<span class="ant-stars">✦ ✦</span>' + antSVG(colors.body, colors.belly, colors.dark, kind === "big") +
+            '<span class="crumb"></span>';
+          antsLayer.appendChild(el);
+
+          var speedMul = 1 + Math.min(0.85, elapsed / 115);
+          var base = mode.speed * scaleF * speedMul * (0.85 + Math.random() * 0.3);
+          if (kind === "golden") base *= 1.5;
+          if (kind === "big") base *= 0.72;
+
+          ants.push({
+            el: el, kind: kind, x: x, y: y, size: size,
+            speed: base, state: "walk", timer: 0,
+            hp: kind === "big" ? 2 : 1,
+            value: kind === "golden" ? 3 : kind === "big" ? 2 : 1,
+            wobblePhase: Math.random() * Math.PI * 2,
+            wobbleAmp: (7 + Math.random() * 9) * scaleF,
+            fleeAngle: 0, heading: 0
+          });
+          if (kind === "big" && !bigHintShown) {
+            bigHintShown = true;
+            setTimeout(function () { if (state === "playing") showToast("Vem uma formigona de lacinho! Toque nela 2 vezes!", 2800); }, 600);
+          }
+        }
+
+        function scareAnt(ant) {
+          if (ant.state === "flee") return;
+          if (ant.hp > 1) {
+            ant.hp = 1;
+            ant.state = "dizzy"; ant.timer = 0.75;
+            ant.el.classList.add("dizzy");
+            sndBoing();
+            floatText(ant.x, ant.y - ant.size * 0.55, "De novo!", Math.round(25 * Math.max(0.8, scaleF)));
+            burst(ant.x, ant.y - ant.size * 0.3, "star", 5);
+            return;
+          }
+          ant.state = "flee";
+          ant.el.classList.remove("dizzy");
+          ant.el.classList.add("fleeing");
+          var cx = W / 2, cy = H / 2;
+          ant.fleeAngle = Math.atan2(ant.y - cy, ant.x - cx) + (Math.random() * 0.7 - 0.35);
+          combo++; comboTimer = 1.4;
+          score += ant.value;
+          renderScore();
+          if (ant.kind === "golden") sndGolden(); else sndPop(combo);
+          floatText(ant.x, ant.y - ant.size * 0.55, "+" + ant.value,
+            Math.round((ant.kind === "golden" ? 40 : 31) * Math.max(0.8, scaleF)),
+            ant.kind === "golden" ? "#ffe08a" : "#ffffff");
+          burst(ant.x, ant.y, "star", ant.kind === "golden" ? 13 : 7);
+          if (combo === 4) floatText(cx, cy - minDim * 0.3, "Uau, Zoe!", Math.round(38 * Math.max(0.8, scaleF)), "#ffe08a");
+          if (score >= milestoneAt) {
+            milestoneAt += 10;
+            showToast(score + " formiguinhas espantadas! Muito bem, Zoe!");
+            sndMilestone();
+            confetti(26);
+          }
+        }
+
+        function antReachesSugar(ant) {
+          ant.state = "nibble"; ant.timer = 0.6;
+          health = Math.max(0, health - 1);
+          renderHealth();
+          sndNibble();
+          sugarInner.classList.remove("shake"); void sugarInner.offsetWidth;
+          sugarInner.classList.add("shake");
+          burst(W / 2, H / 2 - sugarSize * 0.18, "crumb", 9);
+          floatText(W / 2, H / 2 - sugarSize * 0.62, "Nhac!", Math.round(30 * Math.max(0.8, scaleF)), "#ffd9ea");
+          if (health === 2) showToast("Cuidado, Zoe! O açúcar está acabando!", 2400);
+          if (health <= 0) setTimeout(gameOver, 750);
+        }
+
+        function updateAnts(dt) {
+          var cx = W / 2, cy = H / 2;
+          var reachR = sugarSize * 0.34;
+          for (var i = ants.length - 1; i >= 0; i--) {
+            var a = ants[i];
+            if (a.state === "walk") {
+              var dx = cx - a.x, dy = cy - a.y;
+              var dist = Math.sqrt(dx * dx + dy * dy) || 1;
+              a.x += (dx / dist) * a.speed * dt;
+              a.y += (dy / dist) * a.speed * dt;
+              a.heading = Math.atan2(dy, dx);
+              if (dist <= reachR + a.size * 0.22) antReachesSugar(a);
+            } else if (a.state === "dizzy") {
+              a.timer -= dt;
+              a.heading += Math.sin(elapsed * 22) * 0.06;
+              if (a.timer <= 0) { a.state = "walk"; a.el.classList.remove("dizzy"); }
+            } else if (a.state === "nibble") {
+              a.timer -= dt;
+              if (a.timer <= 0) {
+                a.state = "flee";
+                a.el.classList.add("fleeing", "has-crumb");
+                a.fleeAngle = Math.atan2(a.y - cy, a.x - cx) + (Math.random() * 0.6 - 0.3);
+              }
+            } else if (a.state === "flee") {
+              var fs = 300 * scaleF;
+              a.x += Math.cos(a.fleeAngle) * fs * dt;
+              a.y += Math.sin(a.fleeAngle) * fs * dt;
+              a.heading = a.fleeAngle + Math.sin(elapsed * 26 + a.wobblePhase) * 0.22;
+              if (a.x < -150 || a.x > W + 150 || a.y < -150 || a.y > H + 150) {
+                a.el.remove(); ants.splice(i, 1); continue;
+              }
+            }
+            // gentle side-to-side wobble while marching
+            var wx = 0, wy = 0;
+            if (a.state === "walk") {
+              var w = Math.sin(elapsed * 5.2 + a.wobblePhase) * a.wobbleAmp;
+              wx = -Math.sin(a.heading) * w; wy = Math.cos(a.heading) * w;
+            }
+            a.renderX = a.x + wx; a.renderY = a.y + wy;
+            a.el.style.transform = "translate(" + a.renderX + "px," + a.renderY + "px) translate(-50%,-50%) rotate(" +
+              (a.heading * 180 / Math.PI) + "deg)";
+          }
+        }
+
+        /* ---------- Flow ---------- */
+        function setHudVisible(visible) {
+          [document.getElementById("scorePill"), sugarPill, soundBtn].forEach(function (el) {
+            el.classList.toggle("hud-hidden", !visible);
+          });
+        }
+        function clearAnts() {
+          ants.forEach(function (a) { a.el.remove(); });
+          ants = [];
+        }
+        function startGame(name) {
+          modeName = name; mode = MODES[name];
+          ensureAudio();
+          clearAnts();
+          score = 0; health = 5; elapsed = 0; combo = 0; milestoneAt = 10;
+          bigHintShown = false; spawnTimer = 0.45;
+          renderScore(); renderHealth();
+          document.getElementById("menuOverlay").classList.add("hidden");
+          document.getElementById("pauseOverlay").classList.add("hidden");
+          document.getElementById("overOverlay").classList.add("hidden");
+          pauseBtn.style.display = "flex";
+          setHudVisible(true);
+          state = "playing";
+          showToast("Lá vêm elas! Proteja o açúcar, Zoe!", 2000);
+          tone(523, 523, 0.18, "triangle", 0.4); tone(784, 784, 0.26, "triangle", 0.4, 0.13);
+        }
+        function pauseGame() {
+          if (state !== "playing") return;
+          state = "paused";
+          document.getElementById("pauseOverlay").classList.remove("hidden");
+        }
+        function resumeGame() {
+          if (state !== "paused") return;
+          ensureAudio();
+          document.getElementById("pauseOverlay").classList.add("hidden");
+          state = "playing";
+        }
+        function toMenu() {
+          state = "menu";
+          clearAnts();
+          health = 5; score = 0; renderScore(); renderHealth();
+          pauseBtn.style.display = "none";
+          setHudVisible(false);
+          document.getElementById("pauseOverlay").classList.add("hidden");
+          document.getElementById("overOverlay").classList.add("hidden");
+          document.getElementById("menuOverlay").classList.remove("hidden");
+        }
+        function gameOver() {
+          if (state !== "playing") return;
+          state = "over";
+          pauseBtn.style.display = "none";
+          setHudVisible(false);
+          ants.forEach(function (a) {
+            if (a.state === "walk" || a.state === "dizzy") {
+              a.state = "flee";
+              a.el.classList.remove("dizzy"); a.el.classList.add("fleeing");
+              a.fleeAngle = Math.atan2(a.y - H / 2, a.x - W / 2) + (Math.random() * 0.6 - 0.3);
+            }
+          });
+          if (score > best) best = score;
+          document.getElementById("finalScore").textContent = score;
+          document.getElementById("overMsg").textContent =
+            score >= 30 ? "Uau, Zoe! Você espantou um montão de formiguinhas!" :
+            score >= 15 ? "Muito bem, Zoe! O açúcar durou bastante!" :
+            score >= 6 ? "Boa, Zoe! As formiguinhas são rapidinhas, né?" :
+            "As formiguinhas comeram o açúcar. Vamos tentar de novo?";
+          document.getElementById("bestLine").textContent =
+            best > 0 ? "Seu recorde: " + best + (best === 1 ? " formiguinha" : " formiguinhas") : "";
+          sndOver();
+          if (score >= 15) confetti(60);
+          setTimeout(function () {
+            document.getElementById("overOverlay").classList.remove("hidden");
+          }, 650);
+        }
+
+        document.getElementById("playSlow").addEventListener("click", function () { startGame("slow"); });
+        document.getElementById("playFast").addEventListener("click", function () { startGame("fast"); });
+        document.getElementById("againBtn").addEventListener("click", function () { startGame(modeName); });
+        document.getElementById("changeSpeedBtn").addEventListener("click", toMenu);
+        document.getElementById("resumeBtn").addEventListener("click", resumeGame);
+        document.getElementById("restartBtn").addEventListener("click", function () { startGame(modeName); });
+        document.getElementById("menuBtn").addEventListener("click", toMenu);
+        pauseBtn.addEventListener("click", pauseGame);
+        document.addEventListener("visibilitychange", function () { if (document.hidden) pauseGame(); });
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Escape" || e.key.toLowerCase() === "p") {
+            if (state === "playing") pauseGame(); else if (state === "paused") resumeGame();
+          }
+        });
+
+        /* ---------- Tapping ---------- */
+        stage.addEventListener("pointerdown", function (e) {
+          if (e.target.closest("button, .overlay")) return;
+          ensureAudio();
+          var rect = stage.getBoundingClientRect();
+          var x = (e.clientX - rect.left) * (W / rect.width);
+          var y = (e.clientY - rect.top) * (H / rect.height);
+          if (state !== "playing") return;
+          // nearest ant within a generous, kid-friendly radius
+          var hitR = antSize * 0.98, bestAnt = null, bestDist = Infinity;
+          ants.forEach(function (a) {
+            if (a.state === "flee") return;
+            var dx = (a.renderX != null ? a.renderX : a.x) - x;
+            var dy = (a.renderY != null ? a.renderY : a.y) - y;
+            var d = Math.sqrt(dx * dx + dy * dy);
+            if (d < hitR + a.size * 0.25 && d < bestDist) { bestDist = d; bestAnt = a; }
+          });
+          if (bestAnt) { scareAnt(bestAnt); return; }
+          var dcx = x - W / 2, dcy = y - H / 2;
+          if (Math.sqrt(dcx * dcx + dcy * dcy) < sugarSize * 0.62) {
+            sugarInner.classList.remove("wiggle"); void sugarInner.offsetWidth;
+            sugarInner.classList.add("wiggle");
+            burst(W / 2, H / 2 - sugarSize * 0.25, "star", 6);
+            tone(990, 1320, 0.18, "triangle", 0.35);
+            return;
+          }
+          ripple(x, y);
+        });
+        stage.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+
+        /* ---------- Charm scaling ---------- */
+        function fitCharm() {
+          if (!isCharm) return;
+          var s = Math.min(window.innerWidth, window.innerHeight) / 480;
+          stage.style.transform = "translate(-50%, -50%) scale(" + s + ")";
+        }
+
+        /* ---------- Main loop ---------- */
+        var last = performance.now();
+        function loop(now) {
+          requestAnimationFrame(loop);
+          var dt = Math.min(0.05, (now - last) / 1000);
+          last = now;
+          if (state === "playing") {
+            elapsed += dt;
+            if (comboTimer > 0) { comboTimer -= dt; if (comboTimer <= 0) combo = 0; }
+            spawnTimer -= dt;
+            if (spawnTimer <= 0) {
+              var active = ants.filter(function (a) { return a.state !== "flee"; }).length;
+              if (active < mode.maxAnts) spawnAnt();
+              var t = Math.min(1, elapsed / 110);
+              var interval = mode.interval + (mode.minInterval - mode.interval) * t;
+              spawnTimer = (interval / 1000) * (0.78 + Math.random() * 0.44);
+              if (active >= mode.maxAnts) spawnTimer = Math.max(spawnTimer, 0.35);
+            }
+            updateAnts(dt);
+          } else if (state === "over") {
+            elapsed += dt;
+            updateAnts(dt);
+          }
+        }
+
+        window.addEventListener("resize", function () { fitCharm(); layout(); });
+        fitCharm();
+        layout();
+        renderScore();
+        renderHealth();
+        requestAnimationFrame(loop);
+      })();
+    </script>
+  </body>
+</html>
