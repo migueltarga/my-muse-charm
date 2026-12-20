@@ -35,25 +35,21 @@
         font-family: "Nunito", system-ui, sans-serif;
         color: #4a2b6b;
         background: linear-gradient(160deg, #ffd9ec 0%, #e9dcff 55%, #cfeaff 100%);
-        min-height: 100dvh;
-        display: flex;
-        align-items: center;
-        justify-content: center;
+        height: 100dvh;
+        display: flex; align-items: center; justify-content: center;
         overflow: hidden;
         touch-action: manipulation;
-        user-select: none;
-        -webkit-user-select: none;
+        user-select: none; -webkit-user-select: none;
       }
       button { font-family: inherit; cursor: pointer; border: none; touch-action: manipulation; }
       button:focus-visible { outline: 4px solid #ffb703; outline-offset: 2px; }
 
       .app {
         position: relative;
-        width: min(100%, 580px);
-        height: min(100dvh, 940px);
-        display: flex;
-        flex-direction: column;
-        padding: 20px 22px max(20px, var(--bottom-padding, 0px));
+        width: min(100%, 560px);
+        height: 100dvh;
+        display: flex; flex-direction: column;
+        padding: 18px 20px max(18px, var(--bottom-padding, 0px));
         background:
           radial-gradient(circle, rgba(255,255,255,.55) 3px, transparent 3.5px) 0 0 / 44px 44px,
           linear-gradient(165deg, #ffe3f1 0%, #efe4ff 55%, #dcf2ff 100%);
@@ -66,146 +62,137 @@
       .screen { display: none; flex: 1; min-height: 0; flex-direction: column; }
       .screen.active { display: flex; }
 
-      /* ---------- Menu ---------- */
-      #menuScreen { justify-content: center; gap: 18px; }
+      @keyframes pop { 0% { transform: scale(.7); } 60% { transform: scale(1.12); } 100% { transform: scale(1); } }
+      @keyframes shake { 0%,100% { transform: translateX(0); } 20% { transform: translateX(-9px); } 40% { transform: translateX(9px); } 60% { transform: translateX(-6px); } 80% { transform: translateX(6px); } }
+      .shake { animation: shake .45s ease; }
+
+      /* ---------- Menu: só duas escolhas grandes ---------- */
+      #menuScreen { justify-content: center; gap: 20px; }
       .menu-head { display: flex; align-items: center; justify-content: center; gap: 14px; }
-      .uni-art { width: 138px; height: 138px; flex: none; filter: drop-shadow(0 8px 14px rgba(190, 90, 160, .30)); }
-      .menu-title { text-align: left; }
+      .uni-art { width: 132px; height: 132px; flex: none; filter: drop-shadow(0 8px 14px rgba(190, 90, 160, .30)); }
       .menu-title h1 {
         font-family: "Fredoka", sans-serif; font-weight: 700;
-        font-size: clamp(40px, 11vw, 56px); line-height: .98; margin: 0; letter-spacing: .5px;
+        font-size: clamp(38px, 10vw, 54px); line-height: .98; margin: 0;
       }
       .menu-title h1 .w1 { color: #e84393; }
       .menu-title h1 .w2 { color: #6c4bd8; }
       .menu-sub {
-        display: inline-block; margin-top: 10px; background: #fff; color: #b0307a;
-        font-weight: 900; font-size: 17px; padding: 5px 16px; border-radius: 999px;
+        display: inline-block; margin-top: 9px; background: #fff; color: #b0307a;
+        font-weight: 900; font-size: 18px; padding: 5px 16px; border-radius: 999px;
         box-shadow: 0 4px 0 rgba(190, 90, 160, .25);
       }
-      .menu-how {
-        text-align: center; font-size: clamp(18px, 5vw, 22px); font-weight: 800;
-        color: #5b3a86; margin: 0; line-height: 1.35;
-      }
-      .menu-how b { color: #e84393; }
       .mode-btn {
-        display: flex; align-items: center; gap: 14px; text-align: left;
-        width: 100%; min-height: 118px; padding: 14px 20px; border-radius: 28px;
-        color: #fff; box-shadow: 0 8px 0 rgba(74, 43, 107, .22);
+        display: flex; align-items: center; justify-content: center; gap: 18px;
+        width: 100%; min-height: 132px; padding: 16px 22px; border-radius: 32px;
+        color: #fff; box-shadow: 0 9px 0 rgba(74, 43, 107, .22);
         transition: transform .08s ease, box-shadow .08s ease;
       }
-      .mode-btn:active { transform: translateY(5px); box-shadow: 0 3px 0 rgba(74,43,107,.22); }
-      .mode-btn .big-num { font-family: "Fredoka", sans-serif; font-size: 58px; font-weight: 700; line-height: 1; }
-      .mode-btn .mode-txt { flex: 1; min-width: 0; }
-      .mode-btn .mode-name { font-family: "Fredoka", sans-serif; font-size: 29px; font-weight: 600; line-height: 1.1; white-space: nowrap; }
-      .mode-btn .mode-desc { font-size: 16px; font-weight: 800; opacity: .92; line-height: 1.25; }
-      .mode-btn .mode-stars { font-size: 16px; letter-spacing: 1px; white-space: nowrap; }
+      .mode-btn:active { transform: translateY(6px); box-shadow: 0 3px 0 rgba(74,43,107,.22); }
+      .mode-btn .big-num { font-family: "Fredoka", sans-serif; font-size: 72px; font-weight: 700; line-height: 1; }
+      .mode-btn .mode-txt { text-align: left; }
+      .mode-btn .mode-name { font-family: "Fredoka", sans-serif; font-size: 36px; font-weight: 600; line-height: 1.1; white-space: nowrap; }
+      .mode-btn .mode-stars { display: block; font-size: 24px; letter-spacing: 3px; margin-top: 4px; }
       .mode-3 { background: linear-gradient(135deg, #ff6fab, #e84393); }
       .mode-5 { background: linear-gradient(135deg, #8b6fe8, #6c4bd8); }
 
-      /* ---------- Game ---------- */
-      .top-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-      .pill {
-        background: rgba(255,255,255,.9); border-radius: 999px; padding: 7px 18px;
-        font-weight: 900; font-size: 19px; color: #6c4bd8;
-        box-shadow: 0 4px 0 rgba(140, 100, 200, .20); white-space: nowrap;
-      }
-      .pill.stars { color: #d98a00; min-width: 92px; text-align: center; }
+      /* ---------- Jogo: 5 coisas, de cima para baixo ---------- */
+      #gameScreen { gap: 12px; }
 
-      /* Hidden words as dashes */
-      .hidden-words {
-        display: flex; flex-wrap: wrap; justify-content: center; align-content: flex-start;
-        gap: 10px; margin-top: 16px; padding-top: 7px;
+      /* 1) Placar + ajuda no canto */
+      .top-row { position: relative; height: 56px; flex: none; display: flex; align-items: center; justify-content: center; }
+      .score {
+        background: rgba(255,255,255,.92); border-radius: 999px; padding: 8px 22px;
+        font-weight: 900; font-size: 21px; color: #6c4bd8; white-space: nowrap;
+        box-shadow: 0 4px 0 rgba(140, 100, 200, .20);
       }
-      .hw-chip {
-        position: relative; display: flex; align-items: center; gap: 5px;
-        min-height: 50px; padding: 6px 15px; border-radius: 16px;
-        background: rgba(255,255,255,.75); border: 3px dashed #b79ce0;
-        font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 22px; color: #4a2b6b;
-        white-space: nowrap;
+      .score .stars { color: #d98a00; letter-spacing: 2px; margin-left: 6px; }
+      .score .stars .off { opacity: .28; }
+      .help-btn {
+        position: absolute; right: 0; top: 50%; transform: translateY(-50%);
+        width: 56px; height: 56px; border-radius: 50%;
+        background: #fff; color: #e84393;
+        font-family: "Fredoka", sans-serif; font-weight: 700; font-size: 34px; line-height: 1;
+        box-shadow: 0 5px 0 rgba(190, 90, 160, .35);
+        transition: transform .08s ease, box-shadow .08s ease;
       }
-      .hw-dash { width: 17px; height: 24px; border-bottom: 4px solid #b79ce0; border-radius: 2px; }
-      .hw-count {
-        position: absolute; top: -10px; right: -8px; min-width: 20px; height: 20px; padding: 0 5px;
-        border-radius: 999px; background: #6c4bd8; color: #fff;
-        font-family: "Nunito", sans-serif; font-weight: 900; font-size: 12.5px; line-height: 20px; text-align: center;
-        box-shadow: 0 2px 0 rgba(74,43,107,.25);
-      }
-      .hw-chip.found {
-        background: #c9f5d4; border: 3px solid #37b24d; color: #1e7a34;
-        animation: pop .35s ease;
-      }
-      @keyframes pop { 0% { transform: scale(.7); } 60% { transform: scale(1.12); } 100% { transform: scale(1); } }
-      @keyframes shake { 0%,100% { transform: translateX(0); } 20% { transform: translateX(-9px); } 40% { transform: translateX(9px); } 60% { transform: translateX(-6px); } 80% { transform: translateX(6px); } }
+      .help-btn:active { transform: translateY(calc(-50% + 4px)); box-shadow: 0 1px 0 rgba(190,90,160,.35); }
 
-      /* Word builder */
+      /* 2) A palavra da vez: figurinha + tracinhos + nome em português */
+      .target {
+        flex: none; height: clamp(112px, 17dvh, 140px);
+        background: rgba(255,255,255,.88); border: 4px solid #e8a9cd; border-radius: 28px;
+        display: flex; align-items: center; justify-content: center; gap: 20px;
+        padding: 10px 22px;
+        box-shadow: 0 6px 0 rgba(190, 90, 160, .18);
+      }
+      .target-pic { font-size: clamp(58px, 9dvh, 80px); line-height: 1; flex: none; }
+      .target-txt { text-align: center; min-width: 0; }
+      .target-dashes { display: flex; gap: 9px; justify-content: center; }
+      .target-dash { width: 30px; height: 40px; border-bottom: 6px solid #b79ce0; border-radius: 3px; }
+      .target-pt {
+        margin-top: 8px; font-size: clamp(26px, 4.2dvh, 34px); font-weight: 900; color: #b0307a; line-height: 1.1;
+      }
+
+      /* 3) A palavra que a Zoe está montando, bem grande */
       .builder {
-        margin-top: 16px; min-height: 80px; padding: 10px 12px;
-        border: 4px dashed #e8a9cd; border-radius: 24px; background: rgba(255,255,255,.55);
-        display: flex; align-items: center; justify-content: center; gap: 8px;
+        flex: none; height: clamp(84px, 13dvh, 108px);
+        border: 4px dashed #e8a9cd; border-radius: 26px; background: rgba(255,255,255,.55);
+        display: flex; align-items: center; justify-content: center; gap: 9px; padding: 10px 14px;
       }
-      .builder.shake { animation: shake .45s ease; }
       .builder-empty {
-        font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 30px;
-        color: #c9a8e0; letter-spacing: 6px; line-height: 1;
+        font-family: "Fredoka", sans-serif; font-weight: 600;
+        font-size: clamp(40px, 6.5dvh, 54px); color: #c9a8e0; letter-spacing: 10px; line-height: 1;
       }
       .built-tile {
-        flex: 1 1 0; min-width: 0; max-width: 58px; height: 58px; padding: 0; border-radius: 16px;
-        font-family: "Fredoka", sans-serif; font-weight: 700; font-size: 36px; color: #4a2b6b;
-        box-shadow: 0 5px 0 rgba(74,43,107,.20); animation: pop .18s ease;
+        flex: 1 1 0; min-width: 0; max-width: 72px; height: 100%; padding: 0; border-radius: 18px;
+        font-family: "Fredoka", sans-serif; font-weight: 700;
+        font-size: clamp(44px, 7dvh, 58px); color: #4a2b6b;
+        box-shadow: 0 6px 0 rgba(74,43,107,.20); animation: pop .18s ease;
         transition: transform .08s ease, box-shadow .08s ease;
       }
       .built-tile:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(74,43,107,.20); }
       .built-next {
-        flex: 0 0 42px; height: 58px; border-radius: 16px; border: 3px dashed #d8b7e8;
-        display: flex; align-items: flex-end; justify-content: center; padding-bottom: 7px;
-        color: #b79ce0; font-size: 26px; font-weight: 900; line-height: 1;
+        flex: 0 0 48px; height: 100%; border-radius: 18px; border: 3px dashed #d8b7e8;
+        display: flex; align-items: flex-end; justify-content: center; padding-bottom: 10px;
+        color: #b79ce0; font-size: 34px; font-weight: 900; line-height: 1;
       }
 
-      .message {
-        min-height: 34px; margin-top: 10px; text-align: center;
-        font-size: clamp(19px, 5.2vw, 23px); font-weight: 900; color: #b0307a; line-height: 1.25;
-      }
-
-      /* Letter tray */
+      /* 4) Bandeja: botões gigantes numa só fileira */
       .tiles {
-        flex: 1; min-height: 0; display: flex; flex-wrap: wrap;
-        gap: 14px; align-content: center; justify-content: center; margin-top: 4px;
+        flex: 1; min-height: 92px; max-height: 132px;
+        display: flex; gap: 10px; align-items: stretch; justify-content: center;
       }
       .tile {
-        width: calc((100% - 28px) / 3);
-        height: clamp(78px, 14dvh, 122px); border-radius: 24px;
+        flex: 1 1 0; min-width: 0; border-radius: 24px;
         font-family: "Fredoka", sans-serif; font-weight: 700;
-        font-size: clamp(46px, 12vw, 62px); color: #4a2b6b;
-        box-shadow: 0 7px 0 rgba(74,43,107,.20);
+        font-size: clamp(44px, 8dvh, 64px); color: #4a2b6b;
+        box-shadow: 0 8px 0 rgba(74,43,107,.20);
         transition: transform .08s ease, opacity .15s ease, box-shadow .08s ease;
       }
       .tile:active { transform: translateY(5px) scale(.97); box-shadow: 0 2px 0 rgba(74,43,107,.20); }
-      .tile.used { opacity: .16; transform: scale(.92); pointer-events: none; box-shadow: none; }
-      .tile.hint { animation: hintPulse .55s ease-in-out infinite alternate; }
+      .tile.used { opacity: .15; transform: scale(.9); pointer-events: none; box-shadow: none; }
+      .tile.hint { animation: hintPulse .5s ease-in-out infinite alternate; }
       @keyframes hintPulse {
-        from { box-shadow: 0 7px 0 rgba(74,43,107,.20), 0 0 0 0 rgba(255,183,3,.0); transform: scale(1); }
-        to   { box-shadow: 0 7px 0 rgba(74,43,107,.20), 0 0 0 9px rgba(255,183,3,.75); transform: scale(1.07); }
+        from { box-shadow: 0 8px 0 rgba(74,43,107,.20), 0 0 0 0 rgba(255,183,3,0); transform: scale(1); }
+        to   { box-shadow: 0 8px 0 rgba(74,43,107,.20), 0 0 0 10px rgba(255,183,3,.85); transform: scale(1.08); }
       }
 
-      .actions { display: flex; gap: 10px; margin-top: 14px; }
+      /* 5) Só dois botões grandes */
+      .actions { flex: none; display: flex; gap: 14px; height: clamp(84px, 13dvh, 104px); margin-top: auto; }
       .action-btn {
-        flex: 1; min-width: 0; min-height: 72px; border-radius: 20px; background: #fff;
-        font-size: 16.5px; font-weight: 900; color: #6c4bd8;
-        box-shadow: 0 6px 0 rgba(140, 100, 200, .28);
-        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 6px 2px;
+        flex: 1; min-width: 0; border-radius: 26px;
+        font-family: "Fredoka", sans-serif; font-weight: 600; font-size: clamp(28px, 4.5dvh, 36px);
+        display: flex; align-items: center; justify-content: center; gap: 10px;
         transition: transform .08s ease, box-shadow .08s ease;
       }
-      .action-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(140,100,200,.28); }
-      .action-btn .ic { font-size: 25px; line-height: 1.1; }
-      .action-btn.help { color: #b0307a; }
-      .action-btn.check {
-        flex: 1.3; color: #fff; font-size: 19px;
-        background: linear-gradient(135deg, #51cf66, #2b8a3e);
-        box-shadow: 0 6px 0 rgba(43, 138, 62, .45);
-      }
+      .action-btn:active { transform: translateY(5px); }
+      .action-btn.erase { background: #fff; color: #6c4bd8; box-shadow: 0 8px 0 rgba(140, 100, 200, .30); }
+      .action-btn.erase:active { box-shadow: 0 2px 0 rgba(140,100,200,.30); }
+      .action-btn.check { color: #fff; background: linear-gradient(135deg, #51cf66, #2b8a3e); box-shadow: 0 8px 0 rgba(43, 138, 62, .45); }
       .action-btn.check:active { box-shadow: 0 2px 0 rgba(43,138,62,.45); }
+      .action-btn.hint { animation: hintPulse .5s ease-in-out infinite alternate; }
 
-      /* Found-word celebration */
+      /* Acerto: figurinha com confete */
       .celebrate {
         position: absolute; inset: 0; z-index: 40; display: none;
         align-items: center; justify-content: center; pointer-events: none;
@@ -213,105 +200,105 @@
       }
       .celebrate.show { display: flex; }
       .celebrate-card {
-        background: #fff; border-radius: 32px; padding: 20px 42px 26px; text-align: center;
+        background: #fff; border-radius: 34px; padding: 22px 48px 28px; text-align: center;
         box-shadow: 0 18px 44px rgba(122, 63, 160, .35);
         animation: celPop .38s cubic-bezier(.2, 1.6, .4, 1);
       }
       @keyframes celPop { from { transform: scale(.5) rotate(-4deg); opacity: 0; } to { transform: scale(1) rotate(0); opacity: 1; } }
-      .cel-tag { font-weight: 900; color: #d98a00; font-size: 20px; }
-      .cel-pic { font-size: 92px; line-height: 1.18; }
-      .cel-word { font-family: "Fredoka", sans-serif; font-weight: 700; font-size: 54px; color: #e84393; letter-spacing: 2px; line-height: 1; }
-      .cel-pt { font-size: 27px; font-weight: 900; color: #5b3a86; margin-top: 5px; }
+      .cel-tag { font-weight: 900; color: #d98a00; font-size: 24px; }
+      .cel-pic { font-size: 104px; line-height: 1.18; }
+      .cel-word { font-family: "Fredoka", sans-serif; font-weight: 700; font-size: 60px; color: #e84393; letter-spacing: 3px; line-height: 1; }
+      .cel-pt { font-size: 32px; font-weight: 900; color: #5b3a86; margin-top: 6px; }
 
-      /* ---------- End ---------- */
-      #endScreen { justify-content: center; align-items: center; text-align: center; gap: 14px; }
+      /* ---------- Fim ---------- */
+      #endScreen { justify-content: center; align-items: center; text-align: center; gap: 16px; }
       .end-uni { width: 150px; height: 150px; filter: drop-shadow(0 8px 14px rgba(190,90,160,.30)); }
-      .end-title { font-family: "Fredoka", sans-serif; font-size: clamp(40px, 11vw, 54px); font-weight: 700; color: #e84393; margin: 0; line-height: 1.05; }
-      .end-stars { font-size: 40px; letter-spacing: 6px; line-height: 1.1; }
+      .end-title { font-family: "Fredoka", sans-serif; font-size: clamp(40px, 11vw, 56px); font-weight: 700; color: #e84393; margin: 0; line-height: 1.05; }
+      .end-stars { font-size: 44px; letter-spacing: 6px; line-height: 1.1; }
       .end-stars span { display: inline-block; animation: starIn .5s ease backwards; }
       @keyframes starIn { from { transform: scale(0) rotate(-40deg); } to { transform: scale(1) rotate(0); } }
       .end-words { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; max-width: 480px; }
       .word-chip {
-        background: #fff; border-radius: 999px; padding: 8px 18px;
-        font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 22px; color: #4a2b6b;
+        background: #fff; border-radius: 999px; padding: 9px 20px;
+        font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 24px; color: #4a2b6b;
         box-shadow: 0 4px 0 rgba(140,100,200,.22);
       }
-      .word-chip.bonus { background: #fff3bf; }
-      .end-btns { display: flex; gap: 14px; width: 100%; margin-top: 8px; }
+      .end-btns { display: flex; gap: 14px; width: 100%; margin-top: 10px; }
       .end-btn {
-        flex: 1; min-height: 92px; border-radius: 26px; color: #fff; padding: 12px 10px;
-        font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 25px; line-height: 1.15;
-        box-shadow: 0 7px 0 rgba(74,43,107,.22);
+        flex: 1; min-height: 100px; border-radius: 28px; color: #fff; padding: 14px 10px;
+        font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 30px; line-height: 1.15;
+        box-shadow: 0 8px 0 rgba(74,43,107,.22);
         transition: transform .08s ease, box-shadow .08s ease;
       }
       .end-btn:active { transform: translateY(5px); box-shadow: 0 2px 0 rgba(74,43,107,.22); }
-      .end-btn small { display: block; font-family: "Nunito", sans-serif; font-size: 15px; font-weight: 800; opacity: .92; margin-top: 3px; }
       .end-again { background: linear-gradient(135deg, #ff6fab, #e84393); }
       .end-menu { background: linear-gradient(135deg, #8b6fe8, #6c4bd8); }
 
       .confetti { position: absolute; top: -16px; width: 12px; height: 18px; border-radius: 3px; pointer-events: none; z-index: 30; animation: fall linear forwards; }
       @keyframes fall { to { transform: translateY(105dvh) rotate(680deg); opacity: .85; } }
 
-      /* ---------- Charm: 480x480, board fills the screen ---------- */
+      /* ---------- Charm: 480x480 redondo, tudo cabe sem rolar ----------
+         Conteúdo entre y=66 (abaixo da câmera) e y=418, dentro do círculo. */
       html[data-hatch-target="charm"] body { background: #f3e2ff; }
       html[data-hatch-target="charm"] .app {
         position: fixed; left: 50%; top: 50%;
         width: 480px; height: 480px; max-width: none; margin: 0; border-radius: 0;
-        box-shadow: none;
-        padding: 30px 48px 14px;
+        box-shadow: none; padding: 0;
         transform: translate(-50%, -50%) scale(var(--charm-scale, 1));
       }
-      html[data-hatch-target="charm"] #menuScreen { gap: 11px; }
-      html[data-hatch-target="charm"] .uni-art { width: 100px; height: 100px; }
-      html[data-hatch-target="charm"] .menu-title h1 { font-size: 42px; }
-      html[data-hatch-target="charm"] .menu-sub { margin-top: 6px; font-size: 15px; padding: 4px 14px; }
-      html[data-hatch-target="charm"] .menu-how { font-size: 18px; }
-      html[data-hatch-target="charm"] .mode-btn { min-height: 88px; padding: 10px 20px; }
-      html[data-hatch-target="charm"] .mode-btn .big-num { font-size: 50px; }
-      html[data-hatch-target="charm"] .mode-btn .mode-name { font-size: 26px; }
-      html[data-hatch-target="charm"] .mode-btn .mode-desc { font-size: 15px; }
 
-      html[data-hatch-target="charm"] .pill { font-size: 16.5px; padding: 5px 15px; }
-      html[data-hatch-target="charm"] .pill.stars { min-width: 78px; }
-      html[data-hatch-target="charm"] .hidden-words { gap: 8px; margin-top: 9px; padding-top: 6px; }
-      html[data-hatch-target="charm"] .hw-chip { min-height: 39px; padding: 4px 12px; border-radius: 13px; font-size: 18px; gap: 4px; }
-      html[data-hatch-target="charm"] .hw-dash { width: 13.5px; height: 19px; border-bottom-width: 3.5px; }
-      html[data-hatch-target="charm"] .hw-count { top: -8px; right: -6px; min-width: 17px; height: 17px; font-size: 11px; line-height: 17px; }
-      html[data-hatch-target="charm"] .builder { margin-top: 10px; min-height: 62px; padding: 7px 10px; border-width: 3px; border-radius: 20px; gap: 7px; }
-      html[data-hatch-target="charm"] .builder-empty { font-size: 25px; }
-      html[data-hatch-target="charm"] .built-tile { max-width: 52px; height: 48px; font-size: 31px; border-radius: 13px; }
-      html[data-hatch-target="charm"] .built-next { flex-basis: 36px; height: 48px; border-radius: 13px; font-size: 22px; padding-bottom: 5px; }
-      html[data-hatch-target="charm"] .message { min-height: 26px; margin-top: 6px; font-size: 17.5px; }
-      html[data-hatch-target="charm"] .tiles { gap: 11px; margin-top: 2px; }
-      html[data-hatch-target="charm"] .tile { width: calc((100% - 22px) / 3); height: 66px; font-size: 46px; border-radius: 20px; }
-      html[data-hatch-target="charm"] .actions { margin-top: 9px; gap: 9px; }
-      html[data-hatch-target="charm"] .action-btn { min-height: 59px; font-size: 15px; border-radius: 17px; }
-      html[data-hatch-target="charm"] .action-btn .ic { font-size: 21px; }
-      html[data-hatch-target="charm"] .action-btn.check { font-size: 17.5px; }
-      html[data-hatch-target="charm"] .celebrate-card { border-radius: 26px; padding: 15px 34px 20px; }
-      html[data-hatch-target="charm"] .cel-tag { font-size: 17px; }
-      html[data-hatch-target="charm"] .cel-pic { font-size: 72px; }
-      html[data-hatch-target="charm"] .cel-word { font-size: 45px; }
-      html[data-hatch-target="charm"] .cel-pt { font-size: 23px; }
-
-      html[data-hatch-target="charm"] #endScreen { gap: 8px; }
-      html[data-hatch-target="charm"] .end-uni { width: 94px; height: 94px; }
-      html[data-hatch-target="charm"] .end-title { font-size: 42px; }
-      html[data-hatch-target="charm"] .end-stars { font-size: 29px; letter-spacing: 4px; }
-      html[data-hatch-target="charm"] .word-chip { font-size: 18px; padding: 5px 13px; }
-      html[data-hatch-target="charm"] .end-words { gap: 8px; }
-      html[data-hatch-target="charm"] .end-btns { padding: 0 18px; }
-      html[data-hatch-target="charm"] .end-btn { min-height: 78px; font-size: 22px; }
-
-      @media (min-width: 640px) {
-        .uni-art { width: 168px; height: 168px; }
-        .menu-title h1 { font-size: 62px; }
-        .mode-btn { min-height: 128px; }
-        #menuScreen { gap: 22px; }
+      /* Menu no Charm */
+      html[data-hatch-target="charm"] #menuScreen {
+        justify-content: flex-start; align-items: center; gap: 14px; padding-top: 70px;
       }
+      html[data-hatch-target="charm"] .menu-head { width: 344px; gap: 12px; }
+      html[data-hatch-target="charm"] .uni-art { width: 98px; height: 98px; }
+      html[data-hatch-target="charm"] .menu-title h1 { font-size: 41px; }
+      html[data-hatch-target="charm"] .menu-sub { margin-top: 6px; font-size: 17px; padding: 4px 14px; }
+      html[data-hatch-target="charm"] .mode-btn { width: 332px; min-height: 108px; padding: 12px 20px; border-radius: 30px; gap: 16px; }
+      html[data-hatch-target="charm"] .mode-btn .big-num { font-size: 64px; }
+      html[data-hatch-target="charm"] .mode-btn .mode-name { font-size: 34px; }
+      html[data-hatch-target="charm"] .mode-btn .mode-stars { font-size: 22px; }
+
+      /* Jogo no Charm: alturas fixas que somam dentro do círculo */
+      html[data-hatch-target="charm"] #gameScreen {
+        justify-content: flex-start; align-items: center; gap: 7px; padding-top: 66px;
+      }
+      html[data-hatch-target="charm"] .top-row { width: 408px; height: 38px; }
+      html[data-hatch-target="charm"] .score { font-size: 20px; padding: 6px 20px; }
+      html[data-hatch-target="charm"] .help-btn { right: 26px; width: 52px; height: 52px; font-size: 32px; }
+      html[data-hatch-target="charm"] .target { width: 384px; height: 86px; border-radius: 26px; gap: 18px; padding: 8px 20px; }
+      html[data-hatch-target="charm"] .target-pic { font-size: 60px; }
+      html[data-hatch-target="charm"] .target-dash { width: 26px; height: 34px; border-bottom-width: 6px; }
+      html[data-hatch-target="charm"] .target-dashes { gap: 8px; }
+      html[data-hatch-target="charm"] .target-pt { font-size: 27px; margin-top: 6px; }
+      html[data-hatch-target="charm"] .builder { width: 400px; height: 64px; border-radius: 22px; gap: 8px; padding: 8px 12px; }
+      html[data-hatch-target="charm"] .builder-empty { font-size: 40px; }
+      html[data-hatch-target="charm"] .built-tile { max-width: 60px; font-size: 42px; border-radius: 15px; }
+      html[data-hatch-target="charm"] .built-next { flex-basis: 40px; font-size: 28px; padding-bottom: 7px; border-radius: 15px; }
+      html[data-hatch-target="charm"] .tiles { width: 408px; flex: none; height: 76px; min-height: 0; max-height: none; gap: 8px; }
+      html[data-hatch-target="charm"] .tile { font-size: 46px; border-radius: 20px; }
+      html[data-hatch-target="charm"] .actions { width: 318px; height: 68px; gap: 12px; margin-top: 2px; }
+      html[data-hatch-target="charm"] .action-btn { font-size: 29px; border-radius: 24px; }
+
+      html[data-hatch-target="charm"] .celebrate-card { border-radius: 30px; padding: 18px 40px 24px; }
+      html[data-hatch-target="charm"] .cel-tag { font-size: 21px; }
+      html[data-hatch-target="charm"] .cel-pic { font-size: 88px; }
+      html[data-hatch-target="charm"] .cel-word { font-size: 52px; }
+      html[data-hatch-target="charm"] .cel-pt { font-size: 28px; }
+
+      /* Fim no Charm */
+      html[data-hatch-target="charm"] #endScreen { justify-content: flex-start; gap: 9px; padding-top: 64px; }
+      html[data-hatch-target="charm"] .end-uni { width: 88px; height: 88px; }
+      html[data-hatch-target="charm"] .end-title { font-size: 42px; }
+      html[data-hatch-target="charm"] .end-stars { font-size: 32px; letter-spacing: 4px; }
+      html[data-hatch-target="charm"] .end-words { max-width: 372px; gap: 8px; }
+      html[data-hatch-target="charm"] .word-chip { font-size: 20px; padding: 6px 15px; }
+      html[data-hatch-target="charm"] .end-btns { width: 330px; margin-top: 6px; gap: 12px; }
+      html[data-hatch-target="charm"] .end-btn { min-height: 82px; font-size: 26px; border-radius: 26px; }
 
       @media (prefers-reduced-motion: reduce) {
-        .tile.hint, .hw-chip.found, .built-tile, .celebrate-card, .end-stars span { animation: none; }
+        .tile.hint, .action-btn.hint, .built-tile, .celebrate-card, .end-stars span, .shake { animation: none; }
         .confetti { display: none; }
       }
     </style>
@@ -319,7 +306,7 @@
   <body>
     <main class="app" id="app">
 
-      <!-- Menu -->
+      <!-- Menu: só duas escolhas grandes -->
       <section class="screen active" id="menuScreen" aria-label="Escolher o jogo">
         <div class="menu-head">
           <svg class="uni-art" viewBox="0 0 200 200" role="img" aria-label="Uni, a unicórnio">
@@ -347,44 +334,38 @@
             <span class="menu-sub">da Uni e da Zoe</span>
           </div>
         </div>
-        <p class="menu-how">Com as <b>mesmas letras</b>, monte várias <b>palavras em inglês</b>!</p>
         <button class="mode-btn mode-3" id="btn3" type="button">
           <span class="big-num">3</span>
           <span class="mode-txt">
-            <span class="mode-name">3 palavras</span><br />
-            <span class="mode-desc">mesmas letras, 3 escondidas</span>
+            <span class="mode-name">3 palavras</span>
+            <span class="mode-stars" aria-hidden="true">⭐⭐⭐</span>
           </span>
-          <span class="mode-stars" aria-hidden="true">⭐⭐⭐</span>
         </button>
         <button class="mode-btn mode-5" id="btn5" type="button">
           <span class="big-num">5</span>
           <span class="mode-txt">
-            <span class="mode-name">5 palavras</span><br />
-            <span class="mode-desc">mesmas letras, 5 escondidas</span>
+            <span class="mode-name">5 palavras</span>
+            <span class="mode-stars" aria-hidden="true">⭐⭐⭐⭐⭐</span>
           </span>
-          <span class="mode-stars" aria-hidden="true">⭐⭐⭐⭐⭐</span>
         </button>
       </section>
 
-      <!-- Game -->
+      <!-- Jogo: placar, palavra da vez, montagem, bandeja, 2 botões -->
       <section class="screen" id="gameScreen" aria-label="Jogo">
         <div class="top-row">
-          <span class="pill" id="progressPill">Palavras 0/3</span>
-          <span class="pill stars" id="starsPill" aria-label="Estrelas">⭐ 0</span>
+          <span class="score" id="score" role="status" aria-live="polite"></span>
+          <button class="help-btn" id="btnHelp" type="button" aria-label="Ajuda da Uni">?</button>
         </div>
-        <div class="hidden-words" id="hiddenWords" aria-label="Palavras escondidas"></div>
+        <div class="target" id="targetBox"></div>
         <div class="builder" id="builder" aria-label="Palavra que você está montando"></div>
-        <div class="message" id="message" role="status" aria-live="polite">Monte uma palavra com as letras! 👇</div>
         <div class="tiles" id="tiles" aria-label="Bandeja de letras"></div>
         <div class="actions">
-          <button class="action-btn help" id="btnHelp" type="button"><span class="ic" aria-hidden="true">🦄</span><span>Ajuda</span></button>
-          <button class="action-btn" id="btnErase" type="button"><span class="ic" aria-hidden="true">⌫</span><span>Apagar</span></button>
-          <button class="action-btn" id="btnShuffle" type="button"><span class="ic" aria-hidden="true">⇄</span><span>Misturar</span></button>
-          <button class="action-btn check" id="btnCheck" type="button"><span class="ic" aria-hidden="true">✓</span><span>Conferir</span></button>
+          <button class="action-btn erase" id="btnErase" type="button"><span aria-hidden="true">✕</span> Apagar</button>
+          <button class="action-btn check" id="btnCheck" type="button"><span aria-hidden="true">✓</span> Conferir</button>
         </div>
       </section>
 
-      <!-- End -->
+      <!-- Fim -->
       <section class="screen" id="endScreen" aria-label="Fim do jogo">
         <svg class="end-uni" viewBox="0 0 200 200" role="img" aria-label="Uni comemorando">
           <path d="M100 8 L118 62 L82 62 Z" fill="#ffc93c" stroke="#e8a90c" stroke-width="4" stroke-linejoin="round"/>
@@ -406,15 +387,15 @@
         <div class="end-stars" id="endStars" aria-label="Estrelas ganhas"></div>
         <div class="end-words" id="endWords"></div>
         <div class="end-btns">
-          <button class="end-btn end-again" id="btnAgain" type="button">Jogar de novo<small id="againSub">novas letras, 3 palavras</small></button>
-          <button class="end-btn end-menu" id="btnMenu" type="button">Trocar<small>3 ou 5 palavras</small></button>
+          <button class="end-btn end-again" id="btnAgain" type="button">Jogar de novo</button>
+          <button class="end-btn end-menu" id="btnMenu" type="button">Trocar</button>
         </div>
       </section>
 
-      <!-- Found-word celebration -->
+      <!-- Acerto -->
       <div class="celebrate" id="celebrate" aria-hidden="true">
         <div class="celebrate-card" id="celebrateCard">
-          <div class="cel-tag" id="celTag">⭐ Você achou!</div>
+          <div class="cel-tag" id="celTag">⭐ Você conseguiu!</div>
           <div class="cel-pic" id="celPic">🐱</div>
           <div class="cel-word" id="celWord">CAT</div>
           <div class="cel-pt" id="celPt">gato</div>
@@ -436,9 +417,8 @@
         fitCharm();
         document.addEventListener("contextmenu", function (e) { e.preventDefault(); });
 
-        /* Letter sets: one tray of letters, several hidden words made from the
-           SAME letters, plus bonus words that also count when found.
-           Each word: [English, picture, Portuguese]. */
+        /* Conjuntos de letras: uma bandeja, várias palavras com as MESMAS
+           letras, uma de cada vez. Cada palavra: [inglês, figurinha, português]. */
         var SETS = {
           "easy": [
             {"tray":"HEART","words":[["HAT","🎩","chapéu"],["TEA","🍵","chá"],["HEART","❤️","coração"]],"bonus":[["EAR","👂","orelha"],["EAT","🍴","comer"],["ART","🎨","arte"],["RAT","🐀","rato"]]},
@@ -529,30 +509,24 @@
             {"tray":"ALIEN","words":[["LINE","📏","linha"],["LANE","🛣️","pista"],["NAIL","💅","unha"],["LEAN","🤸","inclinar"],["ALIEN","👽","alienígena"]],"bonus":[]}
           ]
         };
-        /*SETS-END*/
         var TILE_COLORS = ["#ffd9ec", "#d9ecff", "#fff3bf", "#d3f9d8", "#e5dbff", "#ffe3d3"];
         var PRAISE = ["Isso aí, Zoe!", "Muito bem!", "Você conseguiu!", "Arrasou!", "Que linda palavra!"];
 
         var $ = function (id) { return document.getElementById(id); };
         var app = $("app"), menuScreen = $("menuScreen"), gameScreen = $("gameScreen"), endScreen = $("endScreen");
-        var progressPill = $("progressPill"), starsPill = $("starsPill");
-        var hiddenEl = $("hiddenWords"), builderEl = $("builder"), tilesEl = $("tiles"), messageEl = $("message");
+        var scoreEl = $("score"), targetEl = $("targetBox"), builderEl = $("builder"), tilesEl = $("tiles");
         var celebrateEl = $("celebrate"), celebrateCard = $("celebrateCard");
 
-        var mode = 3;              /* 3 = easy, 5 = hard */
-        var setData = null;        /* current letter set */
-        var targets = [];          /* {word, pic, pt, found} */
-        var bonusWords = [];       /* {word, pic, pt} */
-        var bonusFound = [];       /* bonus entries already found */
-        var foundSet = {};         /* every word already found this round */
-        var stars = 0;
-        var tiles = [];            /* {id, letter, color, used, el} in tray order */
-        var placed = [];           /* tile ids, in builder order */
+        var mode = 3;           /* 3 ou 5 palavras */
+        var targets = [];       /* [{word, pic, pt}] na ordem de jogar */
+        var current = 0;        /* índice da palavra da vez */
+        var tiles = [];         /* [{id, letter, color, used, el}] */
+        var placed = [];        /* ids das letras colocadas, em ordem */
         var locked = false;
         var tileSeq = 0;
         var lastTray = "";
 
-        /* ---------- Sound (gentle, created on tap) ---------- */
+        /* ---------- Som (suave, criado no toque) ---------- */
         var audioCtx = null, master = null;
         function ensureAudio() {
           if (audioCtx) { if (audioCtx.state === "suspended") audioCtx.resume(); return; }
@@ -581,7 +555,7 @@
         function sndGood() { [523, 659, 784, 1047].forEach(function (f, i) { tone(f, i * 0.1, 0.32, "sine", 0.5); }); }
         function sndWin() { [523, 659, 784, 1047, 784, 1047, 1319].forEach(function (f, i) { tone(f, i * 0.13, 0.4, "sine", 0.5); }); }
 
-        /* ---------- Helpers ---------- */
+        /* ---------- Ajudantes ---------- */
         function shuffle(arr) {
           var a = arr.slice();
           for (var i = a.length - 1; i > 0; i--) {
@@ -608,82 +582,81 @@
             (function (el) { setTimeout(function () { el.remove(); }, 3600); })(p);
           }
         }
-        function tileById(id) {
-          return tiles.filter(function (t) { return t.id === id; })[0];
-        }
-        function builtWord() {
-          return placed.map(function (id) { return tileById(id).letter; }).join("");
-        }
-        function foundCount() {
-          return targets.filter(function (t) { return t.found; }).length;
-        }
+        function tileById(id) { return tiles.filter(function (t) { return t.id === id; })[0]; }
+        function builtWord() { return placed.map(function (id) { return tileById(id).letter; }).join(""); }
+        function wordNow() { return targets[current]; }
 
-        /* ---------- Game flow ---------- */
+        /* ---------- Jogo ---------- */
         function startGame(count) {
           ensureAudio();
           mode = count;
-          stars = 0;
-          var pool = SETS[count === 3 ? "easy" : "hard"].filter(function (s) { return s.tray !== lastTray; });
-          setData = pool[Math.floor(Math.random() * pool.length)];
-          lastTray = setData.tray;
-          targets = setData.words.map(function (w) { return { word: w[0], pic: w[1], pt: w[2], found: false }; });
-          bonusWords = setData.bonus.map(function (w) { return { word: w[0], pic: w[1], pt: w[2] }; });
-          bonusFound = [];
-          foundSet = {};
+          current = 0;
           placed = [];
           locked = false;
+          var pool = SETS[count === 3 ? "easy" : "hard"].filter(function (s) { return s.tray !== lastTray; });
+          var setData = pool[Math.floor(Math.random() * pool.length)];
+          lastTray = setData.tray;
+          targets = setData.words.map(function (w) { return { word: w[0], pic: w[1], pt: w[2] }; });
 
-          /* Shuffle the tray letters so the biggest word is not given away */
+          /* Bandeja embaralhada, sem entregar a palavra maior */
           var letters = setData.tray.split("");
           var scrambled = shuffle(letters);
           var tries = 0;
-          while ((scrambled.join("") === setData.tray ||
-                  targets.some(function (t) { return t.word === scrambled.join(""); })) && tries < 24) {
+          while (targets.some(function (t) { return t.word === scrambled.join(""); }) && tries < 24) {
             scrambled = shuffle(letters); tries++;
           }
           tiles = scrambled.map(function (letter, i) {
             return { id: ++tileSeq, letter: letter, color: TILE_COLORS[i % TILE_COLORS.length], used: false, el: null };
           });
 
-          messageEl.textContent = "Monte uma palavra com as letras! 👇";
           show(gameScreen);
           renderAll();
         }
 
         function renderAll() {
-          progressPill.textContent = "Palavras " + foundCount() + "/" + mode;
-          starsPill.textContent = "⭐ " + stars;
-          renderHidden();
+          renderScore();
+          renderTarget();
           renderBuilder();
           renderTiles();
         }
 
-        function renderHidden() {
-          hiddenEl.innerHTML = "";
-          targets.forEach(function (t) {
-            var chip = document.createElement("div");
-            chip.className = "hw-chip" + (t.found ? " found" : "");
-            if (t.found) {
-              chip.textContent = t.pic + " " + t.word;
-              chip.setAttribute("aria-label", "Palavra encontrada: " + t.word + ", " + t.pt);
-            } else {
-              for (var i = 0; i < t.word.length; i++) {
-                var d = document.createElement("span");
-                d.className = "hw-dash";
-                chip.appendChild(d);
-              }
-              var badge = document.createElement("span");
-              badge.className = "hw-count";
-              badge.textContent = t.word.length;
-              chip.appendChild(badge);
-              chip.setAttribute("aria-label", "Palavra escondida de " + t.word.length + " letras");
-            }
-            hiddenEl.appendChild(chip);
-          });
+        function renderScore(done) {
+          if (done === undefined) done = current;
+          var stars = "";
+          for (var i = 0; i < mode; i++) {
+            stars += i < done ? "⭐" : '<span class="off">⭐</span>';
+          }
+          scoreEl.innerHTML = "Acertou " + done + " de " + mode +
+            ' <span class="stars" aria-hidden="true">' + stars + "</span>";
+        }
+
+        function renderTarget() {
+          var t = wordNow();
+          targetEl.innerHTML = "";
+          var pic = document.createElement("span");
+          pic.className = "target-pic";
+          pic.textContent = t.pic;
+          pic.setAttribute("aria-hidden", "true");
+          var txt = document.createElement("div");
+          txt.className = "target-txt";
+          var dashes = document.createElement("div");
+          dashes.className = "target-dashes";
+          for (var i = 0; i < t.word.length; i++) {
+            var d = document.createElement("span");
+            d.className = "target-dash";
+            dashes.appendChild(d);
+          }
+          var pt = document.createElement("div");
+          pt.className = "target-pt";
+          pt.textContent = t.pt;
+          txt.appendChild(dashes);
+          txt.appendChild(pt);
+          targetEl.appendChild(pic);
+          targetEl.appendChild(txt);
+          targetEl.setAttribute("aria-label", "Monte a palavra " + t.pt + " em inglês, " + t.word.length + " letras");
         }
 
         function renderBuilder() {
-          builderEl.className = "builder";
           builderEl.innerHTML = "";
           if (!placed.length) {
             var empty = document.createElement("span");
@@ -703,7 +676,7 @@
             b.addEventListener("click", function () { removePlaced(id); });
             builderEl.appendChild(b);
           });
-          if (placed.length < tiles.length) {
+          if (placed.length < wordNow().word.length) {
             var next = document.createElement("span");
             next.className = "built-next";
             next.textContent = "_";
@@ -729,16 +702,11 @@
 
         function clearHints() {
           tiles.forEach(function (t) { if (t.el) t.el.classList.remove("hint"); });
-        }
-
-        function guideMessage() {
-          messageEl.textContent = placed.length
-            ? "Quando terminar, toque em ✓ Conferir"
-            : "Monte uma palavra com as letras! 👇";
+          $("btnErase").classList.remove("hint");
         }
 
         function placeTile(tile) {
-          if (locked || tile.used || placed.length >= tiles.length) return;
+          if (locked || tile.used || placed.length >= wordNow().word.length) return;
           ensureAudio();
           clearHints();
           tile.used = true;
@@ -746,13 +714,6 @@
           sndTap();
           renderBuilder();
           renderTiles();
-          if (placed.length === tiles.length) {
-            /* Every letter used: check by itself after a little pause */
-            locked = true;
-            setTimeout(function () { locked = false; checkWord(); }, 450);
-          } else {
-            guideMessage();
-          }
         }
 
         function removePlaced(id) {
@@ -764,30 +725,17 @@
           sndErase();
           renderBuilder();
           renderTiles();
-          guideMessage();
         }
 
         function returnLetters() {
           tiles.forEach(function (t) { t.used = false; });
           placed = [];
-          renderBuilder();
-          renderTiles();
         }
 
-        function celebrate(entry, isBonus, done) {
-          $("celTag").textContent = isBonus ? "⭐ Palavra bônus!" : "⭐ " + PRAISE[Math.floor(Math.random() * PRAISE.length)];
-          $("celPic").textContent = entry.pic;
-          $("celWord").textContent = entry.word;
-          $("celPt").textContent = entry.pt;
-          celebrateEl.classList.add("show");
-          celebrateCard.style.animation = "none";
-          void celebrateCard.offsetWidth;
-          celebrateCard.style.animation = "";
-          messageEl.textContent = entry.word + " = " + entry.pt + " " + entry.pic;
-          setTimeout(function () {
-            celebrateEl.classList.remove("show");
-            done();
-          }, 1650);
+        function wiggle(el) {
+          el.classList.remove("shake");
+          void el.offsetWidth;
+          el.classList.add("shake");
         }
 
         function checkWord() {
@@ -795,55 +743,41 @@
           ensureAudio();
           clearHints();
           var built = builtWord();
-          if (built.length < 3) {
-            messageEl.textContent = "Monta uma palavrinha de 3 letras ou mais! 👇";
-            builderEl.classList.remove("shake");
-            void builderEl.offsetWidth;
-            builderEl.classList.add("shake");
-            sndErase();
-            return;
-          }
-          if (foundSet[built]) {
-            messageEl.textContent = "Você já achou " + built + "! Tenta outra 💡";
-            sndErase();
-            return;
-          }
-          var target = targets.filter(function (t) { return !t.found && t.word === built; })[0];
-          var bonus = !target && bonusWords.filter(function (b) { return b.word === built; })[0];
-          if (!target && !bonus) {
-            messageEl.textContent = "Não é uma das escondidas 🙈 Tenta outra!";
-            builderEl.classList.remove("shake");
-            void builderEl.offsetWidth;
-            builderEl.classList.add("shake");
+          var t = wordNow();
+          if (built !== t.word) {
+            wiggle(builderEl);
+            if (built.length < t.word.length) wiggle(targetEl);
             sndWrong();
             return;
           }
 
           locked = true;
-          foundSet[built] = true;
-          stars++;
-          if (target) target.found = true;
-          else bonusFound.push(bonus);
-          renderHidden();
-          progressPill.textContent = "Palavras " + foundCount() + "/" + mode;
-          starsPill.textContent = "⭐ " + stars;
+          renderScore(current + 1);
           sndGood();
-          confetti(bonus ? 18 : 28);
-          celebrate(target || bonus, !!bonus, function () {
+          confetti(34);
+          $("celTag").textContent = "⭐ " + PRAISE[Math.floor(Math.random() * PRAISE.length)];
+          $("celPic").textContent = t.pic;
+          $("celWord").textContent = t.word;
+          $("celPt").textContent = t.pt;
+          celebrateEl.classList.add("show");
+          celebrateCard.style.animation = "none";
+          void celebrateCard.offsetWidth;
+          celebrateCard.style.animation = "";
+
+          setTimeout(function () {
+            celebrateEl.classList.remove("show");
+            current++;
             returnLetters();
             locked = false;
-            if (foundCount() === mode) { finish(); return; }
-            var left = mode - foundCount();
-            messageEl.textContent = bonus
-              ? "Bônus! Continua procurando 🔎"
-              : (left === 1 ? "Falta 1 palavrinha! 🔎" : "Faltam " + left + " palavrinhas 🔎");
-          });
+            if (current >= mode) { finish(); return; }
+            renderAll();
+          }, 1700);
         }
 
         function finish() {
           show(endScreen);
           $("endStars").innerHTML = "";
-          for (var i = 0; i < stars; i++) {
+          for (var i = 0; i < mode; i++) {
             var s = document.createElement("span");
             s.textContent = "⭐";
             s.style.animationDelay = (i * 0.16) + "s";
@@ -857,19 +791,11 @@
             chip.textContent = t.pic + " " + t.word;
             wordsEl.appendChild(chip);
           });
-          bonusFound.forEach(function (b) {
-            var chip = document.createElement("span");
-            chip.className = "word-chip bonus";
-            chip.textContent = "⭐ " + b.pic + " " + b.word;
-            chip.title = "Palavra bônus";
-            wordsEl.appendChild(chip);
-          });
-          $("againSub").textContent = "novas letras, " + mode + " palavras";
           sndWin();
           confetti(70);
         }
 
-        /* ---------- Buttons ---------- */
+        /* ---------- Botões ---------- */
         $("btn3").addEventListener("click", function () { startGame(3); });
         $("btn5").addEventListener("click", function () { startGame(5); });
         $("btnAgain").addEventListener("click", function () { startGame(mode); });
@@ -881,51 +807,26 @@
           removePlaced(placed[placed.length - 1]);
         });
 
-        $("btnShuffle").addEventListener("click", function () {
-          if (locked) return;
-          ensureAudio();
-          clearHints();
-          var free = tiles.filter(function (t) { return !t.used; });
-          if (free.length < 2) return;
-          var shuffledFree = shuffle(free);
-          var k = 0;
-          tiles = tiles.map(function (t) { return t.used ? t : shuffledFree[k++]; });
-          sndErase();
-          renderTiles();
-        });
-
+        /* Ajuda da Uni: pisca a próxima letra certa (ou o Apagar, se errou o caminho) */
         $("btnHelp").addEventListener("click", function () {
           if (locked) return;
           ensureAudio();
           clearHints();
           var built = builtWord();
-          var open = targets.filter(function (t) { return !t.found; });
-          if (!open.length) return;
-          /* Prefer a hidden word the current letters already start */
-          var hint = open.filter(function (t) {
-            return built.length > 0 && built.length < t.word.length && t.word.indexOf(built) === 0;
-          })[0] || open.slice().sort(function (a, b) { return a.word.length - b.word.length; })[0];
-
-          function highlight(letter) {
-            var tile = tiles.filter(function (t) { return !t.used && t.letter === letter; })[0];
-            if (tile && tile.el) tile.el.classList.add("hint");
-          }
-          if (built.length > 0 && hint.word.indexOf(built) === 0 && built.length < hint.word.length) {
-            var nextLetter = hint.word[built.length];
-            highlight(nextLetter);
-            messageEl.textContent = "🦄 " + hint.pic + " " + hint.pt + ": a próxima letra é " + nextLetter;
-          } else if (!built.length) {
-            highlight(hint.word[0]);
-            messageEl.textContent = "🦄 Procura " + hint.pic + " " + hint.pt + "! Começa com " + hint.word[0];
-          } else {
-            highlight(hint.word[0]);
-            messageEl.textContent = "🦄 Apaga e procura " + hint.pic + " " + hint.pt + " (começa com " + hint.word[0] + ")";
-          }
+          var word = wordNow().word;
           tone(880, 0, 0.18, "sine", 0.4);
           tone(1175, 0.1, 0.2, "sine", 0.35);
+          if (built.length < word.length && word.indexOf(built) === 0) {
+            var nextLetter = word[built.length];
+            var tile = tiles.filter(function (t) { return !t.used && t.letter === nextLetter; })[0];
+            if (tile && tile.el) tile.el.classList.add("hint");
+          } else {
+            $("btnErase").classList.add("hint");
+            wiggle(builderEl);
+          }
         });
 
-        /* Keyboard on desktop: type the letters, Backspace erases, Enter checks */
+        /* Teclado no computador */
         document.addEventListener("keydown", function (e) {
           if (!gameScreen.classList.contains("active") || locked) return;
           if (e.key === "Backspace") { $("btnErase").click(); return; }
