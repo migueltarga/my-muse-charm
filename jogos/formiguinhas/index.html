@@ -153,11 +153,6 @@
       .ant.golden svg { filter: drop-shadow(0 0 9px rgba(255,183,3,.95)) drop-shadow(0 4px 4px rgba(40,60,20,.3)); }
 
       /* ---------- FX ---------- */
-      .float-text {
-        position: absolute; transform: translate(-50%, -50%);
-        font-weight: 800; color: #fff; pointer-events: none; white-space: nowrap;
-        text-shadow: 0 2px 0 var(--pink-dark), 0 4px 10px rgba(0,0,0,.25);
-      }
       .particle { position: absolute; pointer-events: none; transform: translate(-50%, -50%); }
       .particle.star {
         background: var(--gold);
@@ -225,18 +220,6 @@
         #pauseBtn { width: 38px; height: 38px; top: 21px; }
       }
 
-      #toast {
-        position: absolute; top: 80px; left: 50%; z-index: 11;
-        transform: translate(-50%, -16px) scale(.9);
-        background: var(--pink-dark); color: #fff;
-        font-weight: 800; font-size: clamp(19px, 4.6vw, 27px); line-height: 1.15;
-        text-align: center; padding: 10px 24px; border-radius: 999px;
-        box-shadow: 0 8px 20px rgba(150,30,80,.4);
-        opacity: 0; pointer-events: none; width: max-content; max-width: 92%;
-        transition: opacity .25s, transform .25s;
-      }
-      #toast.show { opacity: 1; transform: translate(-50%, 0) scale(1); }
-
       /* ---------- Overlays / cards ---------- */
       .overlay {
         position: absolute; inset: 0; z-index: 20;
@@ -270,6 +253,8 @@
       }
       .card .big-score svg { width: 52px; height: 52px; }
       .card .best { font-size: 17px; font-weight: 700; color: #9a6a82; margin-bottom: 6px; }
+      .card .milestone { font-size: 18px; font-weight: 800; color: var(--purple); margin-bottom: 2px; }
+      .card .milestone:empty { display: none; }
       .btn-col { display: flex; flex-direction: column; gap: 12px; margin-top: 20px; }
       .big-btn {
         min-height: 68px; border-radius: 999px; padding: 10px 22px;
@@ -297,7 +282,6 @@
       html[data-hatch-target="charm"] #pauseBtn { top: 62px; width: 46px; height: 46px; }
       html[data-hatch-target="charm"] #pauseBtn svg { width: 20px; height: 20px; }
       html[data-hatch-target="charm"] .sound-toggle { top: 12px; right: 12px; width: 48px; height: 48px; }
-      html[data-hatch-target="charm"] #toast { top: 118px; font-size: 23px; max-width: 330px; }
       html[data-hatch-target="charm"] .overlay { padding: 64px 30px 24px; }
       html[data-hatch-target="charm"] .card { width: 356px; padding: 24px 26px 20px; border-radius: 32px; }
       html[data-hatch-target="charm"] .card .uni { width: 92px; top: -40px; left: -18px; }
@@ -356,8 +340,6 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="5" height="16" rx="2"/><rect x="14" y="4" width="5" height="16" rx="2"/></svg>
       </button>
 
-      <div id="toast" aria-live="polite"></div>
-
       <!-- Menu -->
       <div class="overlay" id="menuOverlay">
         <div class="card">
@@ -398,6 +380,7 @@
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8l3.1 6.6 7.2.8-5.3 4.9 1.4 7.1L12 17.7l-6.4 3.5L7 14.1 1.7 9.2l7.2-.8Z" fill="#ffb703" stroke="#e08e00" stroke-width="1.4" stroke-linejoin="round"/></svg>
             <span id="finalScore">0</span>
           </div>
+          <p class="milestone" id="milestoneLine"></p>
           <p class="best" id="bestLine"></p>
           <div class="btn-col">
             <button class="big-btn pink" id="againBtn">▶ Jogar de novo</button>
@@ -418,7 +401,6 @@
         var blanket = document.getElementById("blanket");
         var scoreNum = document.getElementById("scoreNum");
         var sugarPill = document.getElementById("sugarPill");
-        var toast = document.getElementById("toast");
         var pauseBtn = document.getElementById("pauseBtn");
         var soundBtns = document.querySelectorAll(".sound-toggle");
         var isCharm = document.documentElement.dataset.hatchTarget === "charm";
@@ -558,7 +540,7 @@
         var state = "menu"; // menu | playing | paused | over
         var mode = MODES.slow, modeName = "slow";
         var ants = [], score = 0, best = 0, health = 5, elapsed = 0;
-        var spawnTimer = 0, combo = 0, comboTimer = 0, milestoneAt = 10, bigHintShown = false;
+        var spawnTimer = 0, combo = 0, comboTimer = 0, milestoneAt = 10, highestMilestone = 0;
         var W = 480, H = 480, minDim = 480, scaleF = 1, antSize = 82, sugarSize = 125;
 
         function layout() {
@@ -584,29 +566,7 @@
         }
         function renderScore() { scoreNum.textContent = score; }
 
-        var toastTimer = null;
-        function showToast(msg, ms) {
-          toast.textContent = msg;
-          toast.classList.add("show");
-          clearTimeout(toastTimer);
-          toastTimer = setTimeout(function () { toast.classList.remove("show"); }, ms || 2200);
-        }
-
         /* ---------- FX helpers ---------- */
-        function floatText(x, y, text, size, color) {
-          var el = document.createElement("div");
-          el.className = "float-text";
-          el.textContent = text;
-          el.style.left = x + "px"; el.style.top = y + "px";
-          el.style.fontSize = (size || 30) + "px";
-          if (color) el.style.color = color;
-          fxLayer.appendChild(el);
-          el.animate([
-            { transform: "translate(-50%,-50%) scale(.6)", opacity: 0 },
-            { transform: "translate(-50%,-90%) scale(1.15)", opacity: 1, offset: 0.3 },
-            { transform: "translate(-50%,-190%) scale(1)", opacity: 0 }
-          ], { duration: 950, easing: "ease-out" }).onfinish = function () { el.remove(); };
-        }
         function burst(x, y, kind, count, colors) {
           if (reducedMotion) count = Math.min(count, 3);
           for (var i = 0; i < count; i++) {
@@ -703,10 +663,6 @@
             wobbleAmp: (7 + Math.random() * 9) * scaleF,
             fleeAngle: 0, heading: 0
           });
-          if (kind === "big" && !bigHintShown) {
-            bigHintShown = true;
-            setTimeout(function () { if (state === "playing") showToast("Vem uma formigona de lacinho! Toque nela 2 vezes!", 2800); }, 600);
-          }
         }
 
         function scareAnt(ant) {
@@ -716,7 +672,6 @@
             ant.state = "dizzy"; ant.timer = 0.75;
             ant.el.classList.add("dizzy");
             sndBoing();
-            floatText(ant.x, ant.y - ant.size * 0.55, "De novo!", Math.round(25 * Math.max(0.8, scaleF)));
             burst(ant.x, ant.y - ant.size * 0.3, "star", 5);
             return;
           }
@@ -729,16 +684,12 @@
           score += ant.value;
           renderScore();
           if (ant.kind === "golden") sndGolden(); else sndPop(combo);
-          floatText(ant.x, ant.y - ant.size * 0.55, "+" + ant.value,
-            Math.round((ant.kind === "golden" ? 40 : 31) * Math.max(0.8, scaleF)),
-            ant.kind === "golden" ? "#ffe08a" : "#ffffff");
           burst(ant.x, ant.y, "star", ant.kind === "golden" ? 13 : 7);
-          if (combo === 4) floatText(cx, cy - minDim * 0.3, "Uau, Zoe!", Math.round(38 * Math.max(0.8, scaleF)), "#ffe08a");
           if (score >= milestoneAt) {
+            // No popup mid-game: the milestone is only shown on the game-over screen.
+            highestMilestone = milestoneAt;
             milestoneAt += 10;
-            showToast(score + " formiguinhas espantadas! Muito bem, Zoe!");
             sndMilestone();
-            confetti(26);
           }
         }
 
@@ -750,8 +701,6 @@
           sugarInner.classList.remove("shake"); void sugarInner.offsetWidth;
           sugarInner.classList.add("shake");
           burst(W / 2, H / 2 - sugarSize * 0.18, "crumb", 9);
-          floatText(W / 2, H / 2 - sugarSize * 0.62, "Nhac!", Math.round(30 * Math.max(0.8, scaleF)), "#ffd9ea");
-          if (health === 2) showToast("Cuidado, Zoe! O açúcar está acabando!", 2400);
           if (health <= 0) setTimeout(gameOver, 750);
         }
 
@@ -814,7 +763,7 @@
           ensureAudio();
           clearAnts();
           score = 0; health = 5; elapsed = 0; combo = 0; milestoneAt = 10;
-          bigHintShown = false; spawnTimer = 0.45;
+          highestMilestone = 0; spawnTimer = 0.45;
           renderScore(); renderHealth();
           document.getElementById("menuOverlay").classList.add("hidden");
           document.getElementById("pauseOverlay").classList.add("hidden");
@@ -822,7 +771,6 @@
           pauseBtn.style.display = "flex";
           setHudVisible(true);
           state = "playing";
-          showToast("Lá vêm elas! Proteja o açúcar, Zoe!", 2000);
           tone(523, 523, 0.18, "triangle", 0.4); tone(784, 784, 0.26, "triangle", 0.4, 0.13);
         }
         function pauseGame() {
@@ -867,6 +815,8 @@
             score >= 15 ? "Muito bem, Zoe! O açúcar durou bastante!" :
             score >= 6 ? "Boa, Zoe! As formiguinhas são rapidinhas, né?" :
             "As formiguinhas comeram o açúcar. Vamos tentar de novo?";
+          document.getElementById("milestoneLine").textContent =
+            highestMilestone > 0 ? "Marco alcançado: " + highestMilestone + " formiguinhas espantadas!" : "";
           document.getElementById("bestLine").textContent =
             best > 0 ? "Seu recorde: " + best + (best === 1 ? " formiguinha" : " formiguinhas") : "";
           sndOver();
