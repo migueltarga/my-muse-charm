@@ -1,0 +1,676 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light only" />
+    <link rel="icon" href="data:," />
+    <title>Embaralha-Palavras da Uni e da Zoe</title>
+    <script id="hatch-space-target">
+      (() => {
+        const params = new URLSearchParams(location.hash.slice(1));
+        const root = document.documentElement;
+        const target = params.get("hatch_target");
+        if (target === "tv" || target === "charm" || target === "display_glasses") root.dataset.hatchTarget = target;
+        const widget = params.get("hatch_view") === "widget";
+        root.dataset.hatchView = widget ? "widget" : "app";
+        if (widget) {
+          root.dataset.hatchWidget = params.get("hatch_widget") || "default";
+          root.dataset.hatchInstance = params.get("hatch_instance") || "";
+          const sizes = ["small", "medium", "large", "watch", "watch_round"];
+          root.dataset.hatchSize = sizes.includes(params.get("hatch_size")) ? params.get("hatch_size") : "small";
+          const style = document.createElement("style");
+          style.textContent = 'html[data-hatch-view="widget"], html[data-hatch-view="widget"] body { background: transparent; }';
+          document.head.prepend(style);
+        }
+      })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet" />
+    <style>
+      * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        font-family: "Nunito", system-ui, sans-serif;
+        color: #4a2b6b;
+        background: linear-gradient(160deg, #ffd9ec 0%, #e9dcff 55%, #cfeaff 100%);
+        min-height: 100dvh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        touch-action: manipulation;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+      button { font-family: inherit; cursor: pointer; border: none; touch-action: manipulation; }
+      button:focus-visible { outline: 4px solid #ffb703; outline-offset: 2px; }
+
+      .app {
+        position: relative;
+        width: min(100%, 580px);
+        height: min(100dvh, 940px);
+        display: flex;
+        flex-direction: column;
+        padding: 20px 22px max(20px, var(--bottom-padding, 0px));
+        background:
+          radial-gradient(circle, rgba(255,255,255,.55) 3px, transparent 3.5px) 0 0 / 44px 44px,
+          linear-gradient(165deg, #ffe3f1 0%, #efe4ff 55%, #dcf2ff 100%);
+        overflow: hidden;
+      }
+      @media (min-width: 640px) {
+        .app { border-radius: 36px; box-shadow: 0 24px 60px rgba(122, 63, 160, .28); margin: 18px; height: min(calc(100dvh - 36px), 920px); }
+      }
+
+      .screen { display: none; flex: 1; min-height: 0; flex-direction: column; }
+      .screen.active { display: flex; }
+
+      /* ---------- Menu ---------- */
+      #menuScreen { justify-content: center; gap: 18px; }
+      .menu-head { display: flex; align-items: center; justify-content: center; gap: 14px; }
+      .uni-art { width: 138px; height: 138px; flex: none; filter: drop-shadow(0 8px 14px rgba(190, 90, 160, .30)); }
+      .menu-title { text-align: left; }
+      .menu-title h1 {
+        font-family: "Fredoka", sans-serif; font-weight: 700;
+        font-size: clamp(40px, 11vw, 56px); line-height: .98; margin: 0; letter-spacing: .5px;
+      }
+      .menu-title h1 .w1 { color: #e84393; }
+      .menu-title h1 .w2 { color: #6c4bd8; }
+      .menu-sub {
+        display: inline-block; margin-top: 10px; background: #fff; color: #b0307a;
+        font-weight: 900; font-size: 17px; padding: 5px 16px; border-radius: 999px;
+        box-shadow: 0 4px 0 rgba(190, 90, 160, .25);
+      }
+      .menu-how {
+        text-align: center; font-size: clamp(18px, 5vw, 22px); font-weight: 800;
+        color: #5b3a86; margin: 0; line-height: 1.35;
+      }
+      .menu-how b { color: #e84393; }
+      .mode-btn {
+        display: flex; align-items: center; gap: 14px; text-align: left;
+        width: 100%; min-height: 118px; padding: 14px 20px; border-radius: 28px;
+        color: #fff; box-shadow: 0 8px 0 rgba(74, 43, 107, .22);
+        transition: transform .08s ease, box-shadow .08s ease;
+      }
+      .mode-btn:active { transform: translateY(5px); box-shadow: 0 3px 0 rgba(74,43,107,.22); }
+      .mode-btn .big-num { font-family: "Fredoka", sans-serif; font-size: 58px; font-weight: 700; line-height: 1; }
+      .mode-btn .mode-txt { flex: 1; min-width: 0; }
+      .mode-btn .mode-name { font-family: "Fredoka", sans-serif; font-size: 29px; font-weight: 600; line-height: 1.1; white-space: nowrap; }
+      .mode-btn .mode-desc { font-size: 16px; font-weight: 800; opacity: .92; line-height: 1.25; }
+      .mode-btn .mode-stars { font-size: 16px; letter-spacing: 1px; white-space: nowrap; }
+      .mode-3 { background: linear-gradient(135deg, #ff6fab, #e84393); }
+      .mode-5 { background: linear-gradient(135deg, #8b6fe8, #6c4bd8); }
+
+      /* ---------- Game ---------- */
+      .top-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+      .pill {
+        background: rgba(255,255,255,.9); border-radius: 999px; padding: 7px 18px;
+        font-weight: 900; font-size: 19px; color: #6c4bd8;
+        box-shadow: 0 4px 0 rgba(140, 100, 200, .20); white-space: nowrap;
+      }
+      .pill.stars { color: #d98a00; min-width: 92px; text-align: center; }
+
+      .clue-row { display: flex; align-items: center; justify-content: center; gap: 18px; margin-top: 14px; }
+      .clue-pic {
+        width: 96px; height: 96px; flex: none; border-radius: 50%;
+        background: #fff; display: flex; align-items: center; justify-content: center;
+        font-size: 58px; line-height: 1;
+        box-shadow: 0 6px 0 rgba(190, 90, 160, .22), inset 0 0 0 4px #ffd9ec;
+      }
+      .clue-txt { text-align: left; }
+      .clue-pt { font-family: "Fredoka", sans-serif; font-size: clamp(34px, 9vw, 44px); font-weight: 600; color: #4a2b6b; line-height: 1.05; }
+      .clue-ask { font-size: 17px; font-weight: 800; color: #8a6bb5; }
+
+      .slots { display: flex; justify-content: center; gap: 8px; margin-top: 18px; padding: 0 2px; }
+      .slot {
+        flex: 1; max-width: 70px; aspect-ratio: .86; border-radius: 16px;
+        border: 4px dashed #b79ce0; background: rgba(255,255,255,.55);
+        display: flex; align-items: center; justify-content: center;
+        font-family: "Fredoka", sans-serif; font-weight: 700;
+        font-size: clamp(34px, 9vw, 46px); color: #4a2b6b;
+      }
+      .slot.filled { border-style: solid; border-color: rgba(74,43,107,.18); animation: pop .18s ease; }
+      .slot.next { border-color: #e84393; background: #fff0f7; }
+      .slots.shake { animation: shake .45s ease; }
+      .slots.good .slot { background: #c9f5d4 !important; border-color: #37b24d; color: #1e7a34; animation: bounce .5s ease; }
+      @keyframes pop { 0% { transform: scale(.7); } 60% { transform: scale(1.12); } 100% { transform: scale(1); } }
+      @keyframes shake { 0%,100% { transform: translateX(0); } 20% { transform: translateX(-9px); } 40% { transform: translateX(9px); } 60% { transform: translateX(-6px); } 80% { transform: translateX(6px); } }
+      @keyframes bounce { 0% { transform: translateY(0); } 40% { transform: translateY(-14px); } 100% { transform: translateY(0); } }
+
+      .message {
+        min-height: 34px; margin-top: 10px; text-align: center;
+        font-size: clamp(19px, 5.2vw, 23px); font-weight: 900; color: #b0307a; line-height: 1.25;
+      }
+
+      .tiles {
+        flex: 1; min-height: 0; display: flex; flex-wrap: wrap;
+        gap: 14px; align-content: center; justify-content: center; margin-top: 6px;
+      }
+      .tile {
+        width: calc((100% - 28px) / 3);
+        height: clamp(80px, 14.5dvh, 124px); border-radius: 24px;
+        font-family: "Fredoka", sans-serif; font-weight: 700;
+        font-size: clamp(46px, 12vw, 62px); color: #4a2b6b;
+        box-shadow: 0 7px 0 rgba(74,43,107,.20);
+        transition: transform .08s ease, opacity .15s ease, box-shadow .08s ease;
+      }
+      .tile:active { transform: translateY(5px) scale(.97); box-shadow: 0 2px 0 rgba(74,43,107,.20); }
+      .tile.used { opacity: .16; transform: scale(.92); pointer-events: none; box-shadow: none; }
+      .tile.hint { animation: hintPulse .55s ease-in-out infinite alternate; }
+      @keyframes hintPulse {
+        from { box-shadow: 0 7px 0 rgba(74,43,107,.20), 0 0 0 0 rgba(255,183,3,.0); transform: scale(1); }
+        to   { box-shadow: 0 7px 0 rgba(74,43,107,.20), 0 0 0 9px rgba(255,183,3,.75); transform: scale(1.07); }
+      }
+
+      .actions { display: flex; gap: 12px; margin-top: 14px; }
+      .action-btn {
+        flex: 1; min-height: 68px; border-radius: 20px; background: #fff;
+        font-size: clamp(18px, 5vw, 21px); font-weight: 900; color: #6c4bd8;
+        box-shadow: 0 6px 0 rgba(140, 100, 200, .28);
+        display: flex; align-items: center; justify-content: center; gap: 7px; padding: 6px 4px;
+        transition: transform .08s ease, box-shadow .08s ease;
+      }
+      .action-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(140,100,200,.28); }
+      .action-btn .ic { font-size: 24px; line-height: 1; }
+      .action-btn.help { color: #b0307a; }
+
+      /* ---------- End ---------- */
+      #endScreen { justify-content: center; align-items: center; text-align: center; gap: 14px; }
+      .end-uni { width: 150px; height: 150px; filter: drop-shadow(0 8px 14px rgba(190,90,160,.30)); }
+      .end-title { font-family: "Fredoka", sans-serif; font-size: clamp(40px, 11vw, 54px); font-weight: 700; color: #e84393; margin: 0; line-height: 1.05; }
+      .end-stars { font-size: 40px; letter-spacing: 6px; line-height: 1.1; }
+      .end-stars span { display: inline-block; animation: starIn .5s ease backwards; }
+      @keyframes starIn { from { transform: scale(0) rotate(-40deg); } to { transform: scale(1) rotate(0); } }
+      .end-words { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; max-width: 460px; }
+      .word-chip {
+        background: #fff; border-radius: 999px; padding: 8px 18px;
+        font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 22px; color: #4a2b6b;
+        box-shadow: 0 4px 0 rgba(140,100,200,.22);
+      }
+      .end-btns { display: flex; gap: 14px; width: 100%; margin-top: 8px; }
+      .end-btn {
+        flex: 1; min-height: 92px; border-radius: 26px; color: #fff; padding: 12px 10px;
+        font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 25px; line-height: 1.15;
+        box-shadow: 0 7px 0 rgba(74,43,107,.22);
+        transition: transform .08s ease, box-shadow .08s ease;
+      }
+      .end-btn:active { transform: translateY(5px); box-shadow: 0 2px 0 rgba(74,43,107,.22); }
+      .end-btn small { display: block; font-family: "Nunito", sans-serif; font-size: 15px; font-weight: 800; opacity: .92; margin-top: 3px; }
+      .end-again { background: linear-gradient(135deg, #ff6fab, #e84393); }
+      .end-menu { background: linear-gradient(135deg, #8b6fe8, #6c4bd8); }
+
+      .confetti { position: absolute; top: -16px; width: 12px; height: 18px; border-radius: 3px; pointer-events: none; z-index: 30; animation: fall linear forwards; }
+      @keyframes fall { to { transform: translateY(105dvh) rotate(680deg); opacity: .85; } }
+
+      /* ---------- Charm: 480x480, board fills the screen ---------- */
+      html[data-hatch-target="charm"] body { background: #f3e2ff; }
+      html[data-hatch-target="charm"] .app {
+        position: fixed; left: 50%; top: 50%;
+        width: 480px; height: 480px; max-width: none; margin: 0; border-radius: 0;
+        box-shadow: none;
+        padding: 32px 48px 16px;
+        transform: translate(-50%, -50%) scale(var(--charm-scale, 1));
+      }
+      html[data-hatch-target="charm"] #menuScreen { gap: 11px; }
+      html[data-hatch-target="charm"] .uni-art { width: 100px; height: 100px; }
+      html[data-hatch-target="charm"] .menu-title h1 { font-size: 42px; }
+      html[data-hatch-target="charm"] .menu-sub { margin-top: 6px; font-size: 15px; padding: 4px 14px; }
+      html[data-hatch-target="charm"] .menu-how { font-size: 18px; }
+      html[data-hatch-target="charm"] .mode-btn { min-height: 88px; padding: 10px 20px; }
+      html[data-hatch-target="charm"] .mode-btn .big-num { font-size: 50px; }
+      html[data-hatch-target="charm"] .mode-btn .mode-name { font-size: 26px; }
+      html[data-hatch-target="charm"] .mode-btn .mode-desc { font-size: 15px; }
+
+      html[data-hatch-target="charm"] .pill { font-size: 17px; padding: 5px 15px; }
+      html[data-hatch-target="charm"] .clue-row { margin-top: 5px; gap: 14px; }
+      html[data-hatch-target="charm"] .clue-pic { width: 66px; height: 66px; font-size: 42px; }
+      html[data-hatch-target="charm"] .clue-pt { font-size: 35px; }
+      html[data-hatch-target="charm"] .clue-ask { font-size: 15px; }
+      html[data-hatch-target="charm"] .slots { margin-top: 9px; }
+      html[data-hatch-target="charm"] .slot { max-width: 52px; aspect-ratio: .92; font-size: 35px; border-radius: 13px; border-width: 3px; }
+      html[data-hatch-target="charm"] .slots[data-n="3"] .slot { max-width: 66px; font-size: 42px; }
+      html[data-hatch-target="charm"] .slots[data-n="4"] .slot { max-width: 60px; font-size: 40px; }
+      html[data-hatch-target="charm"] .slots[data-n="5"] .slot { max-width: 56px; font-size: 38px; }
+      html[data-hatch-target="charm"] .message { min-height: 26px; margin-top: 5px; font-size: 18px; white-space: nowrap; }
+      html[data-hatch-target="charm"] .tiles { gap: 11px; margin-top: 2px; }
+      html[data-hatch-target="charm"] .tile { width: calc((100% - 22px) / 3); height: 72px; font-size: 47px; border-radius: 20px; }
+      html[data-hatch-target="charm"] .actions { margin: 8px 26px 0; gap: 10px; }
+      html[data-hatch-target="charm"] .action-btn { min-height: 57px; font-size: 18px; border-radius: 17px; }
+
+      html[data-hatch-target="charm"] #endScreen { gap: 8px; }
+      html[data-hatch-target="charm"] .end-uni { width: 98px; height: 98px; }
+      html[data-hatch-target="charm"] .end-title { font-size: 42px; }
+      html[data-hatch-target="charm"] .end-stars { font-size: 30px; }
+      html[data-hatch-target="charm"] .word-chip { font-size: 18px; padding: 5px 13px; }
+      html[data-hatch-target="charm"] .end-words { gap: 8px; }
+      html[data-hatch-target="charm"] .end-btns { padding: 0 18px; }
+      html[data-hatch-target="charm"] .end-btn { min-height: 78px; font-size: 22px; }
+
+      @media (min-width: 640px) {
+        .uni-art { width: 168px; height: 168px; }
+        .menu-title h1 { font-size: 62px; }
+        .mode-btn { min-height: 128px; }
+        #menuScreen { gap: 22px; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .tile.hint, .slots.good .slot, .end-stars span { animation: none; }
+        .confetti { display: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="app" id="app">
+
+      <!-- Menu -->
+      <section class="screen active" id="menuScreen" aria-label="Escolher o jogo">
+        <div class="menu-head">
+          <svg class="uni-art" viewBox="0 0 200 200" role="img" aria-label="Uni, a unicórnio">
+            <path d="M100 8 L118 62 L82 62 Z" fill="#ffc93c" stroke="#e8a90c" stroke-width="4" stroke-linejoin="round"/>
+            <path d="M88 30 L112 30 M84 46 L116 46" stroke="#e8a90c" stroke-width="4" stroke-linecap="round"/>
+            <ellipse cx="42" cy="78" rx="16" ry="26" fill="#fff" stroke="#f3c6dd" stroke-width="4" transform="rotate(-18 42 78)"/>
+            <ellipse cx="158" cy="78" rx="16" ry="26" fill="#fff" stroke="#f3c6dd" stroke-width="4" transform="rotate(18 158 78)"/>
+            <ellipse cx="42" cy="80" rx="7" ry="15" fill="#ffb3d1" transform="rotate(-18 42 80)"/>
+            <ellipse cx="158" cy="80" rx="7" ry="15" fill="#ffb3d1" transform="rotate(18 158 80)"/>
+            <circle cx="100" cy="118" r="66" fill="#ffffff" stroke="#f3c6dd" stroke-width="4"/>
+            <path d="M36 104 Q28 44 92 40 Q70 66 74 92 Q54 74 50 104 Q42 88 36 104Z" fill="#ff8fc0"/>
+            <path d="M164 104 Q172 44 108 40 Q130 66 126 92 Q146 74 150 104 Q158 88 164 104Z" fill="#ff8fc0"/>
+            <path d="M74 92 Q82 58 100 56 Q118 58 126 92 Q112 72 100 74 Q88 72 74 92Z" fill="#c39bff"/>
+            <circle cx="76" cy="118" r="8" fill="#3a2456"/>
+            <circle cx="124" cy="118" r="8" fill="#3a2456"/>
+            <circle cx="79" cy="115" r="2.8" fill="#fff"/>
+            <circle cx="127" cy="115" r="2.8" fill="#fff"/>
+            <path d="M67 110 q-8 -1 -11 -8 M133 110 q8 -1 11 -8" stroke="#3a2456" stroke-width="4" fill="none" stroke-linecap="round"/>
+            <ellipse cx="58" cy="140" rx="12" ry="8" fill="#ffb3d1" opacity=".85"/>
+            <ellipse cx="142" cy="140" rx="12" ry="8" fill="#ffb3d1" opacity=".85"/>
+            <path d="M88 146 Q100 158 112 146" stroke="#e84393" stroke-width="5" fill="none" stroke-linecap="round"/>
+          </svg>
+          <div class="menu-title">
+            <h1><span class="w1">Embaralha</span><br /><span class="w2">Palavras</span></h1>
+            <span class="menu-sub">da Uni e da Zoe</span>
+          </div>
+        </div>
+        <p class="menu-how">Toque nas letras misturadas na ordem certa para montar a <b>palavra em inglês</b>!</p>
+        <button class="mode-btn mode-3" id="btn3" type="button">
+          <span class="big-num">3</span>
+          <span class="mode-txt">
+            <span class="mode-name">3 palavras</span><br />
+            <span class="mode-desc">rapidinho, pra aquecer</span>
+          </span>
+          <span class="mode-stars" aria-hidden="true">⭐⭐⭐</span>
+        </button>
+        <button class="mode-btn mode-5" id="btn5" type="button">
+          <span class="big-num">5</span>
+          <span class="mode-txt">
+            <span class="mode-name">5 palavras</span><br />
+            <span class="mode-desc">desafio maior, até palavra comprida</span>
+          </span>
+          <span class="mode-stars" aria-hidden="true">⭐⭐⭐⭐⭐</span>
+        </button>
+      </section>
+
+      <!-- Game -->
+      <section class="screen" id="gameScreen" aria-label="Jogo">
+        <div class="top-row">
+          <span class="pill" id="progressPill">Palavra 1 de 3</span>
+          <span class="pill stars" id="starsPill" aria-label="Estrelas">⭐ 0</span>
+        </div>
+        <div class="clue-row">
+          <div class="clue-pic" id="cluePic" aria-hidden="true">🐱</div>
+          <div class="clue-txt">
+            <div class="clue-pt" id="cluePt">gato</div>
+            <div class="clue-ask">Como escreve em inglês?</div>
+          </div>
+        </div>
+        <div class="slots" id="slots" aria-label="Palavra montada"></div>
+        <div class="message" id="message" role="status" aria-live="polite">Toque nas letras na ordem certa!</div>
+        <div class="tiles" id="tiles" aria-label="Letras embaralhadas"></div>
+        <div class="actions">
+          <button class="action-btn help" id="btnHelp" type="button"><span class="ic" aria-hidden="true">🦄</span>Ajuda</button>
+          <button class="action-btn" id="btnErase" type="button"><span class="ic" aria-hidden="true">⌫</span>Apagar</button>
+          <button class="action-btn" id="btnShuffle" type="button"><span class="ic" aria-hidden="true">⇄</span>Misturar</button>
+        </div>
+      </section>
+
+      <!-- End -->
+      <section class="screen" id="endScreen" aria-label="Fim do jogo">
+        <svg class="end-uni" viewBox="0 0 200 200" role="img" aria-label="Uni comemorando">
+          <path d="M100 8 L118 62 L82 62 Z" fill="#ffc93c" stroke="#e8a90c" stroke-width="4" stroke-linejoin="round"/>
+          <path d="M88 30 L112 30 M84 46 L116 46" stroke="#e8a90c" stroke-width="4" stroke-linecap="round"/>
+          <ellipse cx="42" cy="78" rx="16" ry="26" fill="#fff" stroke="#f3c6dd" stroke-width="4" transform="rotate(-18 42 78)"/>
+          <ellipse cx="158" cy="78" rx="16" ry="26" fill="#fff" stroke="#f3c6dd" stroke-width="4" transform="rotate(18 158 78)"/>
+          <ellipse cx="42" cy="80" rx="7" ry="15" fill="#ffb3d1" transform="rotate(-18 42 80)"/>
+          <ellipse cx="158" cy="80" rx="7" ry="15" fill="#ffb3d1" transform="rotate(18 158 80)"/>
+          <circle cx="100" cy="118" r="66" fill="#ffffff" stroke="#f3c6dd" stroke-width="4"/>
+          <path d="M36 104 Q28 44 92 40 Q70 66 74 92 Q54 74 50 104 Q42 88 36 104Z" fill="#ff8fc0"/>
+          <path d="M164 104 Q172 44 108 40 Q130 66 126 92 Q146 74 150 104 Q158 88 164 104Z" fill="#ff8fc0"/>
+          <path d="M74 92 Q82 58 100 56 Q118 58 126 92 Q112 72 100 74 Q88 72 74 92Z" fill="#c39bff"/>
+          <path d="M64 116 q12 -12 24 0 M112 116 q12 -12 24 0" stroke="#3a2456" stroke-width="6" fill="none" stroke-linecap="round"/>
+          <ellipse cx="58" cy="140" rx="12" ry="8" fill="#ffb3d1" opacity=".85"/>
+          <ellipse cx="142" cy="140" rx="12" ry="8" fill="#ffb3d1" opacity=".85"/>
+          <path d="M84 144 Q100 164 116 144 Q100 152 84 144Z" fill="#e84393"/>
+        </svg>
+        <h2 class="end-title">Parabéns, Zoe! 🎉</h2>
+        <div class="end-stars" id="endStars" aria-label="Estrelas ganhas"></div>
+        <div class="end-words" id="endWords"></div>
+        <div class="end-btns">
+          <button class="end-btn end-again" id="btnAgain" type="button">Jogar de novo<small id="againSub">mais 3 palavras</small></button>
+          <button class="end-btn end-menu" id="btnMenu" type="button">Trocar<small>3 ou 5 palavras</small></button>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      (function () {
+        "use strict";
+
+        /* Charm frame scaling */
+        function fitCharm() {
+          if (document.documentElement.dataset.hatchTarget !== "charm") return;
+          var s = Math.min(window.innerWidth, window.innerHeight) / 480;
+          document.documentElement.style.setProperty("--charm-scale", s);
+        }
+        window.addEventListener("resize", fitCharm);
+        fitCharm();
+        document.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+
+        /* Word bank: English word, picture, Portuguese meaning */
+        var BANK = {
+          3: [
+            ["CAT","🐱","gato"],["DOG","🐶","cachorro"],["SUN","☀️","sol"],["PIG","🐷","porco"],
+            ["BEE","🐝","abelha"],["EGG","🥚","ovo"],["BUS","🚌","ônibus"],["HAT","🎩","chapéu"],
+            ["COW","🐄","vaca"],["FOX","🦊","raposa"],["ANT","🐜","formiga"],["CUP","🥤","copo"]
+          ],
+          4: [
+            ["FISH","🐟","peixe"],["BIRD","🐦","pássaro"],["CAKE","🎂","bolo"],["STAR","🌟","estrela"],
+            ["MOON","🌙","lua"],["BEAR","🐻","urso"],["LION","🦁","leão"],["FROG","🐸","sapo"],
+            ["DUCK","🦆","pato"],["MILK","🥛","leite"],["BOOK","📖","livro"],["BALL","⚽","bola"],
+            ["TREE","🌳","árvore"],["RAIN","🌧️","chuva"],["SNOW","❄️","neve"],["HAND","✋","mão"]
+          ],
+          5: [
+            ["APPLE","🍎","maçã"],["HOUSE","🏠","casa"],["HORSE","🐴","cavalo"],["TIGER","🐯","tigre"],
+            ["PANDA","🐼","panda"],["ZEBRA","🦓","zebra"],["SNAKE","🐍","cobra"],["HEART","❤️","coração"],
+            ["WATER","💧","água"],["BREAD","🍞","pão"],["SHEEP","🐑","ovelha"],["MOUSE","🐭","rato"],
+            ["TRAIN","🚂","trem"],["PLANE","✈️","avião"],["GRAPE","🍇","uva"]
+          ],
+          6: [
+            ["BANANA","🍌","banana"],["ORANGE","🍊","laranja"],["RABBIT","🐰","coelho"],["TURTLE","🐢","tartaruga"],
+            ["MONKEY","🐵","macaco"],["FLOWER","🌸","flor"],["CASTLE","🏰","castelo"],["ROCKET","🚀","foguete"]
+          ]
+        };
+        var PATTERNS = { 3: [3, 4, 5], 5: [3, 4, 4, 5, 6] };
+        var TILE_COLORS = ["#ffd9ec", "#d9ecff", "#fff3bf", "#d3f9d8", "#e5dbff", "#ffe3d3"];
+        var PRAISE = ["Isso aí, Zoe!", "Muito bem!", "Você conseguiu!", "Arrasou!", "Que linda palavra!"];
+
+        var $ = function (id) { return document.getElementById(id); };
+        var app = $("app"), menuScreen = $("menuScreen"), gameScreen = $("gameScreen"), endScreen = $("endScreen");
+        var progressPill = $("progressPill"), starsPill = $("starsPill");
+        var cluePic = $("cluePic"), cluePt = $("cluePt");
+        var slotsEl = $("slots"), tilesEl = $("tiles"), messageEl = $("message");
+
+        var mode = 3, queue = [], index = 0, stars = 0;
+        var current = null;      /* [word, pic, pt] */
+        var tiles = [];          /* {id, letter, color, used, el} in display order */
+        var placed = [];         /* tile ids, in slot order */
+        var locked = false;
+        var tileSeq = 0;
+
+        /* ---------- Sound (gentle, created on tap) ---------- */
+        var audioCtx = null, master = null;
+        function ensureAudio() {
+          if (audioCtx) { if (audioCtx.state === "suspended") audioCtx.resume(); return; }
+          try {
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            master = audioCtx.createGain();
+            master.gain.value = 0.42;
+            master.connect(audioCtx.destination);
+          } catch (e) { audioCtx = null; }
+        }
+        function tone(freq, delay, dur, type, vol) {
+          if (!audioCtx) return;
+          var t = audioCtx.currentTime + delay;
+          var osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+          osc.type = type || "sine";
+          osc.frequency.setValueAtTime(freq, t);
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.exponentialRampToValueAtTime(vol || 0.5, t + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+          osc.connect(g); g.connect(master);
+          osc.start(t); osc.stop(t + dur + 0.05);
+        }
+        function sndTap() { tone(660, 0, 0.14, "sine", 0.45); tone(990, 0.05, 0.12, "sine", 0.3); }
+        function sndErase() { tone(520, 0, 0.12, "sine", 0.35); tone(390, 0.05, 0.12, "sine", 0.3); }
+        function sndWrong() { tone(300, 0, 0.2, "triangle", 0.4); tone(240, 0.12, 0.24, "triangle", 0.4); }
+        function sndGood() { [523, 659, 784, 1047].forEach(function (f, i) { tone(f, i * 0.1, 0.32, "sine", 0.5); }); }
+        function sndWin() { [523, 659, 784, 1047, 784, 1047, 1319].forEach(function (f, i) { tone(f, i * 0.13, 0.4, "sine", 0.5); }); }
+
+        /* ---------- Helpers ---------- */
+        function shuffle(arr) {
+          var a = arr.slice();
+          for (var i = a.length - 1; i > 0; i--) {
+            var j = Math.floor(Math.random() * (i + 1));
+            var t = a[i]; a[i] = a[j]; a[j] = t;
+          }
+          return a;
+        }
+        function show(screen) {
+          [menuScreen, gameScreen, endScreen].forEach(function (s) { s.classList.toggle("active", s === screen); });
+        }
+        function confetti(count) {
+          if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+          var colors = ["#ff6fab", "#8b6fe8", "#ffc93c", "#51cf66", "#4dabf7", "#ffa94d"];
+          for (var i = 0; i < count; i++) {
+            var p = document.createElement("div");
+            p.className = "confetti";
+            p.style.left = (Math.random() * 96) + "%";
+            p.style.background = colors[i % colors.length];
+            p.style.animationDuration = (1.6 + Math.random() * 1.4) + "s";
+            p.style.animationDelay = (Math.random() * 0.35) + "s";
+            if (Math.random() < 0.4) p.style.borderRadius = "50%";
+            app.appendChild(p);
+            (function (el) { setTimeout(function () { el.remove(); }, 3600); })(p);
+          }
+        }
+
+        /* ---------- Game flow ---------- */
+        function startGame(count) {
+          ensureAudio();
+          mode = count;
+          stars = 0;
+          index = 0;
+          var usedWords = {};
+          queue = PATTERNS[count].map(function (len) {
+            var options = BANK[len].filter(function (w) { return !usedWords[w[0]]; });
+            var pick = options[Math.floor(Math.random() * options.length)];
+            usedWords[pick[0]] = true;
+            return pick;
+          });
+          show(gameScreen);
+          setupWord();
+        }
+
+        function setupWord() {
+          current = queue[index];
+          placed = [];
+          locked = false;
+          var word = current[0];
+          progressPill.textContent = "Palavra " + (index + 1) + " de " + mode;
+          starsPill.textContent = "⭐ " + stars;
+          cluePic.textContent = current[1];
+          cluePt.textContent = current[2];
+          messageEl.textContent = "Toque nas letras na ordem certa!";
+
+          var letters = word.split("");
+          var scrambled = shuffle(letters);
+          var tries = 0;
+          while (scrambled.join("") === word && tries < 24) { scrambled = shuffle(letters); tries++; }
+          tiles = scrambled.map(function (letter, i) {
+            return { id: ++tileSeq, letter: letter, color: TILE_COLORS[i % TILE_COLORS.length], used: false, el: null };
+          });
+          renderSlots();
+          renderTiles();
+        }
+
+        function renderSlots() {
+          slotsEl.className = "slots";
+          slotsEl.dataset.n = current[0].length;
+          slotsEl.innerHTML = "";
+          for (var i = 0; i < current[0].length; i++) {
+            var s = document.createElement("div");
+            s.className = "slot" + (i === placed.length ? " next" : "");
+            if (i < placed.length) {
+              var tile = tiles.filter(function (t) { return t.id === placed[i]; })[0];
+              s.classList.add("filled");
+              s.textContent = tile.letter;
+              s.style.background = tile.color;
+            }
+            slotsEl.appendChild(s);
+          }
+        }
+
+        function renderTiles() {
+          tilesEl.innerHTML = "";
+          tiles.forEach(function (tile) {
+            var b = document.createElement("button");
+            b.type = "button";
+            b.className = "tile" + (tile.used ? " used" : "");
+            b.textContent = tile.letter;
+            b.style.background = tile.color;
+            b.setAttribute("aria-label", "Letra " + tile.letter);
+            b.addEventListener("click", function () { placeTile(tile); });
+            tile.el = b;
+            tilesEl.appendChild(b);
+          });
+        }
+
+        function clearHints() {
+          tiles.forEach(function (t) { if (t.el) t.el.classList.remove("hint"); });
+        }
+
+        function placeTile(tile) {
+          if (locked || tile.used || placed.length >= current[0].length) return;
+          ensureAudio();
+          clearHints();
+          tile.used = true;
+          placed.push(tile.id);
+          sndTap();
+          renderSlots();
+          renderTiles();
+          if (placed.length === current[0].length) checkWord();
+          else messageEl.textContent = "Isso! Continua…";
+        }
+
+        function checkWord() {
+          locked = true;
+          var built = placed.map(function (id) {
+            return tiles.filter(function (t) { return t.id === id; })[0].letter;
+          }).join("");
+          if (built === current[0]) {
+            stars++;
+            starsPill.textContent = "⭐ " + stars;
+            slotsEl.classList.add("good");
+            messageEl.textContent = PRAISE[Math.floor(Math.random() * PRAISE.length)] +
+              " " + current[0] + " = " + current[2] + " " + current[1];
+            sndGood();
+            confetti(26);
+            setTimeout(function () {
+              index++;
+              if (index < queue.length) setupWord();
+              else finish();
+            }, 1700);
+          } else {
+            slotsEl.classList.add("shake");
+            messageEl.textContent = "Quase! Tenta de novo 💪";
+            sndWrong();
+            setTimeout(function () {
+              tiles.forEach(function (t) { t.used = false; });
+              placed = [];
+              locked = false;
+              renderSlots();
+              renderTiles();
+            }, 850);
+          }
+        }
+
+        function finish() {
+          show(endScreen);
+          $("endStars").innerHTML = "";
+          for (var i = 0; i < stars; i++) {
+            var s = document.createElement("span");
+            s.textContent = "⭐";
+            s.style.animationDelay = (i * 0.16) + "s";
+            $("endStars").appendChild(s);
+          }
+          var wordsEl = $("endWords");
+          wordsEl.innerHTML = "";
+          queue.forEach(function (w) {
+            var chip = document.createElement("span");
+            chip.className = "word-chip";
+            chip.textContent = w[1] + " " + w[0];
+            wordsEl.appendChild(chip);
+          });
+          $("againSub").textContent = "mais " + mode + " palavras";
+          sndWin();
+          confetti(70);
+        }
+
+        /* ---------- Buttons ---------- */
+        $("btn3").addEventListener("click", function () { startGame(3); });
+        $("btn5").addEventListener("click", function () { startGame(5); });
+        $("btnAgain").addEventListener("click", function () { startGame(mode); });
+        $("btnMenu").addEventListener("click", function () { ensureAudio(); sndTap(); show(menuScreen); });
+
+        $("btnErase").addEventListener("click", function () {
+          if (locked || !placed.length) return;
+          ensureAudio();
+          clearHints();
+          var id = placed.pop();
+          tiles.forEach(function (t) { if (t.id === id) t.used = false; });
+          sndErase();
+          messageEl.textContent = "Toque nas letras na ordem certa!";
+          renderSlots();
+          renderTiles();
+        });
+
+        $("btnShuffle").addEventListener("click", function () {
+          if (locked) return;
+          ensureAudio();
+          clearHints();
+          var free = tiles.filter(function (t) { return !t.used; });
+          if (free.length < 2) return;
+          var shuffledFree = shuffle(free);
+          var k = 0;
+          tiles = tiles.map(function (t) { return t.used ? t : shuffledFree[k++]; });
+          sndErase();
+          renderTiles();
+        });
+
+        $("btnHelp").addEventListener("click", function () {
+          if (locked || placed.length >= current[0].length) return;
+          ensureAudio();
+          clearHints();
+          var nextLetter = current[0][placed.length];
+          var tile = tiles.filter(function (t) { return !t.used && t.letter === nextLetter; })[0];
+          if (tile && tile.el) {
+            tile.el.classList.add("hint");
+            messageEl.textContent = "A próxima letra é " + nextLetter + " 🦄";
+            tone(880, 0, 0.18, "sine", 0.4);
+            tone(1175, 0.1, 0.2, "sine", 0.35);
+          }
+        });
+
+        /* Keyboard on desktop: type the letters, Backspace erases */
+        document.addEventListener("keydown", function (e) {
+          if (!gameScreen.classList.contains("active") || locked) return;
+          if (e.key === "Backspace") { $("btnErase").click(); return; }
+          if (/^[a-zA-Z]$/.test(e.key)) {
+            var letter = e.key.toUpperCase();
+            var tile = tiles.filter(function (t) { return !t.used && t.letter === letter; })[0];
+            if (tile) placeTile(tile);
+          }
+        });
+      })();
+    </script>
+  </body>
+</html>

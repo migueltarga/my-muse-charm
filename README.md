@@ -86,6 +86,14 @@ Aprendendo a ver as horas no relógio de ponteiros! Um relógio analógico grand
 
 ▶️ [Jogar Que Horas São?](https://migueltarga.github.io/my-muse-charm/jogos/que-horas-sao/)
 
+### 🔤 Embaralha-Palavras da Uni e da Zoe
+
+Um jogo de scramble: a Zoe escolhe jogar com 3 ou 5 palavras e, em cada rodada, vê a figurinha e o nome em português (ex.: 🐻 urso) e toca nas letras embaralhadas, bem grandes, na ordem certa para montar a palavra em inglês (BEAR). As palavras vão crescendo de tamanho (de 3 até 6 letras no modo de 5), com Ajuda da Uni que destaca a próxima letra, botões de Apagar e Misturar, estrela e confete a cada acerto, e tela de parabéns no fim mostrando as palavras aprendidas.
+
+![Embaralha-Palavras da Uni e da Zoe](images/embaralha-palavras.png)
+
+▶️ [Jogar Embaralha-Palavras](https://migueltarga.github.io/my-muse-charm/jogos/embaralha-palavras/)
+
 ---
 
 ## 🇺🇸 In English
@@ -147,6 +155,12 @@ The classic Connect Four in a cute version, optimized for the little Charm scree
 Learning to tell time on an analog clock! A big, colorful clock — short pink hour hand and long blue minute hand — and Zoe guesses the time by tapping one of three big answers. Four levels of 10 rounds: O'clock, Half past, Quarter hours and Five-minute steps. Uni's help highlights each hand, every correct answer comes with an explanation and heart confetti. There's also a free clock to drag the hands and hear Uni say the time.
 
 ▶️ [Play What Time Is It?](https://migueltarga.github.io/my-muse-charm/jogos/que-horas-sao/)
+
+### 🔤 Word Scramble with Uni and Zoe
+
+A scramble game: Zoe picks 3 or 5 words per round, sees the picture and the Portuguese name (e.g. 🐻 urso) and taps the big shuffled letters in the right order to build the English word (BEAR). Words grow in size (3 to 6 letters in the 5-word mode), with Uni's help highlighting the next letter, Erase and Shuffle buttons, a star and confetti for each word, and a congratulations screen showing the words learned.
+
+▶️ [Play Word Scramble](https://migueltarga.github.io/my-muse-charm/jogos/embaralha-palavras/)
 
 ---
 
