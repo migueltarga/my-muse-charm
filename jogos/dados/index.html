@@ -186,13 +186,39 @@
         transform-style: preserve-3d;
         will-change: transform;
       }
+      /* Núcleo sólido: um cubo fechado logo atrás das faces, para os
+         cantinhos arredondados nunca mostrarem o interior do dado. */
+      .die3d .core {
+        position: absolute; inset: 0;
+        transform-style: preserve-3d;
+      }
+      /* Cantos quadrados e encostado nas faces: preenche qualquer
+         fresta dos cantinhos arredondados com branco sólido. */
+      .die3d .core-face {
+        position: absolute; inset: 0;
+        border-radius: 0;
+        background-color: #f3e7d0;
+        background: linear-gradient(150deg, #fdf6e9 0%, #f0e2c8 55%, #e0cda6 100%);
+        opacity: 1;
+        backface-visibility: hidden;
+        -webkit-backface-visibility: hidden;
+      }
+      .die3d.gold .core-face {
+        background-color: #f5e6c4;
+        background: linear-gradient(150deg, #fdf3da 0%, #f5e6c4 55%, #e6cf9c 100%);
+      }
+      .die3d .core-face.f-front  { transform: rotateY(0deg) translateZ(calc(var(--size) / 2 - 1.5px)); }
+      .die3d .core-face.f-back   { transform: rotateY(180deg) translateZ(calc(var(--size) / 2 - 1.5px)); }
+      .die3d .core-face.f-right  { transform: rotateY(90deg) translateZ(calc(var(--size) / 2 - 1.5px)); }
+      .die3d .core-face.f-left   { transform: rotateY(-90deg) translateZ(calc(var(--size) / 2 - 1.5px)); }
+      .die3d .core-face.f-top    { transform: rotateX(90deg) translateZ(calc(var(--size) / 2 - 1.5px)); }
+      .die3d .core-face.f-bottom { transform: rotateX(-90deg) translateZ(calc(var(--size) / 2 - 1.5px)); }
       .die3d .face {
         position: absolute; inset: 0;
-        border-radius: 13%;
-        background:
-          radial-gradient(120% 90% at 28% 18%, rgba(255,255,255,.95), rgba(255,255,255,0) 55%),
-          linear-gradient(150deg, #fffdf8 0%, #f7efe2 55%, #e7dbc6 100%);
-        border: 1px solid rgba(90,64,32,.22);
+        border-radius: 10%;
+        background-color: #fff8ec;
+        background: radial-gradient(130% 110% at 28% 16%, #ffffff 0%, #fffaf1 38%, #f6ead6 72%, #e6d7bc 100%);
+        border: 1px solid #c9b18c;
         box-shadow:
           inset 0 2px 3px rgba(255,255,255,.95),
           inset 0 -7px 12px rgba(120,90,50,.20),
@@ -202,13 +228,14 @@
         grid-template-columns: repeat(3, 1fr);
         grid-template-rows: repeat(3, 1fr);
         padding: 13%;
+        opacity: 1;
         backface-visibility: hidden;
         -webkit-backface-visibility: hidden;
       }
       .die3d.gold .face {
-        background:
-          radial-gradient(120% 90% at 28% 18%, rgba(255,255,255,.95), rgba(255,255,255,0) 55%),
-          linear-gradient(150deg, #fffaf0 0%, #fbeecd 55%, #ecd9ac 100%);
+        background-color: #fff6e2;
+        background: radial-gradient(130% 110% at 28% 16%, #ffffff 0%, #fffaf0 38%, #fbeecd 72%, #ecd9ac 100%);
+        border-color: #cdb27e;
       }
       .die3d .face .pip {
         width: 80%; height: 80%;
@@ -610,6 +637,16 @@
             tilt.className = "tilt";
             var cube = document.createElement("div");
             cube.className = "cube";
+            /* Núcleo sólido e opaco por dentro, fechando os cantinhos */
+            var core = document.createElement("div");
+            core.className = "core";
+            core.setAttribute("aria-hidden", "true");
+            [1, 6, 3, 4, 2, 5].forEach(function (value) {
+              var coreFace = document.createElement("div");
+              coreFace.className = "core-face " + FACE_POS[value];
+              core.appendChild(coreFace);
+            });
+            cube.appendChild(core);
             [1, 6, 3, 4, 2, 5].forEach(function (value) {
               var face = document.createElement("div");
               face.className = "face " + FACE_POS[value];
@@ -618,7 +655,7 @@
               cube.appendChild(face);
             });
             if (symbol) {
-              var top = cube.querySelector(".f-top");
+              var top = cube.querySelector(".face.f-top");
               top.innerHTML = "";
               var sym = document.createElement("span");
               sym.className = "sym";
