@@ -94,6 +94,14 @@ Um jogo de scramble: em cada rodada a Zoe recebe UMA bandeja de letras (as letra
 
 ▶️ [Jogar Embaralha-Palavras](https://migueltarga.github.io/my-muse-charm/jogos/embaralha-palavras/)
 
+### 🏎️ Corrida da Uni e da Zoe
+
+Uma estrada colorida com o carrinho rosa da Uni embaixo! Botões gigantes ◀ ▶ (também dá pra tocar em qualquer lado da tela ou arrastar) para mudar de faixa e desviar dos carrinhos e cones que vêm vindo. Tem estrelas para coletar, 3 coraçõezinhos, sons, confete e uma telinha de "Muito bem, Zoe!" no final.
+
+![Corrida da Uni e da Zoe](images/corrida.png)
+
+▶️ [Jogar Corrida](https://migueltarga.github.io/my-muse-charm/jogos/corrida/)
+
 ---
 
 ## 🇺🇸 In English
@@ -161,6 +169,12 @@ Learning to tell time on an analog clock! A big, colorful clock — short pink h
 A scramble game: each round Zoe gets ONE tray of letters (the letters of a bigger word, shuffled) and forms several different words with the SAME letters — 3 hidden words in easy mode and 5 in hard mode. The hidden words show as blanks; she taps the big letters, presses Check, and a correct word shows the picture, the English word and the Portuguese name, with a star and confetti — then the letters return to the tray to build another one. Real words outside the list count as a bonus! Uni's help, Erase and Shuffle included, plus a congratulations screen with every word found. 44 letter sets in easy mode and 40 in hard mode.
 
 ▶️ [Play Word Scramble](https://migueltarga.github.io/my-muse-charm/jogos/embaralha-palavras/)
+
+### 🏎️ Uni and Zoe's Race
+
+A colorful road with Uni's pink little car at the bottom! Giant ◀ ▶ buttons (or tap either side of the screen, or drag) to change lanes and dodge the oncoming cars and cones. Collect stars, keep your 3 little hearts, with sounds, confetti and a "Well done, Zoe!" screen at the end.
+
+▶️ [Play the Race](https://migueltarga.github.io/my-muse-charm/jogos/corrida/)
 
 ---
 

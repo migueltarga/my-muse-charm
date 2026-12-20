@@ -1,0 +1,771 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light only" />
+<link rel="icon" href="data:," />
+<title>Corrida da Uni e da Zoe</title>
+<script id="hatch-space-target">
+  (() => {
+    const params = new URLSearchParams(location.hash.slice(1));
+    const root = document.documentElement;
+    const target = params.get("hatch_target");
+    if (target === "tv" || target === "charm" || target === "display_glasses") root.dataset.hatchTarget = target;
+    const widget = params.get("hatch_view") === "widget";
+    root.dataset.hatchView = widget ? "widget" : "app";
+    if (widget) {
+      root.dataset.hatchWidget = params.get("hatch_widget") || "default";
+      root.dataset.hatchInstance = params.get("hatch_instance") || "";
+      const sizes = ["small", "medium", "large", "watch", "watch_round"];
+      root.dataset.hatchSize = sizes.includes(params.get("hatch_size")) ? params.get("hatch_size") : "small";
+      const style = document.createElement("style");
+      style.textContent = 'html[data-hatch-view="widget"], html[data-hatch-view="widget"] body { background: transparent; }';
+      document.head.prepend(style);
+    }
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    font-family: "Baloo 2", "Comic Sans MS", system-ui, sans-serif;
+    background: #7ec850;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+  }
+  #stage {
+    position: fixed;
+    left: 50%; top: 50%;
+    transform: translate(-50%, -50%);
+    overflow: hidden;
+    background: #7ec850;
+    container-type: size;
+  }
+  canvas { display: block; width: 100%; height: 100%; }
+
+  /* Big steering buttons */
+  .steer {
+    position: absolute;
+    bottom: max(10px, env(safe-area-inset-bottom, 0px));
+    width: 24.5cqw; height: 20cqw;
+    border: none; border-radius: 5.8cqw;
+    background: rgba(255,255,255,.88);
+    box-shadow: 0 5px 0 rgba(0,0,0,.18);
+    color: #e84393;
+    font-size: 10.8cqw; line-height: 1;
+    font-family: inherit; font-weight: 800;
+    cursor: pointer;
+    display: none;
+    align-items: center; justify-content: center;
+    padding: 0 0 6px;
+  }
+  .steer:active { transform: translateY(4px); box-shadow: 0 1px 0 rgba(0,0,0,.18); background: #ffe3f1; }
+  #btnLeft  { left: 2.5cqw; }
+  #btnRight { right: 2.5cqw; }
+  body.playing .steer { display: flex; }
+
+  #btnPause {
+    position: absolute;
+    bottom: max(22px, env(safe-area-inset-bottom, 0px));
+    left: 50%; transform: translateX(-50%);
+    width: 13.3cqw; height: 13.3cqw;
+    border: none; border-radius: 50%;
+    background: rgba(255,255,255,.75);
+    box-shadow: 0 4px 0 rgba(0,0,0,.15);
+    color: #6c5ce7; font-size: 5.4cqw;
+    font-family: inherit; font-weight: 800;
+    cursor: pointer;
+    display: none;
+    align-items: center; justify-content: center;
+    padding: 0;
+  }
+  body.playing #btnPause { display: flex; }
+
+  /* Overlays */
+  .overlay {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center;
+    padding: 5cqw 7cqw;
+    background: rgba(60, 30, 90, .28);
+  }
+  .overlay[hidden] { display: none; }
+  .panel {
+    background: rgba(255,255,255,.97);
+    border-radius: 7cqw;
+    padding: 5.4cqw 6cqw 6.2cqw;
+    box-shadow: 0 10px 0 rgba(0,0,0,.15);
+    max-width: 80cqw; width: 100%;
+  }
+  h1 {
+    margin: 0 0 6px;
+    font-size: 8cqw; line-height: 1.08; font-weight: 800;
+    color: #e84393;
+  }
+  h1 .zoe { color: #6c5ce7; }
+  .sub {
+    margin: 0 0 4.2cqw;
+    font-size: 4.4cqw; line-height: 1.3; font-weight: 700;
+    color: #55506e;
+  }
+  .bigbtn {
+    border: none; cursor: pointer;
+    font-family: inherit; font-weight: 800;
+    font-size: 6.4cqw; color: #fff;
+    background: linear-gradient(180deg, #ff6bb5, #e84393);
+    border-radius: 999px;
+    padding: 3.2cqw 10cqw 3.6cqw;
+    min-height: 15cqw; min-width: 46cqw;
+    box-shadow: 0 6px 0 #b81f6d;
+  }
+  .bigbtn:active { transform: translateY(4px); box-shadow: 0 2px 0 #b81f6d; }
+  .score-line {
+    font-size: 5.6cqw; font-weight: 800; color: #55506e;
+    margin: 0 0 3.8cqw; line-height: 1.35;
+  }
+  .score-line .star { color: #f5a623; font-size: 7.2cqw; }
+  .hint {
+    margin: 3.4cqw 0 0;
+    font-size: 3.8cqw; font-weight: 700; color: #8a84a8;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .panel { animation: pop .35s cubic-bezier(.2,1.6,.4,1); }
+    @keyframes pop { from { transform: scale(.8); opacity: 0; } }
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="game" aria-label="Jogo de corrida: toque do lado esquerdo ou direito para desviar dos carrinhos"></canvas>
+
+  <button class="steer" id="btnLeft" aria-label="Ir para a esquerda">◀</button>
+  <button class="steer" id="btnRight" aria-label="Ir para a direita">▶</button>
+  <button id="btnPause" aria-label="Pausar">❚❚</button>
+
+  <div class="overlay" id="menu">
+    <div class="panel">
+      <h1>Corrida da Uni<br>e da <span class="zoe">Zoe</span></h1>
+      <p class="sub">Desvie dos carrinhos<br>e pegue as estrelas! ⭐</p>
+      <button class="bigbtn" id="btnPlay">▶ Jogar</button>
+      <p class="hint">Toque ◀ ▶ para virar</p>
+    </div>
+  </div>
+
+  <div class="overlay" id="over" hidden>
+    <div class="panel">
+      <h1>Muito bem, <span class="zoe">Zoe!</span> 🎉</h1>
+      <p class="score-line" id="finalScore"></p>
+      <button class="bigbtn" id="btnAgain">↻ Jogar de novo</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="paused" hidden>
+    <div class="panel">
+      <h1>Pausa ⏸</h1>
+      <p class="sub">A Uni está esperando…</p>
+      <button class="bigbtn" id="btnResume">▶ Continuar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var W = 480;              // logical width; height adapts to the screen
+  var H = 480;
+  var ROAD_X = 92, ROAD_W = 296;
+  var LANES = [141, 240, 339];
+  var stage = document.getElementById("stage");
+  var canvas = document.getElementById("game");
+  var ctx = canvas.getContext("2d");
+
+  var state = "menu";       // menu | playing | paused | over
+  var lane = 1, carX = LANES[1], tilt = 0;
+  var speed = 0, roadScroll = 0, elapsed = 0;
+  var obstacles = [], stars = [], particles = [], floaters = [], trees = [];
+  var spawnTimer = 0, hearts = 3, starCount = 0, dodged = 0;
+  var invuln = 0, shake = 0, lastTime = 0, menuT = 0;
+
+  var ENEMY_COLORS = ["#00b8d9", "#ff9f1a", "#6c5ce7", "#00c853", "#ff5252", "#2979ff"];
+
+  /* ---------- sizing ---------- */
+  function resize() {
+    var vw = window.innerWidth, vh = window.innerHeight;
+    // Logical height grows on tall screens, stays square on the Charm.
+    H = Math.round(Math.max(480, Math.min(1000, 480 * vh / vw)));
+    var scale = Math.min(vw / W, vh / H);
+    var w = Math.floor(W * scale), h = Math.floor(H * scale);
+    stage.style.width = w + "px";
+    stage.style.height = h + "px";
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    ctx.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
+  }
+  window.addEventListener("resize", resize);
+  resize();
+
+  /* ---------- sound ---------- */
+  var audio = null, master = null;
+  function initAudio() {
+    if (audio) { if (audio.state === "suspended") audio.resume(); return; }
+    try {
+      audio = new (window.AudioContext || window.webkitAudioContext)();
+      master = audio.createGain();
+      master.gain.value = 0.45;
+      master.connect(audio.destination);
+    } catch (e) { audio = null; }
+  }
+  function tone(freq, dur, type, vol, slideTo) {
+    if (!audio) return;
+    var t = audio.currentTime;
+    var o = audio.createOscillator(), g = audio.createGain();
+    o.type = type || "sine";
+    o.frequency.setValueAtTime(freq, t);
+    if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+    g.gain.setValueAtTime(vol || 0.5, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g); g.connect(master);
+    o.start(t); o.stop(t + dur);
+  }
+  function sndMove()  { tone(420, 0.12, "sine", 0.25, 640); }
+  function sndStar()  { tone(1046, 0.14, "sine", 0.45); setTimeout(function(){ tone(1568, 0.2, "sine", 0.45); }, 70); }
+  function sndCrash() { tone(220, 0.3, "square", 0.3, 90); }
+  function sndWin()   { [523,659,784,1046].forEach(function(f,i){ setTimeout(function(){ tone(f,0.22,"sine",0.45); }, i*110); }); }
+
+  /* ---------- scenery ---------- */
+  function seedTrees() {
+    trees = [];
+    for (var i = 0; i < 14; i++) {
+      trees.push({
+        side: i % 2,
+        y: (i / 14) * 900,
+        s: 0.8 + Math.random() * 0.5,
+        flower: Math.random() < 0.45,
+        hue: ["#ff6bb5", "#ffd93d", "#ff8a5c", "#c39bff"][i % 4]
+      });
+    }
+  }
+  seedTrees();
+
+  /* ---------- game flow ---------- */
+  function reset() {
+    lane = 1; carX = LANES[1]; tilt = 0;
+    obstacles = []; stars = []; particles = []; floaters = [];
+    hearts = 3; starCount = 0; dodged = 0;
+    elapsed = 0; spawnTimer = 0.9; invuln = 0; shake = 0;
+    speed = 250;
+  }
+  function start() {
+    initAudio();
+    reset();
+    state = "playing";
+    document.body.classList.add("playing");
+    document.getElementById("menu").hidden = true;
+    document.getElementById("over").hidden = true;
+    document.getElementById("paused").hidden = true;
+  }
+  function gameOver() {
+    state = "over";
+    document.body.classList.remove("playing");
+    sndWin();
+    confetti(240, H / 2 - 60, 90);
+    document.getElementById("finalScore").innerHTML =
+      '<span class="star">⭐ ' + starCount + '</span><br>' +
+      "Você desviou de " + dodged + (dodged === 1 ? " carrinho!" : " carrinhos!");
+    setTimeout(function () {
+      if (state === "over") document.getElementById("over").hidden = false;
+    }, 650);
+  }
+  function pause() {
+    if (state !== "playing") return;
+    state = "paused";
+    document.getElementById("paused").hidden = false;
+  }
+  function resume() {
+    if (state !== "paused") return;
+    initAudio();
+    state = "playing";
+    document.getElementById("paused").hidden = true;
+  }
+
+  function move(dir) {
+    if (state !== "playing") return;
+    var next = Math.max(0, Math.min(2, lane + dir));
+    if (next !== lane) {
+      lane = next;
+      sndMove();
+      if (navigator.vibrate) navigator.vibrate(10);
+    } else {
+      tilt = dir * 0.08; // little bump against the edge
+    }
+  }
+
+  /* ---------- spawning ---------- */
+  function spawnRow() {
+    var order = [0, 1, 2].sort(function () { return Math.random() - 0.5; });
+    var twoCars = elapsed > 18 && Math.random() < 0.35;
+    var count = twoCars ? 2 : 1;
+    for (var i = 0; i < count; i++) {
+      var isCone = Math.random() < 0.22;
+      obstacles.push({
+        lane: order[i],
+        x: LANES[order[i]],
+        y: -120,
+        cone: isCone,
+        color: ENEMY_COLORS[Math.floor(Math.random() * ENEMY_COLORS.length)],
+        counted: false
+      });
+    }
+    // A star in a free lane, a little further up the road.
+    if (Math.random() < 0.6) {
+      stars.push({ x: LANES[order[count]], y: -120 - 170 - Math.random() * 80, spin: Math.random() * 6 });
+    }
+  }
+
+  function confetti(x, y, n) {
+    var colors = ["#ff6bb5", "#ffd93d", "#6c5ce7", "#00c853", "#00b8d9", "#ff8a5c"];
+    for (var i = 0; i < n; i++) {
+      particles.push({
+        x: x, y: y,
+        vx: (Math.random() - 0.5) * 420,
+        vy: -Math.random() * 380 - 60,
+        s: 5 + Math.random() * 7,
+        rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 12,
+        color: colors[i % colors.length],
+        life: 1.4 + Math.random() * 0.6
+      });
+    }
+  }
+  function floater(text, x, y, color) {
+    floaters.push({ text: text, x: x, y: y, color: color || "#e84393", life: 1.1 });
+  }
+
+  /* ---------- update ---------- */
+  function playerY() { return H - 172; }
+
+  function update(dt) {
+    // Scenery always rolls gently, even behind the menu.
+    var roll = state === "playing" ? speed : 130;
+    if (state !== "paused") {
+      roadScroll += roll * dt;
+      trees.forEach(function (t) {
+        t.y += roll * dt;
+        if (t.y > H + 70) { t.y = -70; t.flower = Math.random() < 0.45; }
+      });
+    }
+    menuT += dt;
+
+    // Particles & floaters
+    particles = particles.filter(function (p) {
+      p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 620 * dt;
+      p.rot += p.vr * dt; p.life -= dt;
+      return p.life > 0;
+    });
+    floaters = floaters.filter(function (f) {
+      f.y -= 55 * dt; f.life -= dt;
+      return f.life > 0;
+    });
+
+    if (state !== "playing") return;
+
+    elapsed += dt;
+    speed = Math.min(500, 250 + elapsed * 6);
+    if (invuln > 0) invuln -= dt;
+    if (shake > 0) shake -= dt;
+
+    // Smooth lane change + lean
+    var target = LANES[lane];
+    var dx = target - carX;
+    carX += dx * Math.min(1, dt * 11);
+    tilt += ((Math.max(-1, Math.min(1, dx / 60)) * 0.16) - tilt) * Math.min(1, dt * 10);
+
+    spawnTimer -= dt;
+    if (spawnTimer <= 0) {
+      spawnRow();
+      spawnTimer = Math.max(0.78, 1.25 - elapsed * 0.008);
+    }
+
+    var py = playerY();
+
+    obstacles = obstacles.filter(function (o) {
+      o.y += (speed + 110) * dt;
+      if (!o.counted && o.y > py + 70) { o.counted = true; if (!o.cone) dodged++; }
+      if (invuln <= 0 && Math.abs(o.x - carX) < 56 && Math.abs(o.y - py) < 84) {
+        crash(o);
+        return false;
+      }
+      return o.y < H + 130;
+    });
+
+    stars = stars.filter(function (s) {
+      s.y += speed * dt;
+      s.spin += dt * 4;
+      if (Math.abs(s.x - carX) < 62 && Math.abs(s.y - py) < 82) {
+        starCount++;
+        sndStar();
+        if (navigator.vibrate) navigator.vibrate(12);
+        confetti(s.x, s.y, 14);
+        if (starCount % 5 === 0) {
+          floater("Muito bem! ⭐", 240, py - 130, "#f5a623");
+          confetti(240, py - 90, 40);
+        }
+        return false;
+      }
+      return s.y < H + 60;
+    });
+  }
+
+  function crash(o) {
+    hearts--;
+    invuln = 1.6;
+    shake = 0.45;
+    sndCrash();
+    if (navigator.vibrate) navigator.vibrate(60);
+    confetti(o.x, o.y, 22);
+    if (hearts <= 0) {
+      gameOver();
+    } else {
+      floater("Ai! 💥", carX, playerY() - 110, "#ff5252");
+    }
+  }
+
+  /* ---------- drawing ---------- */
+  function rr(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function drawStarShape(x, y, r, rot) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(rot);
+    ctx.beginPath();
+    for (var i = 0; i < 10; i++) {
+      var rad = i % 2 === 0 ? r : r * 0.48;
+      var a = (i / 10) * Math.PI * 2 - Math.PI / 2;
+      var px = Math.cos(a) * rad, py = Math.sin(a) * rad;
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.fillStyle = "#ffd93d";
+    ctx.fill();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = "#f5a623";
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawHeart(x, y, s, filled) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(s, s);
+    ctx.beginPath();
+    ctx.moveTo(0, 10);
+    ctx.bezierCurveTo(-16, -4, -9, -16, 0, -7);
+    ctx.bezierCurveTo(9, -16, 16, -4, 0, 10);
+    ctx.closePath();
+    ctx.fillStyle = filled ? "#ff4d7e" : "rgba(255,255,255,.45)";
+    ctx.fill();
+    if (filled) { ctx.lineWidth = 2; ctx.strokeStyle = "#d81b60"; ctx.stroke(); }
+    ctx.restore();
+  }
+
+  // A cute car. dir = 1 faces up (Zoe), -1 faces down (coming toward her).
+  function drawCar(x, y, color, dir, isPlayer) {
+    ctx.save();
+    ctx.translate(x, y);
+    if (dir < 0) ctx.rotate(Math.PI);
+
+    // shadow
+    ctx.fillStyle = "rgba(0,0,0,.22)";
+    rr(-34, -44, 72, 100, 20); ctx.fill();
+
+    // wheels
+    ctx.fillStyle = "#2d2a3a";
+    [[-40, -34], [28, -34], [-40, 22], [28, 22]].forEach(function (w) {
+      rr(w[0], w[1], 13, 24, 5); ctx.fill();
+    });
+
+    // body
+    ctx.fillStyle = color;
+    rr(-36, -52, 72, 104, 22); ctx.fill();
+    ctx.fillStyle = "rgba(255,255,255,.28)";
+    rr(-36, -52, 72, 30, 22); ctx.fill();
+
+    // cabin / windshield
+    ctx.fillStyle = "#bdeaff";
+    rr(-27, -26, 54, 44, 14); ctx.fill();
+    ctx.strokeStyle = "rgba(0,0,0,.12)"; ctx.lineWidth = 3; ctx.stroke();
+
+    if (isPlayer) {
+      // Uni at the wheel: white face, pink mane, golden horn
+      ctx.fillStyle = "#ff8fc7";
+      ctx.beginPath(); ctx.arc(0, -8, 17, 0, 6.29); ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath(); ctx.arc(0, -4, 13.5, 0, 6.29); ctx.fill();
+      ctx.fillStyle = "#ffd93d";
+      ctx.beginPath();
+      ctx.moveTo(-5, -16); ctx.lineTo(5, -16); ctx.lineTo(0, -34);
+      ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = "#f5a623"; ctx.lineWidth = 2; ctx.stroke();
+      // eyes + smile + blush
+      ctx.fillStyle = "#2d2a3a";
+      ctx.beginPath(); ctx.arc(-5, -6, 2.2, 0, 6.29); ctx.fill();
+      ctx.beginPath(); ctx.arc(5, -6, 2.2, 0, 6.29); ctx.fill();
+      ctx.strokeStyle = "#2d2a3a"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(0, 0, 5, 0.25, Math.PI - 0.25); ctx.stroke();
+      ctx.fillStyle = "rgba(255,110,180,.65)";
+      ctx.beginPath(); ctx.arc(-9.5, -1, 3.4, 0, 6.29); ctx.fill();
+      ctx.beginPath(); ctx.arc(9.5, -1, 3.4, 0, 6.29); ctx.fill();
+    } else {
+      // simple driver silhouette
+      ctx.fillStyle = "rgba(70,60,110,.55)";
+      ctx.beginPath(); ctx.arc(0, -6, 11, 0, 6.29); ctx.fill();
+    }
+
+    // headlights
+    ctx.fillStyle = "#fff7ae";
+    ctx.beginPath(); ctx.arc(-22, -46, 7, 0, 6.29); ctx.fill();
+    ctx.beginPath(); ctx.arc(22, -46, 7, 0, 6.29); ctx.fill();
+    ctx.strokeStyle = "#f5c542"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(-22, -46, 7, 0, 6.29); ctx.stroke();
+    ctx.beginPath(); ctx.arc(22, -46, 7, 0, 6.29); ctx.stroke();
+
+    // tail lights + spoiler stripe
+    ctx.fillStyle = "#ff5252";
+    rr(-30, 42, 16, 8, 4); ctx.fill();
+    rr(14, 42, 16, 8, 4); ctx.fill();
+
+    ctx.restore();
+  }
+
+  function drawCone(x, y) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.fillStyle = "rgba(0,0,0,.2)";
+    ctx.beginPath(); ctx.ellipse(0, 26, 26, 8, 0, 0, 6.29); ctx.fill();
+    ctx.fillStyle = "#ff7b1c";
+    ctx.beginPath();
+    ctx.moveTo(0, -34); ctx.lineTo(22, 24); ctx.lineTo(-22, 24);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath();
+    ctx.moveTo(-10.5, 2); ctx.lineTo(10.5, 2); ctx.lineTo(15, 15); ctx.lineTo(-15, 15);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#e85d04";
+    rr(-27, 22, 54, 9, 4); ctx.fill();
+    ctx.restore();
+  }
+
+  function draw() {
+    ctx.save();
+    if (shake > 0) {
+      var m = shake * 14;
+      ctx.translate((Math.random() - 0.5) * m, (Math.random() - 0.5) * m);
+    }
+
+    // grass
+    var grad = ctx.createLinearGradient(0, 0, W, 0);
+    grad.addColorStop(0, "#69b83e");
+    grad.addColorStop(0.5, "#84d154");
+    grad.addColorStop(1, "#69b83e");
+    ctx.fillStyle = grad;
+    ctx.fillRect(-20, -20, W + 40, H + 40);
+
+    // trees & flowers on the sides
+    trees.forEach(function (t) {
+      var x = t.side === 0 ? 42 : W - 42;
+      if (t.flower) {
+        ctx.fillStyle = t.hue;
+        for (var i = 0; i < 5; i++) {
+          var a = (i / 5) * 6.29;
+          ctx.beginPath();
+          ctx.arc(x + Math.cos(a) * 9 * t.s, t.y + Math.sin(a) * 9 * t.s, 7 * t.s, 0, 6.29);
+          ctx.fill();
+        }
+        ctx.fillStyle = "#fff3b0";
+        ctx.beginPath(); ctx.arc(x, t.y, 6 * t.s, 0, 6.29); ctx.fill();
+      } else {
+        ctx.fillStyle = "#8a5a2b";
+        rr(x - 5 * t.s, t.y + 8 * t.s, 10 * t.s, 22 * t.s, 4); ctx.fill();
+        ctx.fillStyle = "#3e9b35";
+        ctx.beginPath(); ctx.arc(x, t.y - 8 * t.s, 26 * t.s, 0, 6.29); ctx.fill();
+        ctx.fillStyle = "#4db544";
+        ctx.beginPath(); ctx.arc(x - 10 * t.s, t.y - 18 * t.s, 17 * t.s, 0, 6.29); ctx.fill();
+        ctx.fillStyle = "#ff6bb5";
+        ctx.beginPath(); ctx.arc(x + 9 * t.s, t.y - 14 * t.s, 4.5 * t.s, 0, 6.29); ctx.fill();
+        ctx.beginPath(); ctx.arc(x - 13 * t.s, t.y - 2 * t.s, 4.5 * t.s, 0, 6.29); ctx.fill();
+      }
+    });
+
+    // road
+    ctx.fillStyle = "#4a4763";
+    ctx.fillRect(ROAD_X, -20, ROAD_W, H + 40);
+
+    // red/white edge stripes
+    var stripeH = 44;
+    var off = roadScroll % (stripeH * 2);
+    for (var y = -stripeH * 2 + off; y < H + stripeH; y += stripeH) {
+      var idx = Math.round((y - off) / stripeH);
+      ctx.fillStyle = ((idx % 2) + 2) % 2 === 0 ? "#ff5252" : "#ffffff";
+      ctx.fillRect(ROAD_X - 13, y, 13, stripeH);
+      ctx.fillRect(ROAD_X + ROAD_W, y, 13, stripeH);
+    }
+
+    // lane dashes
+    ctx.fillStyle = "#ffe66d";
+    var dashH = 52, gap = 44;
+    var doff = roadScroll % (dashH + gap);
+    [190.5, 289.5].forEach(function (lx) {
+      for (var y2 = -(dashH + gap) + doff; y2 < H + dashH; y2 += dashH + gap) {
+        rr(lx - 5, y2, 10, dashH, 5); ctx.fill();
+      }
+    });
+
+    // stars to collect
+    stars.forEach(function (s) {
+      var bob = Math.sin(s.spin * 1.6) * 4;
+      drawStarShape(s.x, s.y + bob, 24, Math.sin(s.spin) * 0.35);
+    });
+
+    // obstacles
+    obstacles.forEach(function (o) {
+      if (o.cone) drawCone(o.x, o.y);
+      else drawCar(o.x, o.y, o.color, -1, false);
+    });
+
+    // Zoe's car (blinks while invulnerable after a bump)
+    var blink = invuln > 0 && Math.floor(menuT * 10) % 2 === 0;
+    if (!blink) {
+      ctx.save();
+      ctx.translate(carX, playerY());
+      ctx.rotate(tilt);
+      ctx.translate(-carX, -playerY());
+      drawCar(carX, playerY(), "#ff4da6", 1, true);
+      ctx.restore();
+    }
+
+    // particles
+    particles.forEach(function (p) {
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.globalAlpha = Math.min(1, p.life);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.s / 2, -p.s / 2, p.s, p.s * 0.65);
+      ctx.restore();
+    });
+    ctx.globalAlpha = 1;
+
+    // floating words
+    floaters.forEach(function (f) {
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, f.life * 1.6);
+      ctx.font = "800 34px 'Baloo 2', sans-serif";
+      ctx.textAlign = "center";
+      ctx.lineWidth = 6;
+      ctx.strokeStyle = "#ffffff";
+      ctx.strokeText(f.text, f.x, f.y);
+      ctx.fillStyle = f.color;
+      ctx.fillText(f.text, f.x, f.y);
+      ctx.restore();
+    });
+
+    ctx.restore();
+
+    // HUD: hearts left, stars right (clear of the Charm camera at top-center)
+    if (state === "playing" || state === "paused") {
+      ctx.fillStyle = "rgba(255,255,255,.88)";
+      rr(48, 52, 118, 46, 23); ctx.fill();
+      for (var i = 0; i < 3; i++) drawHeart(78 + i * 36, 76, 1.15, i < hearts);
+
+      ctx.fillStyle = "rgba(255,255,255,.88)";
+      rr(W - 166, 52, 118, 46, 23); ctx.fill();
+      drawStarShape(W - 136, 75, 16, 0);
+      ctx.font = "800 30px 'Baloo 2', sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#55506e";
+      ctx.fillText(String(starCount), W - 112, 86);
+    }
+  }
+
+  /* ---------- loop ---------- */
+  function frame(t) {
+    var dt = Math.min(0.05, (t - lastTime) / 1000 || 0.016);
+    lastTime = t;
+    update(dt);
+    draw();
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  /* ---------- controls ---------- */
+  document.getElementById("btnPlay").addEventListener("click", start);
+  document.getElementById("btnAgain").addEventListener("click", start);
+  document.getElementById("btnResume").addEventListener("click", resume);
+  var btnPause = document.getElementById("btnPause");
+  btnPause.addEventListener("pointerdown", function (e) { e.stopPropagation(); });
+  btnPause.addEventListener("click", function (e) {
+    e.stopPropagation(); pause();
+  });
+
+  function steer(dir) {
+    return function (e) { e.preventDefault(); e.stopPropagation(); move(dir); };
+  }
+  var bl = document.getElementById("btnLeft"), br = document.getElementById("btnRight");
+  bl.addEventListener("pointerdown", steer(-1));
+  br.addEventListener("pointerdown", steer(1));
+
+  // Tap anywhere on the left / right half of the road to steer; swipe too.
+  var touchStartX = null;
+  stage.addEventListener("pointerdown", function (e) {
+    if (state !== "playing") return;
+    touchStartX = e.clientX;
+    var rect = stage.getBoundingClientRect();
+    move(e.clientX - rect.left < rect.width / 2 ? -1 : 1);
+  });
+  stage.addEventListener("pointermove", function (e) {
+    if (state !== "playing" || touchStartX === null) return;
+    var dx = e.clientX - touchStartX;
+    if (Math.abs(dx) > 46) {
+      move(dx > 0 ? 1 : -1);
+      touchStartX = e.clientX;
+    }
+  });
+  stage.addEventListener("pointerup", function () { touchStartX = null; });
+  stage.addEventListener("pointercancel", function () { touchStartX = null; });
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "ArrowLeft" || e.key === "a") move(-1);
+    else if (e.key === "ArrowRight" || e.key === "d") move(1);
+    else if (e.key === " " || e.key === "Enter") {
+      if (state === "menu" || state === "over") start();
+      else if (state === "paused") resume();
+    } else if (e.key === "p" || e.key === "Escape") {
+      if (state === "playing") pause(); else if (state === "paused") resume();
+    }
+  });
+
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) pause();
+  });
+  document.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+})();
+</script>
+</body>
+</html>
