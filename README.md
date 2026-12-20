@@ -102,6 +102,14 @@ Uma estrada colorida com o carrinho rosa da Uni embaixo! Botões gigantes ◀ �
 
 ▶️ [Jogar Corrida](https://migueltarga.github.io/my-muse-charm/jogos/corrida/)
 
+### 🔵 Pontinhos e Quadrados da Uni e da Zoe
+
+O clássico jogo dos pontinhos: Zoe ♥ e Miguel ★ revezam desenhando uma linha entre dois pontinhos vizinhos, e quem fecha um quadradinho ganha ele, pinta com seu símbolo e joga de novo. Quem tiver mais quadradinhos no final ganha! Tabuleiro 3×3, 4×4 ou 5×5, com placar, Desfazer, Ajuda da Uni e confete.
+
+![Pontinhos e Quadrados da Uni e da Zoe](images/pontinhos-e-quadrados.png)
+
+▶️ [Jogar Pontinhos e Quadrados](https://migueltarga.github.io/my-muse-charm/jogos/pontinhos-e-quadrados/)
+
 ---
 
 ## 🇺🇸 In English
@@ -175,6 +183,12 @@ A scramble game: each round Zoe gets ONE tray of letters (the letters of a bigge
 A colorful road with Uni's pink little car at the bottom! Giant ◀ ▶ buttons (or tap either side of the screen, or drag) to change lanes and dodge the oncoming cars and cones. Collect stars, keep your 3 little hearts, with sounds, confetti and a "Well done, Zoe!" screen at the end.
 
 ▶️ [Play the Race](https://migueltarga.github.io/my-muse-charm/jogos/corrida/)
+
+### 🔵 Dots and Boxes with Uni and Zoe
+
+The classic dots game: Zoe ♥ and Miguel ★ take turns drawing a line between two neighboring dots, and whoever completes a little square wins it, paints it with their symbol and plays again. Most squares at the end wins! 3×3, 4×4 or 5×5 board, with scoreboard, Undo, Uni's help and confetti.
+
+▶️ [Play Dots and Boxes](https://migueltarga.github.io/my-muse-charm/jogos/pontinhos-e-quadrados/)
 
 ---
 

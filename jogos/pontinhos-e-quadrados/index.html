@@ -1,0 +1,936 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light only" />
+    <link rel="icon" href="data:," />
+    <title>Pontinhos e Quadrados da Uni e da Zoe</title>
+    <script id="hatch-space-target">
+    (() => {
+      const params = new URLSearchParams(location.hash.slice(1));
+      const root = document.documentElement;
+      const target = params.get("hatch_target");
+      if (target === "tv" || target === "charm" || target === "display_glasses") root.dataset.hatchTarget = target;
+      const widget = params.get("hatch_view") === "widget";
+      root.dataset.hatchView = widget ? "widget" : "app";
+      if (widget) {
+        root.dataset.hatchWidget = params.get("hatch_widget") || "default";
+        root.dataset.hatchInstance = params.get("hatch_instance") || "";
+        const sizes = ["small", "medium", "large", "watch", "watch_round"];
+        root.dataset.hatchSize = sizes.includes(params.get("hatch_size")) ? params.get("hatch_size") : "small";
+        const style = document.createElement("style");
+        style.textContent = 'html[data-hatch-view="widget"], html[data-hatch-view="widget"] body { background: transparent; }';
+        document.head.prepend(style);
+      }
+    })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
+    <style>
+      * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+      :root {
+        --ink: #4a2b5c;
+        --ink-soft: #7a5c8f;
+        --zoe: #ec4899;
+        --zoe-dark: #db2777;
+        --zoe-fill: #ffd9ec;
+        --papai: #f59e0b;
+        --papai-dark: #d97706;
+        --papai-fill: #ffedbe;
+        --dot: #7c5cbf;
+        --card: rgba(255, 255, 255, 0.88);
+      }
+      html, body { margin: 0; padding: 0; }
+      body {
+        font-family: "Nunito", system-ui, sans-serif;
+        color: var(--ink);
+        background: linear-gradient(160deg, #ffe3f1 0%, #f3e2ff 55%, #dfe9ff 100%);
+        min-height: 100dvh;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      #app {
+        position: relative;
+        max-width: 620px;
+        margin: 0 auto;
+        padding: 18px 16px 22px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+      button { font-family: "Baloo 2", "Nunito", sans-serif; cursor: pointer; }
+      button:focus-visible { outline: 3px solid var(--dot); outline-offset: 2px; }
+
+      /* ---------- Start screen ---------- */
+      #startScreen { text-align: center; width: 100%; }
+      .uni-wrap { display: flex; justify-content: center; }
+      .uni-svg { width: 132px; height: auto; filter: drop-shadow(0 6px 14px rgba(219, 39, 119, 0.25)); }
+      h1 {
+        font-family: "Baloo 2", sans-serif;
+        font-size: clamp(30px, 7.5vw, 44px);
+        line-height: 1.05;
+        margin: 6px 0 4px;
+        color: var(--ink);
+      }
+      h1 .pink { color: var(--zoe-dark); }
+      .versus {
+        font-family: "Baloo 2", sans-serif;
+        font-size: clamp(18px, 4.5vw, 23px);
+        font-weight: 700;
+        margin: 2px 0 8px;
+      }
+      .versus .z { color: var(--zoe-dark); }
+      .versus .p { color: var(--papai-dark); }
+      .how {
+        font-size: clamp(15px, 4vw, 18px);
+        font-weight: 700;
+        color: var(--ink-soft);
+        max-width: 460px;
+        margin: 0 auto 18px;
+        line-height: 1.45;
+      }
+      .how b { color: var(--ink); }
+      .size-label {
+        font-family: "Baloo 2", sans-serif;
+        font-size: 19px;
+        font-weight: 800;
+        margin-bottom: 10px;
+      }
+      .size-row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+      .size-btn {
+        border: 3px solid #fff;
+        border-radius: 22px;
+        background: var(--card);
+        color: var(--ink);
+        padding: 14px 10px 12px;
+        width: 138px;
+        min-height: 104px;
+        box-shadow: 0 6px 18px rgba(124, 92, 191, 0.18);
+        transition: transform 0.12s ease, border-color 0.12s ease;
+      }
+      .size-btn:hover, .size-btn:active { transform: translateY(-2px) scale(1.02); border-color: var(--zoe); }
+      .size-btn .grid-icon { display: block; margin: 0 auto 6px; }
+      .size-btn .size-name { display: block; font-size: 20px; font-weight: 800; line-height: 1.1; }
+      .size-btn .size-sub { display: block; font-family: "Nunito", sans-serif; font-size: 13.5px; font-weight: 800; color: var(--ink-soft); margin-top: 2px; }
+      .wins-line { margin-top: 16px; font-weight: 800; color: var(--ink-soft); font-size: 15px; min-height: 20px; }
+
+      /* ---------- Game screen ---------- */
+      #gameScreen { width: 100%; display: none; flex-direction: column; align-items: center; }
+      #gameScreen.on { display: flex; }
+      #startScreen.off { display: none; }
+      .score-row {
+        width: 100%;
+        max-width: 540px;
+        display: flex;
+        align-items: stretch;
+        gap: 10px;
+        margin-bottom: 12px;
+      }
+      .chip {
+        flex: 0 0 auto;
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        background: var(--card);
+        border: 3px solid transparent;
+        border-radius: 999px;
+        padding: 6px 14px;
+        font-family: "Baloo 2", sans-serif;
+        font-weight: 800;
+        font-size: 19px;
+        box-shadow: 0 4px 12px rgba(124, 92, 191, 0.15);
+        transition: transform 0.15s ease, border-color 0.15s ease;
+      }
+      .chip .sym { font-size: 22px; line-height: 1; }
+      .chip.zoe .sym { color: var(--zoe); }
+      .chip.papai .sym { color: var(--papai); }
+      .chip .count { font-size: 24px; min-width: 1ch; text-align: center; }
+      .chip.active.zoe { border-color: var(--zoe); transform: scale(1.06); }
+      .chip.active.papai { border-color: var(--papai); transform: scale(1.06); }
+      .turn-banner {
+        flex: 1 1 auto;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        border-radius: 999px;
+        padding: 6px 10px;
+        font-family: "Baloo 2", sans-serif;
+        font-weight: 800;
+        font-size: clamp(16px, 4.4vw, 21px);
+        line-height: 1.15;
+        color: #fff;
+        background: var(--zoe);
+        box-shadow: 0 4px 12px rgba(219, 39, 119, 0.3);
+        transition: background 0.2s ease;
+        min-height: 48px;
+      }
+      .turn-banner.papai { background: var(--papai); box-shadow: 0 4px 12px rgba(217, 119, 6, 0.3); }
+
+      .board-card {
+        background: var(--card);
+        border-radius: 28px;
+        padding: 10px;
+        box-shadow: 0 12px 32px rgba(124, 92, 191, 0.22);
+        line-height: 0;
+      }
+      #board {
+        width: min(92vw, calc(100dvh - 235px), 520px);
+        min-width: 260px;
+        height: auto;
+        touch-action: manipulation;
+        user-select: none;
+        -webkit-user-select: none;
+        cursor: pointer;
+      }
+      .guide { stroke: #d9c8f2; stroke-linecap: round; stroke-dasharray: 0.1 2.6; }
+      .edge-line { stroke-linecap: round; }
+      .edge-line.zoe { stroke: var(--zoe); }
+      .edge-line.papai { stroke: var(--papai); }
+      .edge-line.draw-in { stroke-dasharray: 1; stroke-dashoffset: 1; animation: drawline 0.22s ease forwards; }
+      @keyframes drawline { to { stroke-dashoffset: 0; } }
+      .preview-line { stroke-linecap: round; opacity: 0.45; pointer-events: none; }
+      .preview-line.zoe { stroke: var(--zoe); }
+      .preview-line.papai { stroke: var(--papai); }
+      .hint-line { stroke: #a855f7; stroke-linecap: round; pointer-events: none; animation: hintpulse 0.9s ease-in-out infinite; }
+      @keyframes hintpulse { 0%, 100% { opacity: 0.15; } 50% { opacity: 0.75; } }
+      .box-fill.zoe { fill: var(--zoe-fill); }
+      .box-fill.papai { fill: var(--papai-fill); }
+      .box-sym { font-family: "Baloo 2", sans-serif; font-weight: 800; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+      .box-sym.zoe { fill: var(--zoe-dark); }
+      .box-sym.papai { fill: var(--papai-dark); }
+      .pop { transform-box: fill-box; transform-origin: center; animation: boxpop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1); }
+      @keyframes boxpop { 0% { transform: scale(0.2); } 100% { transform: scale(1); } }
+      .dot { fill: var(--dot); }
+
+      .controls {
+        display: flex;
+        gap: 10px;
+        margin-top: 14px;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+      .ctl-btn {
+        border: 3px solid #fff;
+        background: var(--card);
+        color: var(--ink);
+        border-radius: 999px;
+        padding: 9px 18px;
+        font-size: 17px;
+        font-weight: 800;
+        min-height: 48px;
+        box-shadow: 0 4px 12px rgba(124, 92, 191, 0.16);
+        transition: transform 0.12s ease, opacity 0.12s ease;
+      }
+      .ctl-btn:active { transform: scale(0.96); }
+      .ctl-btn:disabled { opacity: 0.4; cursor: default; }
+      .ctl-btn[aria-pressed="true"] { border-color: #a855f7; background: #f3e8ff; }
+
+      /* ---------- End overlay ---------- */
+      #endOverlay {
+        position: absolute;
+        inset: 0;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        background: rgba(74, 43, 92, 0.45);
+        z-index: 30;
+        padding: 18px;
+      }
+      #endOverlay.on { display: flex; }
+      .end-card {
+        background: #fff;
+        border-radius: 30px;
+        padding: 26px 28px 24px;
+        text-align: center;
+        max-width: 400px;
+        width: 100%;
+        box-shadow: 0 18px 44px rgba(74, 43, 92, 0.35);
+        animation: boxpop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+      }
+      .end-sym { font-size: 64px; line-height: 1; }
+      .end-sym.zoe { color: var(--zoe); }
+      .end-sym.papai { color: var(--papai); }
+      .end-sym.tie { color: #a855f7; font-size: 48px; }
+      .end-title { font-family: "Baloo 2", sans-serif; font-size: 32px; font-weight: 800; margin: 6px 0 2px; line-height: 1.1; }
+      .end-score { font-size: 19px; font-weight: 800; color: var(--ink-soft); margin-bottom: 4px; }
+      .end-wins { font-size: 15px; font-weight: 800; color: var(--ink-soft); margin-bottom: 18px; }
+      .end-btns { display: flex; flex-direction: column; gap: 10px; }
+      .big-btn {
+        border: none;
+        border-radius: 999px;
+        padding: 14px 22px;
+        font-size: 21px;
+        font-weight: 800;
+        min-height: 58px;
+        color: #fff;
+        background: linear-gradient(90deg, var(--zoe), #a855f7);
+        box-shadow: 0 8px 20px rgba(219, 39, 119, 0.35);
+        transition: transform 0.12s ease;
+      }
+      .big-btn:active { transform: scale(0.97); }
+      .big-btn.secondary {
+        background: #f3e8ff;
+        color: var(--ink);
+        box-shadow: none;
+        border: 3px solid #e2d2f7;
+      }
+
+      #confetti { position: absolute; inset: 0; pointer-events: none; z-index: 40; }
+
+      /* ---------- Charm: 480x480, no scroll, board fills the screen ---------- */
+      html[data-hatch-target="charm"] { color-scheme: light only; }
+      html[data-hatch-target="charm"] body { overflow: hidden; min-height: 0; padding-bottom: 0; }
+      html[data-hatch-target="charm"] #app {
+        position: fixed;
+        left: 50%;
+        top: 50%;
+        width: 480px;
+        height: 480px;
+        max-width: none;
+        margin: 0;
+        padding: 52px 40px 36px;
+        background: linear-gradient(160deg, #ffe3f1 0%, #f3e2ff 55%, #dfe9ff 100%);
+        transform: translate(-50%, -50%);
+        touch-action: manipulation;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+      html[data-hatch-target="charm"] .uni-svg { width: 64px; }
+      html[data-hatch-target="charm"] h1 { font-size: 30px; margin: 0; }
+      html[data-hatch-target="charm"] .versus { font-size: 19px; margin: 0 0 4px; }
+      html[data-hatch-target="charm"] .how { font-size: 14.5px; margin-bottom: 8px; max-width: 372px; line-height: 1.35; }
+      html[data-hatch-target="charm"] .size-label { font-size: 17px; margin-bottom: 8px; }
+      html[data-hatch-target="charm"] .size-row { flex-wrap: nowrap; gap: 10px; }
+      html[data-hatch-target="charm"] .size-btn { width: 114px; min-height: 96px; padding: 8px 6px 7px; }
+      html[data-hatch-target="charm"] .size-btn .grid-icon { width: 34px; height: 34px; }
+      html[data-hatch-target="charm"] .size-btn .size-name { font-size: 18px; }
+      html[data-hatch-target="charm"] .wins-line { margin-top: 10px; }
+      html[data-hatch-target="charm"] .score-row { max-width: 400px; margin-bottom: 8px; gap: 8px; }
+      html[data-hatch-target="charm"] .chip { font-size: 16px; padding: 4px 11px; border-width: 3px; }
+      html[data-hatch-target="charm"] .chip .count { font-size: 21px; }
+      html[data-hatch-target="charm"] .chip .sym { font-size: 19px; }
+      html[data-hatch-target="charm"] .turn-banner { font-size: 16.5px; min-height: 42px; padding: 4px 8px; }
+      html[data-hatch-target="charm"] .board-card { padding: 7px; border-radius: 24px; }
+      html[data-hatch-target="charm"] #board { width: 278px; min-width: 0; }
+      html[data-hatch-target="charm"] .controls { margin-top: 10px; gap: 8px; flex-wrap: nowrap; }
+      html[data-hatch-target="charm"] .ctl-btn { font-size: 15.5px; padding: 7px 13px; min-height: 44px; }
+      html[data-hatch-target="charm"] .end-card { padding: 20px 22px 18px; }
+      html[data-hatch-target="charm"] .end-sym { font-size: 50px; }
+      html[data-hatch-target="charm"] .end-title { font-size: 28px; }
+      html[data-hatch-target="charm"] .big-btn { min-height: 54px; font-size: 20px; padding: 11px 20px; }
+
+      @media (prefers-reduced-motion: reduce) {
+        .edge-line.draw-in, .pop, .end-card { animation: none; }
+        .hint-line { animation: none; opacity: 0.55; }
+        .size-btn, .chip, .ctl-btn, .big-btn { transition: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <main id="app">
+      <!-- Start -->
+      <section id="startScreen">
+        <div class="uni-wrap" aria-hidden="true">
+          <svg class="uni-svg" viewBox="0 0 200 190" role="img" aria-label="Uni, a unicórnia">
+            <!-- mane -->
+            <path d="M100 18 C55 18 34 52 36 92 C37 118 28 132 40 148 C50 161 66 156 70 142 L130 142 C134 156 150 161 160 148 C172 132 163 118 164 92 C166 52 145 18 100 18 Z" fill="#f9a8d4"/>
+            <path d="M100 18 C70 18 50 38 44 66 C58 52 78 44 100 44 C122 44 142 52 156 66 C150 38 130 18 100 18 Z" fill="#c084fc" opacity="0.65"/>
+            <!-- ears -->
+            <path d="M52 44 L40 14 L72 30 Z" fill="#fff" stroke="#f3c6dd" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M148 44 L160 14 L128 30 Z" fill="#fff" stroke="#f3c6dd" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M52 38 L47 24 L62 31 Z" fill="#fbcfe8"/>
+            <path d="M148 38 L153 24 L138 31 Z" fill="#fbcfe8"/>
+            <!-- horn -->
+            <path d="M100 2 L86 52 L114 52 Z" fill="#fbbf24" stroke="#d97706" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M91 34 L109 28 M95 20 L105 15" stroke="#d97706" stroke-width="3" stroke-linecap="round"/>
+            <!-- face -->
+            <ellipse cx="100" cy="104" rx="56" ry="58" fill="#ffffff"/>
+            <!-- forelock -->
+            <path d="M56 74 C60 48 82 40 100 52 C118 40 140 48 144 74 C130 60 116 62 100 72 C84 62 70 60 56 74 Z" fill="#f472b6"/>
+            <!-- eyes -->
+            <ellipse cx="78" cy="104" rx="7" ry="10" fill="#4a2b5c"/>
+            <ellipse cx="122" cy="104" rx="7" ry="10" fill="#4a2b5c"/>
+            <circle cx="80.5" cy="100" r="2.6" fill="#fff"/>
+            <circle cx="124.5" cy="100" r="2.6" fill="#fff"/>
+            <path d="M68 96 q-5 -4 -8 -3 M132 96 q5 -4 8 -3" stroke="#4a2b5c" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+            <!-- blush -->
+            <ellipse cx="62" cy="124" rx="10" ry="6" fill="#fda4af" opacity="0.85"/>
+            <ellipse cx="138" cy="124" rx="10" ry="6" fill="#fda4af" opacity="0.85"/>
+            <!-- muzzle -->
+            <ellipse cx="100" cy="134" rx="20" ry="14" fill="#fff1f6"/>
+            <circle cx="92" cy="132" r="2.6" fill="#db2777"/>
+            <circle cx="108" cy="132" r="2.6" fill="#db2777"/>
+            <path d="M90 141 q10 7 20 0" stroke="#db2777" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h1>Pontinhos <span class="pink">e Quadrados</span></h1>
+        <p class="versus"><span class="z">Zoe ♥</span> × <span class="p">Miguel ★</span></p>
+        <p class="how">Revezem tocando entre <b>dois pontinhos vizinhos</b> para desenhar uma linha. Quem <b>fecha um quadradinho</b> ganha ele e <b>joga de novo</b>!</p>
+        <div class="size-label">Quantos quadradinhos?</div>
+        <div class="size-row">
+          <button class="size-btn" data-size="3" type="button">
+            <svg class="grid-icon" width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><g fill="#7c5cbf"><circle cx="5.0" cy="5.0" r="3.2"/><circle cx="16.3" cy="5.0" r="3.2"/><circle cx="27.7" cy="5.0" r="3.2"/><circle cx="39.0" cy="5.0" r="3.2"/><circle cx="5.0" cy="16.3" r="3.2"/><circle cx="16.3" cy="16.3" r="3.2"/><circle cx="27.7" cy="16.3" r="3.2"/><circle cx="39.0" cy="16.3" r="3.2"/><circle cx="5.0" cy="27.7" r="3.2"/><circle cx="16.3" cy="27.7" r="3.2"/><circle cx="27.7" cy="27.7" r="3.2"/><circle cx="39.0" cy="27.7" r="3.2"/><circle cx="5.0" cy="39.0" r="3.2"/><circle cx="16.3" cy="39.0" r="3.2"/><circle cx="27.7" cy="39.0" r="3.2"/><circle cx="39.0" cy="39.0" r="3.2"/></g></svg>
+            <span class="size-name">Pequeno</span>
+            <span class="size-sub">3 × 3 quadradinhos</span>
+          </button>
+          <button class="size-btn" data-size="4" type="button">
+            <svg class="grid-icon" width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><g fill="#7c5cbf"><circle cx="5.0" cy="5.0" r="2.7"/><circle cx="13.5" cy="5.0" r="2.7"/><circle cx="22.0" cy="5.0" r="2.7"/><circle cx="30.5" cy="5.0" r="2.7"/><circle cx="39.0" cy="5.0" r="2.7"/><circle cx="5.0" cy="13.5" r="2.7"/><circle cx="13.5" cy="13.5" r="2.7"/><circle cx="22.0" cy="13.5" r="2.7"/><circle cx="30.5" cy="13.5" r="2.7"/><circle cx="39.0" cy="13.5" r="2.7"/><circle cx="5.0" cy="22.0" r="2.7"/><circle cx="13.5" cy="22.0" r="2.7"/><circle cx="22.0" cy="22.0" r="2.7"/><circle cx="30.5" cy="22.0" r="2.7"/><circle cx="39.0" cy="22.0" r="2.7"/><circle cx="5.0" cy="30.5" r="2.7"/><circle cx="13.5" cy="30.5" r="2.7"/><circle cx="22.0" cy="30.5" r="2.7"/><circle cx="30.5" cy="30.5" r="2.7"/><circle cx="39.0" cy="30.5" r="2.7"/><circle cx="5.0" cy="39.0" r="2.7"/><circle cx="13.5" cy="39.0" r="2.7"/><circle cx="22.0" cy="39.0" r="2.7"/><circle cx="30.5" cy="39.0" r="2.7"/><circle cx="39.0" cy="39.0" r="2.7"/></g></svg>
+            <span class="size-name">Médio</span>
+            <span class="size-sub">4 × 4 quadradinhos</span>
+          </button>
+          <button class="size-btn" data-size="5" type="button">
+            <svg class="grid-icon" width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><g fill="#7c5cbf"><circle cx="5.0" cy="5.0" r="2.3"/><circle cx="11.8" cy="5.0" r="2.3"/><circle cx="18.6" cy="5.0" r="2.3"/><circle cx="25.4" cy="5.0" r="2.3"/><circle cx="32.2" cy="5.0" r="2.3"/><circle cx="39.0" cy="5.0" r="2.3"/><circle cx="5.0" cy="11.8" r="2.3"/><circle cx="11.8" cy="11.8" r="2.3"/><circle cx="18.6" cy="11.8" r="2.3"/><circle cx="25.4" cy="11.8" r="2.3"/><circle cx="32.2" cy="11.8" r="2.3"/><circle cx="39.0" cy="11.8" r="2.3"/><circle cx="5.0" cy="18.6" r="2.3"/><circle cx="11.8" cy="18.6" r="2.3"/><circle cx="18.6" cy="18.6" r="2.3"/><circle cx="25.4" cy="18.6" r="2.3"/><circle cx="32.2" cy="18.6" r="2.3"/><circle cx="39.0" cy="18.6" r="2.3"/><circle cx="5.0" cy="25.4" r="2.3"/><circle cx="11.8" cy="25.4" r="2.3"/><circle cx="18.6" cy="25.4" r="2.3"/><circle cx="25.4" cy="25.4" r="2.3"/><circle cx="32.2" cy="25.4" r="2.3"/><circle cx="39.0" cy="25.4" r="2.3"/><circle cx="5.0" cy="32.2" r="2.3"/><circle cx="11.8" cy="32.2" r="2.3"/><circle cx="18.6" cy="32.2" r="2.3"/><circle cx="25.4" cy="32.2" r="2.3"/><circle cx="32.2" cy="32.2" r="2.3"/><circle cx="39.0" cy="32.2" r="2.3"/><circle cx="5.0" cy="39.0" r="2.3"/><circle cx="11.8" cy="39.0" r="2.3"/><circle cx="18.6" cy="39.0" r="2.3"/><circle cx="25.4" cy="39.0" r="2.3"/><circle cx="32.2" cy="39.0" r="2.3"/><circle cx="39.0" cy="39.0" r="2.3"/></g></svg>
+            <span class="size-name">Grande</span>
+            <span class="size-sub">5 × 5 quadradinhos</span>
+          </button>
+        </div>
+        <p class="wins-line" id="winsLine"></p>
+      </section>
+
+      <!-- Game -->
+      <section id="gameScreen" aria-label="Tabuleiro do jogo">
+        <div class="score-row">
+          <div class="chip zoe" id="chipZoe"><span class="sym">♥</span> Zoe <span class="count" id="scoreZoe">0</span></div>
+          <div class="turn-banner" id="turnBanner">Vez da Zoe ♥</div>
+          <div class="chip papai" id="chipMiguel"><span class="count" id="scoreMiguel">0</span> Miguel <span class="sym">★</span></div>
+        </div>
+        <div class="board-card">
+          <svg id="board" viewBox="0 0 100 100" role="img" aria-label="Grade de pontinhos. Toque entre dois pontinhos vizinhos para desenhar uma linha."></svg>
+        </div>
+        <div class="controls">
+          <button class="ctl-btn" id="undoBtn" type="button" disabled>↩ Desfazer</button>
+          <button class="ctl-btn" id="helpBtn" type="button" aria-pressed="true">✨ Ajuda</button>
+          <button class="ctl-btn" id="sizeBtn" type="button">▦ Tamanho</button>
+          <button class="ctl-btn" id="soundBtn" type="button" aria-pressed="true">🔊 Som</button>
+        </div>
+      </section>
+
+      <!-- End -->
+      <div id="endOverlay" role="dialog" aria-modal="true" aria-labelledby="endTitle">
+        <div class="end-card">
+          <div class="end-sym zoe" id="endSym">♥</div>
+          <div class="end-title" id="endTitle">Zoe ganhou!</div>
+          <div class="end-score" id="endScore"></div>
+          <div class="end-wins" id="endWins"></div>
+          <div class="end-btns">
+            <button class="big-btn" id="againBtn" type="button">Jogar de novo</button>
+            <button class="big-btn secondary" id="changeSizeBtn" type="button">Trocar o tamanho</button>
+          </div>
+        </div>
+      </div>
+
+      <canvas id="confetti" aria-hidden="true"></canvas>
+    </main>
+
+    <script>
+      (function () {
+        "use strict";
+        var ZOE = 1, PAPAI = 2;
+        var NAMES = { 1: "Zoe", 2: "Miguel" };
+        var SYMS = { 1: "♥", 2: "★" };
+        var CLASSES = { 1: "zoe", 2: "papai" };
+        var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        var isCharm = document.documentElement.dataset.hatchTarget === "charm";
+
+        var app = document.getElementById("app");
+        var startScreen = document.getElementById("startScreen");
+        var gameScreen = document.getElementById("gameScreen");
+        var board = document.getElementById("board");
+        var turnBanner = document.getElementById("turnBanner");
+        var chipZoe = document.getElementById("chipZoe");
+        var chipMiguel = document.getElementById("chipMiguel");
+        var scoreZoeEl = document.getElementById("scoreZoe");
+        var scoreMiguelEl = document.getElementById("scoreMiguel");
+        var undoBtn = document.getElementById("undoBtn");
+        var helpBtn = document.getElementById("helpBtn");
+        var sizeBtn = document.getElementById("sizeBtn");
+        var soundBtn = document.getElementById("soundBtn");
+        var endOverlay = document.getElementById("endOverlay");
+        var winsLine = document.getElementById("winsLine");
+
+        var n = 3;              // boxes per side
+        var hEdges = [], vEdges = [], boxes = [];
+        var turn = ZOE;
+        var starter = ZOE;
+        var scores = { 1: 0, 2: 0 };
+        var wins = { 1: 0, 2: 0, tie: 0 };
+        var history = [];
+        var gameOver = false;
+        var helpOn = true;
+        var soundOn = true;
+        var bannerMsg = null;   // {player, text} shown instead of plain turn text
+        var lastMove = null;    // {type, r, c} for draw-in animation
+        var lastBoxes = [];     // [{r,c}] for pop animation
+        var preview = null;     // {type, r, c}
+
+        var MARGIN = 9, SPAN = 82;
+        function cell() { return SPAN / n; }
+        function dot(i) { return MARGIN + i * cell(); }
+
+        /* ---------- Charm frame scaling ---------- */
+        function fitCharm() {
+          if (!isCharm) return;
+          var s = Math.min(window.innerWidth, window.innerHeight) / 480;
+          app.style.transform = "translate(-50%, -50%) scale(" + s + ")";
+        }
+        window.addEventListener("resize", fitCharm);
+        fitCharm();
+        if (isCharm) {
+          document.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+        }
+
+        /* ---------- Sound ---------- */
+        var audioCtx = null, masterGain = null;
+        function ensureAudio() {
+          if (!soundOn) return null;
+          if (!audioCtx) {
+            var AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return null;
+            audioCtx = new AC();
+            masterGain = audioCtx.createGain();
+            masterGain.gain.value = 0.45;
+            masterGain.connect(audioCtx.destination);
+          }
+          if (audioCtx.state === "suspended") audioCtx.resume();
+          return audioCtx;
+        }
+        function tone(freq, delay, dur, type) {
+          var ctx = ensureAudio();
+          if (!ctx) return;
+          var t = ctx.currentTime + (delay || 0);
+          var osc = ctx.createOscillator();
+          var g = ctx.createGain();
+          osc.type = type || "sine";
+          osc.frequency.value = freq;
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.exponentialRampToValueAtTime(0.5, t + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+          osc.connect(g); g.connect(masterGain);
+          osc.start(t); osc.stop(t + dur + 0.05);
+        }
+        function sndLine(player) { tone(player === ZOE ? 659 : 440, 0, 0.16, "triangle"); }
+        function sndBox() { tone(523, 0, 0.18, "triangle"); tone(659, 0.09, 0.18, "triangle"); tone(784, 0.18, 0.3, "triangle"); }
+        function sndWin() {
+          [523, 659, 784, 1047].forEach(function (f, i) { tone(f, i * 0.13, 0.34, "triangle"); });
+          tone(1319, 0.55, 0.5, "triangle");
+        }
+
+        /* ---------- Confetti ---------- */
+        var canvas = document.getElementById("confetti");
+        var ctx2d = canvas.getContext("2d");
+        var pieces = [], confettiRunning = false;
+        var CONF_COLORS = ["#ec4899", "#f59e0b", "#a855f7", "#38bdf8", "#34d399", "#f472b6"];
+        function sizeCanvas() {
+          canvas.width = app.clientWidth;
+          canvas.height = app.clientHeight;
+        }
+        function burst(x, y, count, spread) {
+          if (reducedMotion) return;
+          sizeCanvas();
+          for (var i = 0; i < count; i++) {
+            var a = Math.random() * Math.PI * 2;
+            var v = (0.4 + Math.random()) * (spread || 3.2);
+            pieces.push({
+              x: x, y: y,
+              vx: Math.cos(a) * v, vy: Math.sin(a) * v - 2.4,
+              w: 5 + Math.random() * 6, h: 3 + Math.random() * 5,
+              rot: Math.random() * Math.PI, vr: (Math.random() - 0.5) * 0.3,
+              color: CONF_COLORS[Math.floor(Math.random() * CONF_COLORS.length)],
+              life: 70 + Math.random() * 40
+            });
+          }
+          if (!confettiRunning) { confettiRunning = true; requestAnimationFrame(confettiTick); }
+        }
+        function rain() {
+          if (reducedMotion) return;
+          sizeCanvas();
+          for (var i = 0; i < 130; i++) {
+            pieces.push({
+              x: Math.random() * canvas.width, y: -14 - Math.random() * canvas.height * 0.35,
+              vx: (Math.random() - 0.5) * 1.6, vy: 1.6 + Math.random() * 2.2,
+              w: 5 + Math.random() * 6, h: 3 + Math.random() * 5,
+              rot: Math.random() * Math.PI, vr: (Math.random() - 0.5) * 0.3,
+              color: CONF_COLORS[Math.floor(Math.random() * CONF_COLORS.length)],
+              life: 220
+            });
+          }
+          if (!confettiRunning) { confettiRunning = true; requestAnimationFrame(confettiTick); }
+        }
+        function confettiTick() {
+          ctx2d.clearRect(0, 0, canvas.width, canvas.height);
+          pieces = pieces.filter(function (p) { return p.life > 0 && p.y < canvas.height + 24; });
+          pieces.forEach(function (p) {
+            p.x += p.vx; p.y += p.vy; p.vy += 0.055; p.vx *= 0.99;
+            p.rot += p.vr; p.life--;
+            ctx2d.save();
+            ctx2d.translate(p.x, p.y);
+            ctx2d.rotate(p.rot);
+            ctx2d.globalAlpha = Math.min(1, p.life / 32);
+            ctx2d.fillStyle = p.color;
+            ctx2d.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+            ctx2d.restore();
+          });
+          if (pieces.length) requestAnimationFrame(confettiTick);
+          else { confettiRunning = false; ctx2d.clearRect(0, 0, canvas.width, canvas.height); }
+        }
+        function boardPointToApp(svgX, svgY) {
+          var br = board.getBoundingClientRect();
+          var ar = app.getBoundingClientRect();
+          var scale = isCharm ? (ar.width / 480) : 1;
+          return {
+            x: (br.left - ar.left + (svgX / 100) * br.width) / scale,
+            y: (br.top - ar.top + (svgY / 100) * br.height) / scale
+          };
+        }
+
+        /* ---------- Game state ---------- */
+        function emptyGrid(rows, cols) {
+          var g = [];
+          for (var r = 0; r < rows; r++) { g.push(new Array(cols).fill(0)); }
+          return g;
+        }
+        function snapshot() {
+          return {
+            h: hEdges.map(function (r) { return r.slice(); }),
+            v: vEdges.map(function (r) { return r.slice(); }),
+            b: boxes.map(function (r) { return r.slice(); }),
+            turn: turn,
+            s1: scores[1], s2: scores[2],
+            msg: bannerMsg
+          };
+        }
+        function restore(s) {
+          hEdges = s.h; vEdges = s.v; boxes = s.b;
+          turn = s.turn; scores[1] = s.s1; scores[2] = s.s2;
+          bannerMsg = s.msg;
+          gameOver = false;
+          lastMove = null; lastBoxes = []; preview = null;
+        }
+        function newGame(size, firstPlayer) {
+          n = size;
+          hEdges = emptyGrid(n + 1, n);
+          vEdges = emptyGrid(n, n + 1);
+          boxes = emptyGrid(n, n);
+          scores = { 1: 0, 2: 0 };
+          turn = firstPlayer;
+          starter = firstPlayer;
+          history = [];
+          gameOver = false;
+          bannerMsg = null;
+          lastMove = null; lastBoxes = []; preview = null;
+          endOverlay.classList.remove("on");
+          startScreen.classList.add("off");
+          gameScreen.classList.add("on");
+          render();
+        }
+        function boxSides(r, c) {
+          return (hEdges[r][c] ? 1 : 0) + (hEdges[r + 1][c] ? 1 : 0) +
+                 (vEdges[r][c] ? 1 : 0) + (vEdges[r][c + 1] ? 1 : 0);
+        }
+        function playEdge(type, r, c) {
+          if (gameOver) return;
+          if (type === "h" ? hEdges[r][c] : vEdges[r][c]) return;
+          history.push(snapshot());
+          if (type === "h") hEdges[r][c] = turn; else vEdges[r][c] = turn;
+          lastMove = { type: type, r: r, c: c };
+          preview = null;
+
+          var closed = [];
+          var candidates = type === "h"
+            ? [[r - 1, c], [r, c]]
+            : [[r, c - 1], [r, c]];
+          candidates.forEach(function (rc) {
+            var br = rc[0], bc = rc[1];
+            if (br >= 0 && br < n && bc >= 0 && bc < n && !boxes[br][bc] && boxSides(br, bc) === 4) {
+              boxes[br][bc] = turn;
+              scores[turn]++;
+              closed.push({ r: br, c: bc });
+            }
+          });
+          lastBoxes = closed;
+
+          var totalBoxes = n * n;
+          if (scores[1] + scores[2] === totalBoxes) {
+            gameOver = true;
+            render();
+            if (closed.length) sndBox();
+            setTimeout(showEnd, reducedMotion ? 60 : 650);
+            return;
+          }
+
+          if (closed.length) {
+            sndBox();
+            bannerMsg = {
+              player: turn,
+              text: SYMS[turn] + " " + NAMES[turn] + (closed.length > 1 ? " fechou " + closed.length + "!" : " fechou um!") + " Joga de novo"
+            };
+            render();
+            closed.forEach(function (b) {
+              var p = boardPointToApp(dot(b.c) + cell() / 2, dot(b.r) + cell() / 2);
+              burst(p.x, p.y, 26, 3);
+            });
+            // same player plays again
+          } else {
+            sndLine(turn);
+            turn = turn === ZOE ? PAPAI : ZOE;
+            bannerMsg = null;
+            render();
+          }
+        }
+        function showEnd() {
+          var sym = document.getElementById("endSym");
+          var title = document.getElementById("endTitle");
+          var score = document.getElementById("endScore");
+          var winsEl = document.getElementById("endWins");
+          if (scores[1] > scores[2]) {
+            wins[1]++;
+            sym.textContent = "♥"; sym.className = "end-sym zoe";
+            title.textContent = "Zoe ganhou! 🎉";
+          } else if (scores[2] > scores[1]) {
+            wins[2]++;
+            sym.textContent = "★"; sym.className = "end-sym papai";
+            title.textContent = "Miguel ganhou! 🎉";
+          } else {
+            wins.tie++;
+            sym.textContent = "♥ ★"; sym.className = "end-sym tie";
+            title.textContent = "Empate! Os dois ganharam 🎉";
+          }
+          score.textContent = "♥ Zoe " + scores[1] + " × " + scores[2] + " Miguel ★";
+          winsEl.textContent = winsText();
+          endOverlay.classList.add("on");
+          sndWin();
+          rain();
+          updateWinsLine();
+        }
+        function winsText() {
+          var parts = [];
+          if (wins[1] || wins[2] || wins.tie) {
+            parts.push("Vitórias: Zoe " + wins[1] + " · Miguel " + wins[2]);
+            if (wins.tie) parts.push("Empates: " + wins.tie);
+          }
+          return parts.join(" · ");
+        }
+        function updateWinsLine() {
+          winsLine.textContent = winsText();
+        }
+
+        /* ---------- Rendering ---------- */
+        var SVGNS = "http://www.w3.org/2000/svg";
+        function el(name, attrs) {
+          var e = document.createElementNS(SVGNS, name);
+          for (var k in attrs) e.setAttribute(k, attrs[k]);
+          return e;
+        }
+        function edgeCoords(type, r, c) {
+          if (type === "h") return { x1: dot(c), y1: dot(r), x2: dot(c + 1), y2: dot(r) };
+          return { x1: dot(c), y1: dot(r), x2: dot(c), y2: dot(r + 1) };
+        }
+        function render() {
+          while (board.firstChild) board.removeChild(board.firstChild);
+          var cs = cell();
+          var lineW = Math.max(1.6, cs * 0.16);
+          var dotR = Math.max(1.5, cs * 0.11);
+          var r, c, line, coords;
+
+          // box fills + symbols
+          for (r = 0; r < n; r++) {
+            for (c = 0; c < n; c++) {
+              if (!boxes[r][c]) continue;
+              var owner = boxes[r][c];
+              var isNew = lastBoxes.some(function (b) { return b.r === r && b.c === c; });
+              var g = el("g", isNew ? { "class": "pop" } : {});
+              g.appendChild(el("rect", {
+                x: dot(c) + cs * 0.07, y: dot(r) + cs * 0.07,
+                width: cs * 0.86, height: cs * 0.86, rx: cs * 0.16,
+                "class": "box-fill " + CLASSES[owner]
+              }));
+              var t = el("text", {
+                x: dot(c) + cs / 2, y: dot(r) + cs / 2 + cs * 0.02,
+                "font-size": cs * 0.52,
+                "class": "box-sym " + CLASSES[owner]
+              });
+              t.textContent = SYMS[owner];
+              g.appendChild(t);
+              board.appendChild(g);
+            }
+          }
+
+          // faint guides on empty edges
+          for (r = 0; r <= n; r++) {
+            for (c = 0; c < n; c++) {
+              if (hEdges[r][c]) continue;
+              coords = edgeCoords("h", r, c);
+              board.appendChild(el("line", { x1: coords.x1, y1: coords.y1, x2: coords.x2, y2: coords.y2, "stroke-width": Math.max(1, cs * 0.07), "class": "guide" }));
+            }
+          }
+          for (r = 0; r < n; r++) {
+            for (c = 0; c <= n; c++) {
+              if (vEdges[r][c]) continue;
+              coords = edgeCoords("v", r, c);
+              board.appendChild(el("line", { x1: coords.x1, y1: coords.y1, x2: coords.x2, y2: coords.y2, "stroke-width": Math.max(1, cs * 0.07), "class": "guide" }));
+            }
+          }
+
+          // help: pulse the missing side of any 3-sided box
+          if (helpOn && !gameOver) {
+            for (r = 0; r < n; r++) {
+              for (c = 0; c < n; c++) {
+                if (boxes[r][c] || boxSides(r, c) !== 3) continue;
+                var missing = null;
+                if (!hEdges[r][c]) missing = ["h", r, c];
+                else if (!hEdges[r + 1][c]) missing = ["h", r + 1, c];
+                else if (!vEdges[r][c]) missing = ["v", r, c];
+                else if (!vEdges[r][c + 1]) missing = ["v", r, c + 1];
+                if (missing) {
+                  coords = edgeCoords(missing[0], missing[1], missing[2]);
+                  board.appendChild(el("line", { x1: coords.x1, y1: coords.y1, x2: coords.x2, y2: coords.y2, "stroke-width": lineW * 1.15, "class": "hint-line" }));
+                }
+              }
+            }
+          }
+
+          // preview (hover / touch drag)
+          if (preview && !gameOver) {
+            coords = edgeCoords(preview.type, preview.r, preview.c);
+            board.appendChild(el("line", { x1: coords.x1, y1: coords.y1, x2: coords.x2, y2: coords.y2, "stroke-width": lineW, "class": "preview-line " + CLASSES[turn] }));
+          }
+
+          // drawn edges
+          function drawEdge(type, r2, c2, owner) {
+            var co = edgeCoords(type, r2, c2);
+            var isLast = lastMove && lastMove.type === type && lastMove.r === r2 && lastMove.c === c2;
+            var attrs = {
+              x1: co.x1, y1: co.y1, x2: co.x2, y2: co.y2,
+              "stroke-width": lineW,
+              "class": "edge-line " + CLASSES[owner] + (isLast && !reducedMotion ? " draw-in" : "")
+            };
+            if (isLast && !reducedMotion) attrs.pathLength = 1;
+            board.appendChild(el("line", attrs));
+          }
+          for (r = 0; r <= n; r++) for (c = 0; c < n; c++) if (hEdges[r][c]) drawEdge("h", r, c, hEdges[r][c]);
+          for (r = 0; r < n; r++) for (c = 0; c <= n; c++) if (vEdges[r][c]) drawEdge("v", r, c, vEdges[r][c]);
+
+          // dots on top
+          for (r = 0; r <= n; r++) {
+            for (c = 0; c <= n; c++) {
+              board.appendChild(el("circle", { cx: dot(c), cy: dot(r), r: dotR, "class": "dot" }));
+            }
+          }
+
+          // header
+          scoreZoeEl.textContent = scores[1];
+          scoreMiguelEl.textContent = scores[2];
+          chipZoe.classList.toggle("active", turn === ZOE && !gameOver);
+          chipMiguel.classList.toggle("active", turn === PAPAI && !gameOver);
+          if (bannerMsg) {
+            turnBanner.textContent = bannerMsg.text;
+            turnBanner.classList.toggle("papai", bannerMsg.player === PAPAI);
+          } else {
+            turnBanner.textContent = "Vez " + (turn === ZOE ? "da Zoe ♥" : "do Miguel ★");
+            turnBanner.classList.toggle("papai", turn === PAPAI);
+          }
+          undoBtn.disabled = history.length === 0;
+        }
+
+        /* ---------- Picking an edge ---------- */
+        function nearestEdge(svgX, svgY) {
+          var cs = cell();
+          var fx = (svgX - MARGIN) / cs;
+          var fy = (svgY - MARGIN) / cs;
+          var best = null;
+
+          // horizontal candidate
+          var hr = Math.round(fy);
+          var hc = Math.floor(fx);
+          if (hr >= 0 && hr <= n && hc >= 0 && hc < n && !hEdges[hr][hc]) {
+            var hd = Math.abs(svgY - dot(hr));
+            if (fx > hc - 0.35 && fx < hc + 1.35) best = { type: "h", r: hr, c: hc, d: hd };
+          }
+          // vertical candidate
+          var vc = Math.round(fx);
+          var vr = Math.floor(fy);
+          if (vc >= 0 && vc <= n && vr >= 0 && vr < n && !vEdges[vr][vc]) {
+            var vd = Math.abs(svgX - dot(vc));
+            if (fy > vr - 0.35 && fy < vr + 1.35 && (!best || vd < best.d)) {
+              best = { type: "v", r: vr, c: vc, d: vd };
+            }
+          }
+          if (best && best.d <= cs * 0.45) return best;
+          return null;
+        }
+        function eventToSvg(e) {
+          var rect = board.getBoundingClientRect();
+          return {
+            x: ((e.clientX - rect.left) / rect.width) * 100,
+            y: ((e.clientY - rect.top) / rect.height) * 100
+          };
+        }
+        board.addEventListener("pointerdown", function (e) {
+          e.preventDefault();
+          ensureAudio();
+          if (gameOver) return;
+          var p = eventToSvg(e);
+          var edge = nearestEdge(p.x, p.y);
+          if (edge) playEdge(edge.type, edge.r, edge.c);
+        });
+        board.addEventListener("pointermove", function (e) {
+          if (gameOver || e.pointerType === "touch") return;
+          var p = eventToSvg(e);
+          var edge = nearestEdge(p.x, p.y);
+          var key = edge ? edge.type + edge.r + "," + edge.c : null;
+          var curKey = preview ? preview.type + preview.r + "," + preview.c : null;
+          if (key !== curKey) {
+            preview = edge;
+            render();
+          }
+        });
+        board.addEventListener("pointerleave", function () {
+          if (preview) { preview = null; render(); }
+        });
+
+        /* ---------- Controls ---------- */
+        document.querySelectorAll(".size-btn").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            ensureAudio();
+            tone(784, 0, 0.18, "triangle");
+            newGame(parseInt(btn.dataset.size, 10), starter);
+          });
+        });
+        undoBtn.addEventListener("click", function () {
+          if (!history.length) return;
+          endOverlay.classList.remove("on");
+          restore(history.pop());
+          tone(392, 0, 0.14, "triangle");
+          render();
+        });
+        helpBtn.addEventListener("click", function () {
+          helpOn = !helpOn;
+          helpBtn.setAttribute("aria-pressed", String(helpOn));
+          render();
+        });
+        soundBtn.addEventListener("click", function () {
+          soundOn = !soundOn;
+          soundBtn.setAttribute("aria-pressed", String(soundOn));
+          soundBtn.textContent = soundOn ? "🔊 Som" : "🔇 Som";
+          if (soundOn) tone(784, 0, 0.15, "triangle");
+        });
+        function backToStart() {
+          endOverlay.classList.remove("on");
+          gameScreen.classList.remove("on");
+          startScreen.classList.remove("off");
+          updateWinsLine();
+        }
+        sizeBtn.addEventListener("click", backToStart);
+        document.getElementById("changeSizeBtn").addEventListener("click", backToStart);
+        document.getElementById("againBtn").addEventListener("click", function () {
+          // whoever didn't start last time starts now
+          newGame(n, starter === ZOE ? PAPAI : ZOE);
+        });
+
+        updateWinsLine();
+      })();
+    </script>
+  </body>
+</html>
